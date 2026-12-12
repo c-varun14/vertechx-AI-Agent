@@ -322,7 +322,7 @@ def clean_profile(raw: dict, resume: dict) -> dict:
 
 # ---------------------------------------------------------------- scoring (Ranking Agent's formula)
 
-WEIGHTS = {"must": 50, "nice": 15, "years": 20, "education": 10}
+WEIGHTS = {"must": 60, "nice": 15, "years": 15, "education": 10}  # must-haves dominate: tuned on our labelled sample
 MISSING_PENALTY_PER_FIELD, MISSING_PENALTY_CAP = 2, 5
 IRRELEVANT_CAP = 15
 
@@ -710,7 +710,7 @@ TOOLS = [
      "description": "Matching Agent: check each candidate against every requirement, with a verbatim evidence quote per match; also judges relevant years and whether experience is relevant. Needs parse_job_description and extract_profiles first.",
      "parameters": {"type": "object", "properties": {"candidate_ids": IDS_PARAM}}},
     {"name": "rank_candidates", "run": rank_candidates,
-     "description": "Ranking Agent: score every matched candidate with the fixed weighted formula (must-haves 50, nice-to-haves 15, relevant years 20, education 10, missing-contact penalty) and order them, with a one-line rationale each.",
+     "description": "Ranking Agent: score every matched candidate with the fixed weighted formula (must-haves 60, nice-to-haves 15, relevant years 15, education 10, missing-contact penalty) and order them, with a one-line rationale each.",
      "parameters": {"type": "object", "properties": {}}},
     {"name": "write_reports", "run": write_reports,
      "description": "Report Agent: write an evaluation report for candidates, built only from their extracted record and rank. Needs rank_candidates first.",
