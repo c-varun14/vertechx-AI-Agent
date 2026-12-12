@@ -1,0 +1,702 @@
+"""Screening tools the orchestrator chooses between.
+
+Each tool is one specialist agent's job: JD Agent, Extraction Agent, Matching Agent, Ranking
+Agent and Report Agent. Anything the judges can check objectively (missing fields, years, the
+score and the order) is computed in plain code, so it's reproducible. The LLM only reads text and
+writes prose, and every skill match it claims must quote the resume verbatim or it is dropped.
+
+Interface (AGENTS.md): each tool has name, description, parameters and run(). We pass a `ctx`
+alongside the args because tools need the session, the model config and the event emitter.
+"""
+
+import asyncio
+import re
+from datetime import date
+
+from app import llm
+
+ITEM_TIMEOUT_S = 75        # per LLM call for one resume (slow models need more than 20 s)
+RESUME_CHARS = 12000       # resume text sent to the model
+TOOL_OUTPUT_CHARS = 4000   # what goes back to the orchestrator
+
+# ---------------------------------------------------------------- agent prompts
+
+JD_PROMPT = """You are the JD Agent. Turn a job description into structured requirements.
+Return JSON: {"title": str, "must_have": [str], "nice_to_have": [str], "min_years": number|null,
+"education": str|null}
+Rules:
+- must_have = skills/technologies the JD states as required ("must", "required", "need", "minimum").
+  nice_to_have = preferred / bonus / "plus" items.
+- One short skill per item, using its common name ("PostgreSQL", "REST APIs", "Docker").
+  Keep alternatives in one item, e.g. "Django or FastAPI".
+- min_years: the minimum years of experience as a number, null if not stated.
+- Don't invent requirements that aren't in the text."""
+
+CHANGE_PROMPT = """You are the JD Agent. Apply a change request to the current requirements.
+Return the full updated JSON with the same keys: {"title", "must_have", "nice_to_have", "min_years", "education"}.
+Only change what the request asks; keep everything else exactly as it is. Moving an item to
+must_have removes it from nice_to_have and vice versa. "Drop X" removes X everywhere, and if X sits
+inside an alternatives item ("Django or FastAPI") keep the remaining alternative ("FastAPI")."""
+
+EXTRACT_PROMPT = """You are the Extraction Agent. Extract structured facts from one resume.
+Return JSON exactly in this shape:
+{"name": str|null, "email": str|null, "phone": str|null, "location": str|null,
+ "linkedin": str|null,
+ "education": [{"degree": str, "field": str|null, "institution": str|null, "year": str|null}],
+ "experience": [{"title": str, "company": str|null, "start": str|null, "end": str|null, "summary": str}],
+ "skills": [str], "certifications": [str], "stated_total_years": number|null,
+ "headline": str}
+Rules:
+- Copy values exactly as written. If a field is absent from the resume, use null (or []). NEVER guess
+  or invent an email, phone, date, degree or employer.
+- start/end: dates as written ("Jan 2019", "2021", "Present"); null if the resume gives no dates.
+- skills: every technical skill, tool, language, framework and methodology mentioned anywhere,
+  including inside job descriptions. One item each, common name (e.g. "Kubernetes" for "k8s").
+- stated_total_years: only if the resume states it explicitly ("8 years of experience").
+- headline: one short sentence describing the candidate's profile."""
+
+MATCH_PROMPT = """You are the Matching Agent. Decide which job requirements one candidate meets.
+Return JSON: {"requirements": [{"requirement": str, "kind": "must"|"nice", "matched": bool,
+"evidence": str|null}], "relevant_years": number|null, "relevance": "relevant"|"partial"|"irrelevant",
+"education_match": bool, "notes": str}
+Rules:
+- Go through EVERY requirement given, in order, and copy its text exactly into "requirement".
+- matched=true only when the resume shows the skill. "evidence" must be a short VERBATIM quote
+  (max 15 words) copied character for character from the resume. No quote → matched=false.
+- Synonyms count (Postgres = PostgreSQL, k8s = Kubernetes, RESTful = REST APIs). For "A or B", either one matches.
+- relevant_years: years spent in roles relevant to this job (not unrelated careers); null if no dates.
+- relevance: "irrelevant" when the candidate's experience is in an unrelated field.
+- education_match: true if their education meets the job's education requirement (true if none is stated).
+- notes: one sentence on fit."""
+
+RANK_PROMPT = """You are the Ranking Agent. The ranking order and scores are already computed by a
+fixed, transparent formula. For each candidate, write a one-line rationale (max 20 words) that is
+consistent with the data given: mention the decisive matched or missing requirements.
+Return JSON: {"rationales": {"<candidate_id>": str}, "summary": str}
+summary: 2 sentences on the overall shortlist. Never contradict the given ranks or numbers."""
+
+REPORT_PROMPT = """You are the Report Agent. Write the narrative part of a candidate evaluation report.
+Use ONLY the facts in the record you are given: never add skills, employers, numbers or
+qualifications that aren't in it. Refer to the rank and score exactly as given.
+Write markdown with these sections:
+### Assessment
+(2-3 sentences)
+### Strengths
+(bullets, each tied to a matched requirement or real experience)
+### Gaps and risks
+(bullets: missing requirements, missing information, irrelevant experience)
+### Recommendation
+(one sentence that agrees with the given recommendation)"""
+
+# ---------------------------------------------------------------- skill normalisation
+
+# Common spellings → one canonical name, so "k8s" and "Kubernetes" count as the same skill.
+SKILL_ALIASES = {
+    "Python": ["python", "python3"],
+    "Django": ["django", "django rest framework", "drf"],
+    "FastAPI": ["fastapi", "fast api"],
+    "Flask": ["flask"],
+    "PostgreSQL": ["postgresql", "postgres", "psql", "postgre sql"],
+    "MySQL": ["mysql"],
+    "MongoDB": ["mongodb", "mongo"],
+    "Redis": ["redis"],
+    "REST APIs": ["rest api", "rest apis", "restful", "rest services", "rest endpoints", "rest-based"],
+    "GraphQL": ["graphql"],
+    "Docker": ["docker", "containerization", "containerisation", "docker compose"],
+    "Kubernetes": ["kubernetes", "k8s", "eks", "gke", "aks"],
+    "AWS": ["aws", "amazon web services", "ec2", "s3", "lambda"],
+    "GCP": ["gcp", "google cloud"],
+    "Azure": ["azure"],
+    "CI/CD": ["ci/cd", "ci cd", "continuous integration", "github actions", "jenkins", "gitlab ci", "circleci"],
+    "Terraform": ["terraform"],
+    "JavaScript": ["javascript", "js", "es6"],
+    "TypeScript": ["typescript", "ts"],
+    "React": ["react", "react.js", "reactjs"],
+    "Node.js": ["node.js", "nodejs", "node"],
+    "Java": ["java"],
+    "Go": ["golang", "go"],
+    "SQL": ["sql"],
+    "Celery": ["celery"],
+    "Kafka": ["kafka", "apache kafka"],
+    "RabbitMQ": ["rabbitmq"],
+    "Git": ["git", "github", "gitlab"],
+    "Linux": ["linux", "unix"],
+    "Microservices": ["microservices", "microservice"],
+    "Machine Learning": ["machine learning", "ml"],
+    "pytest": ["pytest", "unit testing"],
+}
+_ALIAS_TO_CANONICAL = {alias: name for name, aliases in SKILL_ALIASES.items() for alias in aliases}
+
+
+def norm(text: str) -> str:
+    """Lowercase, keep letters/digits and + # . / so 'C++' and 'CI/CD' survive, collapse spaces."""
+    text = re.sub(r"[^a-z0-9+#./]+", " ", (text or "").lower())
+    return re.sub(r"\s+", " ", text).strip(" .")
+
+
+def canonical_skill(skill: str) -> str:
+    return _ALIAS_TO_CANONICAL.get(norm(skill), skill.strip())
+
+
+def aliases_for(requirement: str) -> list[str]:
+    """All spellings that satisfy a requirement; 'Django or FastAPI' gives both sets."""
+    alternatives = re.split(r"\s+or\s+|\s*/\s*(?![cC][dD])|,", requirement)
+    found = []
+    for alt in alternatives:
+        name = canonical_skill(alt)
+        found += SKILL_ALIASES.get(name, [norm(alt)])
+    return [a for a in found if len(a) >= 2]
+
+
+def text_has_alias(text_norm: str, alias: str) -> bool:
+    return re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", text_norm) is not None
+
+
+def quote_in_text(quote: str, text: str) -> bool:
+    """True when the model's evidence really appears in the resume (ignoring case/spacing/punctuation)."""
+    if not quote:
+        return False
+    text_norm = norm(text)
+    parts = [norm(p) for p in re.split(r"\.\.\.|…", quote) if norm(p)]
+    return bool(parts) and all(p in text_norm for p in parts)
+
+
+def line_with_alias(text: str, aliases: list[str]) -> str | None:
+    """The first resume line that mentions one of the aliases: used as evidence for a keyword hit."""
+    for line in text.splitlines():
+        line_norm = norm(line)
+        if any(text_has_alias(line_norm, a) for a in aliases):
+            return line.strip()[:160]
+    return None
+
+# ---------------------------------------------------------------- dates and years
+
+MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+
+
+def parse_month(value: str | None) -> int | None:
+    """'Mar 2019', '03/2019', '2019', 'Present' → months since year 0; None if no date."""
+    if not value:
+        return None
+    value = value.lower()
+    if any(word in value for word in ("present", "current", "now", "ongoing", "today")):
+        today = date.today()
+        return today.year * 12 + today.month
+    year = re.search(r"(19|20)\d{2}", value)
+    if not year:
+        return None
+    month = 6  # year only: assume mid-year so "2019 - 2021" counts as 2 years
+    numeric = re.search(r"\b(\d{1,2})[/.-](19|20)\d{2}", value)
+    if numeric and 1 <= int(numeric.group(1)) <= 12:
+        month = int(numeric.group(1))
+    else:
+        for name, number in MONTHS.items():
+            if name in value:
+                month = number
+                break
+    return int(year.group(0)) * 12 + month
+
+
+def total_years_from_dates(experience: list[dict]) -> float | None:
+    """Merge overlapping jobs so concurrent roles aren't counted twice."""
+    spans = []
+    for job in experience:
+        start, end = parse_month(job.get("start")), parse_month(job.get("end"))
+        if start and not end and job.get("start"):
+            end = start  # a start date with no end: count nothing rather than guess
+        if start and end and end >= start:
+            spans.append((start, end))
+    if not spans:
+        return None
+    spans.sort()
+    months, current_start, current_end = 0, *spans[0]
+    for start, end in spans[1:]:
+        if start <= current_end:
+            current_end = max(current_end, end)
+        else:
+            months += current_end - current_start
+            current_start, current_end = start, end
+    months += current_end - current_start
+    return round(months / 12, 1)
+
+# ---------------------------------------------------------------- extraction checks in code
+
+EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_RE = re.compile(r"(?:\+?\d[\d\s().-]{8,}\d)")
+
+
+def digits(value: str) -> str:
+    return re.sub(r"\D", "", value or "")
+
+
+def verify_contacts(profile: dict, text: str) -> None:
+    """Keep the model's email/phone only if they appear in the text; fill them from regex if it missed them."""
+    email = profile.get("email")
+    if email and email.lower() not in text.lower():
+        email = None
+    if not email:
+        found = EMAIL_RE.search(text)
+        email = found.group(0) if found else None
+    profile["email"] = email
+
+    phone = profile.get("phone")
+    if phone and (len(digits(phone)) < 7 or digits(phone) not in digits(text)):
+        phone = None
+    if not phone:
+        for found in PHONE_RE.finditer(text):
+            if 7 <= len(digits(found.group(0))) <= 15 and not re.fullmatch(r"(19|20)\d{2}\D*(19|20)\d{2}", found.group(0).strip()):
+                phone = found.group(0).strip()
+                break
+    profile["phone"] = phone
+
+
+def find_missing_fields(profile: dict) -> list[str]:
+    """Missing-information flags come from the data, not from the model's opinion."""
+    missing = []
+    for field in ("name", "email", "phone", "location"):
+        if not profile.get(field):
+            missing.append(field)
+    if not profile.get("education"):
+        missing.append("education")
+    if not profile.get("experience"):
+        missing.append("work experience")
+    elif profile.get("total_years_experience") is None:
+        missing.append("employment dates")
+    if not profile.get("skills"):
+        missing.append("skills")
+    return missing
+
+
+def clean_profile(raw: dict, resume: dict) -> dict:
+    text = resume["text"]
+    profile = {
+        "id": resume["id"],
+        "name": raw.get("name") or None,
+        "email": raw.get("email") or None,
+        "phone": raw.get("phone") or None,
+        "location": raw.get("location") or None,
+        "linkedin": raw.get("linkedin") or None,
+        "education": [e for e in raw.get("education") or [] if isinstance(e, dict) and e.get("degree")],
+        "experience": [e for e in raw.get("experience") or [] if isinstance(e, dict) and e.get("title")],
+        "skills": sorted({canonical_skill(s) for s in raw.get("skills") or [] if isinstance(s, str) and s.strip()}),
+        "certifications": [c for c in raw.get("certifications") or [] if isinstance(c, str)],
+        "headline": raw.get("headline") or "",
+    }
+    verify_contacts(profile, text)
+    years = total_years_from_dates(profile["experience"])
+    if years is None and isinstance(raw.get("stated_total_years"), (int, float)):
+        years = float(raw["stated_total_years"])
+    profile["total_years_experience"] = years
+    profile["missing_fields"] = find_missing_fields(profile)
+    return profile
+
+# ---------------------------------------------------------------- scoring (Ranking Agent's formula)
+
+WEIGHTS = {"must": 50, "nice": 15, "years": 20, "education": 10}
+MISSING_PENALTY_PER_FIELD, MISSING_PENALTY_CAP = 2, 5
+IRRELEVANT_CAP = 15
+
+
+def score_candidate(match: dict, profile: dict, requirements: dict) -> float:
+    must = [r for r in match["requirements"] if r["kind"] == "must"]
+    nice = [r for r in match["requirements"] if r["kind"] == "nice"]
+    must_part = WEIGHTS["must"] * (sum(r["matched"] for r in must) / len(must) if must else 1)
+    nice_part = WEIGHTS["nice"] * (sum(r["matched"] for r in nice) / len(nice) if nice else 1)
+    target_years = requirements.get("min_years") or 5
+    years = match.get("relevant_years")
+    if years is None:
+        years = profile.get("total_years_experience") or 0
+    years_part = WEIGHTS["years"] * min(years / target_years, 1) if target_years else WEIGHTS["years"]
+    if match.get("education_match") and profile.get("education"):
+        edu_part = WEIGHTS["education"]
+    elif profile.get("education") or profile.get("certifications"):
+        edu_part = WEIGHTS["education"] / 2
+    else:
+        edu_part = 0
+    contact_missing = [f for f in profile["missing_fields"] if f in ("email", "phone", "name", "location")]
+    penalty = min(len(contact_missing) * MISSING_PENALTY_PER_FIELD, MISSING_PENALTY_CAP)
+    score = must_part + nice_part + years_part + edu_part - penalty
+    if match.get("relevance") == "irrelevant":
+        score = min(score, IRRELEVANT_CAP)  # unrelated careers never outrank relevant ones
+    return round(max(score, 0), 1)
+
+
+def recommendation(score: float, relevance: str) -> str:
+    if relevance == "irrelevant" or score < 50:
+        return "Not a match"
+    if score >= 70:
+        return "Strong match: advance to interview"
+    return "Possible match: consider"
+
+# ---------------------------------------------------------------- helpers
+
+def candidate_ids(args: dict, ctx: dict, available: dict) -> list[str]:
+    """'all' / empty → every candidate in `available`; otherwise the valid ids given."""
+    wanted = args.get("candidate_ids") or ["all"]
+    if "all" in wanted:
+        return list(available)
+    return [cid for cid in wanted if cid in available]
+
+
+def display_name(ctx: dict, cid: str) -> str:
+    profile = ctx["session"]["profiles"].get(cid) or {}
+    return profile.get("name") or cid
+
+
+async def run_per_candidate(ctx: dict, agent: str, ids: list[str], work, describe) -> tuple[list, list]:
+    """Run one LLM job per candidate in parallel, emitting a `subtask` event as each finishes."""
+    async def one(cid):
+        try:
+            result = await asyncio.wait_for(work(cid), ITEM_TIMEOUT_S)
+            await ctx["emit"]({"type": "subtask", "agent": agent, "candidate_id": cid,
+                               "name": display_name(ctx, cid), "status": "ok", "summary": describe(cid, result)})
+            return cid, result, None
+        except Exception as error:
+            message = "timed out" if isinstance(error, asyncio.TimeoutError) else str(error)[:160]
+            await ctx["emit"]({"type": "subtask", "agent": agent, "candidate_id": cid,
+                               "name": display_name(ctx, cid), "status": "failed", "summary": message})
+            return cid, None, message
+    results = await asyncio.gather(*(one(cid) for cid in ids))
+    done = [cid for cid, result, err in results if err is None]
+    failed = [f"{cid}: {err}" for cid, result, err in results if err is not None]
+    return done, failed
+
+# ---------------------------------------------------------------- tools
+
+async def parse_job_description(args: dict, ctx: dict) -> dict:
+    session = ctx["session"]
+    jd_text = (args.get("jd_text") or session["jd"] or "").strip()
+    if not jd_text:
+        return {"ok": False, "data": None, "summary": "No job description loaded. Ask the user to paste one."}
+    raw = await llm.chat_json(ctx["cfg"], JD_PROMPT, jd_text[:8000])
+    requirements = normalise_requirements(raw)
+    session["requirements"] = requirements
+    session["matches"] = {}  # old matches were against old requirements
+    await ctx["emit"]({"type": "jd", "requirements": requirements})
+    return {"ok": True, "data": requirements,
+            "summary": f"{len(requirements['must_have'])} must-haves, {len(requirements['nice_to_have'])} nice-to-haves, min {requirements['min_years']} yrs"}
+
+
+def normalise_requirements(raw: dict) -> dict:
+    def skill_list(items):
+        out = []
+        for item in items or []:
+            if isinstance(item, str) and item.strip() and item.strip() not in out:
+                out.append(item.strip())
+        return out
+    min_years = raw.get("min_years")
+    return {
+        "title": raw.get("title") or "Job",
+        "must_have": skill_list(raw.get("must_have")),
+        "nice_to_have": skill_list(raw.get("nice_to_have")),
+        "min_years": float(min_years) if isinstance(min_years, (int, float)) else None,
+        "education": raw.get("education") or None,
+    }
+
+
+async def update_requirements(args: dict, ctx: dict) -> dict:
+    session = ctx["session"]
+    change = (args.get("change") or "").strip()
+    if not session.get("requirements"):
+        return {"ok": False, "data": None, "summary": "No requirements yet: run parse_job_description first."}
+    if not change:
+        return {"ok": False, "data": None, "summary": "Give the change to apply in 'change'."}
+    user = f"Current requirements:\n{session['requirements']}\n\nChange request:\n{change}"
+    old = session["requirements"]
+    requirements = normalise_requirements(await llm.chat_json(ctx["cfg"], CHANGE_PROMPT, user))
+    session["requirements"] = requirements
+    session["matches"] = {}
+    await ctx["emit"]({"type": "jd", "requirements": requirements})
+    added = [s for s in requirements["must_have"] if s not in old["must_have"]]
+    removed = [s for s in old["must_have"] if s not in requirements["must_have"]]
+    return {"ok": True, "data": requirements,
+            "summary": f"Must-haves now {requirements['must_have']} (added {added or 'none'}, removed {removed or 'none'}). Profiles kept; re-run match_skills."}
+
+
+async def extract_profiles(args: dict, ctx: dict) -> dict:
+    session = ctx["session"]
+    ids = candidate_ids(args, ctx, session["resumes"])
+    if not args.get("force"):
+        ids = [cid for cid in ids if cid not in session["profiles"]]  # reuse earlier extractions
+    if not ids:
+        return {"ok": True, "data": {"extracted": 0},
+                "summary": f"All {len(session['profiles'])} profiles already extracted (cached)."}
+
+    async def work(cid):
+        resume = session["resumes"][cid]
+        if not resume["text"].strip():
+            raise ValueError("no readable text in file")
+        raw = await llm.chat_json(ctx["cfg"], EXTRACT_PROMPT, resume["text"][:RESUME_CHARS])
+        profile = clean_profile(raw, resume)
+        session["profiles"][cid] = profile
+        return profile
+
+    def describe(cid, p):
+        years = p["total_years_experience"]
+        missing = ", ".join(p["missing_fields"]) or "none"
+        return f"{len(p['skills'])} skills, {years if years is not None else '?'} yrs, missing: {missing}"
+
+    done, failed = await run_per_candidate(ctx, "extraction", ids, work, describe)
+    flagged = [cid for cid in done if session["profiles"][cid]["missing_fields"]]
+    return {"ok": not failed or bool(done), "data": {"extracted": done, "failed": failed, "with_missing_info": flagged},
+            "summary": f"Extracted {len(done)}/{len(ids)} profiles; {len(flagged)} with missing info" + (f"; failed: {failed}" if failed else "")}
+
+
+def verified_match(raw: dict, requirements: dict, text: str) -> dict:
+    """Keep only matches whose quote is really in the resume; add keyword hits the model missed."""
+    by_requirement = {}
+    for item in raw.get("requirements") or []:
+        if isinstance(item, dict) and item.get("requirement"):
+            by_requirement[norm(item["requirement"])] = item
+    text_norm = norm(text)
+    checked = []
+    for kind, items in (("must", requirements["must_have"]), ("nice", requirements["nice_to_have"])):
+        for requirement in items:
+            item = by_requirement.get(norm(requirement), {})
+            evidence = item.get("evidence") if item.get("matched") else None
+            source = "model"
+            if evidence and not quote_in_text(evidence, text):
+                evidence = line_with_alias(text, aliases_for(requirement))  # quote was paraphrased
+                source = "keyword check"
+            if not evidence and any(text_has_alias(text_norm, a) for a in aliases_for(requirement)):
+                evidence = line_with_alias(text, aliases_for(requirement))
+                source = "keyword check"
+            checked.append({"requirement": requirement, "kind": kind, "matched": bool(evidence),
+                            "evidence": evidence, "source": source if evidence else None})
+    years = raw.get("relevant_years")
+    relevance = raw.get("relevance") if raw.get("relevance") in ("relevant", "partial", "irrelevant") else "partial"
+    return {"requirements": checked,
+            "relevant_years": float(years) if isinstance(years, (int, float)) else None,
+            "relevance": relevance,
+            "education_match": bool(raw.get("education_match")),
+            "notes": raw.get("notes") or ""}
+
+
+async def match_skills(args: dict, ctx: dict) -> dict:
+    session = ctx["session"]
+    requirements = session.get("requirements")
+    if not requirements:
+        return {"ok": False, "data": None, "summary": "No requirements yet: run parse_job_description first."}
+    if not session["profiles"]:
+        return {"ok": False, "data": None, "summary": "No profiles yet: run extract_profiles first."}
+    ids = candidate_ids(args, ctx, session["profiles"])
+    req_text = "Must-have requirements:\n" + "\n".join(f"- {r}" for r in requirements["must_have"])
+    req_text += "\nNice-to-have requirements:\n" + "\n".join(f"- {r}" for r in requirements["nice_to_have"])
+    req_text += f"\nMinimum years: {requirements['min_years']}\nEducation: {requirements['education']}"
+
+    async def work(cid):
+        text = session["resumes"][cid]["text"]
+        user = f"{req_text}\n\nRESUME:\n{text[:RESUME_CHARS]}"
+        match = verified_match(await llm.chat_json(ctx["cfg"], MATCH_PROMPT, user), requirements, text)
+        total = session["profiles"][cid].get("total_years_experience")
+        if match["relevant_years"] is not None and total is not None:
+            match["relevant_years"] = min(match["relevant_years"], total)  # can't exceed total career
+        session["matches"][cid] = match
+        return match
+
+    def describe(cid, m):
+        must = [r for r in m["requirements"] if r["kind"] == "must"]
+        hit = sum(r["matched"] for r in must)
+        return f"must-haves {hit}/{len(must)}, relevance: {m['relevance']}"
+
+    done, failed = await run_per_candidate(ctx, "matching", ids, work, describe)
+    return {"ok": bool(done), "data": {"matched": done, "failed": failed},
+            "summary": f"Matched {len(done)}/{len(ids)} candidates against {len(requirements['must_have'])} must-haves" + (f"; failed: {failed}" if failed else "")}
+
+
+def build_rows(session: dict) -> list[dict]:
+    requirements = session["requirements"]
+    previous = {row["id"]: row["rank"] for row in session.get("rows") or []}
+    rows = []
+    for cid, match in session["matches"].items():
+        profile = session["profiles"][cid]
+        score = score_candidate(match, profile, requirements)
+        flags = []
+        if match["relevance"] == "irrelevant":
+            flags.append("irrelevant experience")
+        if profile["missing_fields"]:
+            flags.append("missing information")
+        rows.append({
+            "id": cid,
+            "name": profile.get("name") or cid,
+            "score": score,
+            "must_have_matched": [{"skill": r["requirement"], "evidence": r["evidence"]}
+                                  for r in match["requirements"] if r["kind"] == "must" and r["matched"]],
+            "must_have_missing": [r["requirement"] for r in match["requirements"] if r["kind"] == "must" and not r["matched"]],
+            "nice_matched": [{"skill": r["requirement"], "evidence": r["evidence"]}
+                             for r in match["requirements"] if r["kind"] == "nice" and r["matched"]],
+            "relevant_years": match["relevant_years"],
+            "total_years": profile.get("total_years_experience"),
+            "missing_fields": profile["missing_fields"],
+            "relevance": match["relevance"],
+            "recommendation": recommendation(score, match["relevance"]),
+            "flags": flags,
+            "one_line": match["notes"],
+        })
+    # Ties: more must-haves first, then more relevant years, then name, so the order is stable.
+    rows.sort(key=lambda r: (-r["score"], -len(r["must_have_matched"]), -(r["relevant_years"] or 0), r["name"]))
+    for rank, row in enumerate(rows, start=1):
+        row["rank"] = rank
+        row["prev_rank"] = previous.get(row["id"])
+    return rows
+
+
+async def rank_candidates(args: dict, ctx: dict) -> dict:
+    session = ctx["session"]
+    if not session["matches"]:
+        return {"ok": False, "data": None, "summary": "Nothing to rank: run match_skills first."}
+    rows = build_rows(session)
+    compact = [{"id": r["id"], "rank": r["rank"], "score": r["score"], "matched": [m["skill"] for m in r["must_have_matched"]],
+                "missing": r["must_have_missing"], "years": r["relevant_years"], "relevance": r["relevance"]} for r in rows]
+    try:
+        reply = await asyncio.wait_for(llm.chat_json(ctx["cfg"], RANK_PROMPT, str(compact)), ITEM_TIMEOUT_S)
+        rationales = reply.get("rationales") or {}
+        for row in rows:
+            if isinstance(rationales.get(row["id"]), str):
+                row["one_line"] = rationales[row["id"]]
+        session["shortlist_summary"] = reply.get("summary") or ""
+    except Exception:
+        pass  # rationales are cosmetic: the ranking itself never depends on the model
+    session["rows"] = rows
+    session["reports"] = {}
+    await ctx["emit"]({"type": "candidates", "rows": rows})
+    top = ", ".join(f"#{r['rank']} {r['name']} ({r['score']})" for r in rows[:5])
+    return {"ok": True, "data": compact, "summary": f"Ranked {len(rows)} candidates. Top: {top}"}
+
+
+def report_header(row: dict, profile: dict, total: int) -> str:
+    """The factual part of a report is filled from data, so it can't disagree with the ranking."""
+    years = lambda v: f"{v:g} yrs" if isinstance(v, (int, float)) else "unknown"
+    education = "; ".join(" ".join(filter(None, [e.get("degree"), e.get("field") and f"in {e['field']}",
+                                                 e.get("institution") and f"({e['institution']})"]))
+                          for e in profile["education"]) or "not provided"
+    lines = [
+        f"## #{row['rank']} of {total}: {row['name']}",
+        f"**Score:** {row['score']}/100 · **Recommendation:** {row['recommendation']}",
+        "",
+        f"**Email:** {profile.get('email') or 'not provided'} · **Phone:** {profile.get('phone') or 'not provided'}"
+        f" · **Location:** {profile.get('location') or 'not provided'}",
+        f"**Experience:** {years(profile.get('total_years_experience'))} total, {years(row['relevant_years'])} relevant"
+        f" · **Education:** {education}",
+        "",
+        "| Requirement | Type | Met | Evidence from resume |",
+        "|---|---|---|---|",
+    ]
+    for item in row["must_have_matched"]:
+        lines.append(f"| {item['skill']} | must-have | ✅ | {(item['evidence'] or '').replace('|', '/')} |")
+    for skill in row["must_have_missing"]:
+        lines.append(f"| {skill} | must-have | ❌ | not found |")
+    for item in row["nice_matched"]:
+        lines.append(f"| {item['skill']} | nice-to-have | ✅ | {(item['evidence'] or '').replace('|', '/')} |")
+    lines += ["", f"**Missing information:** {', '.join(row['missing_fields']) or 'none'}", ""]
+    return "\n".join(lines)
+
+
+def report_record(row: dict, profile: dict, total: int) -> dict:
+    """The only facts the Report Agent (and later the Critic) may use."""
+    return {
+        "rank": f"{row['rank']} of {total}", "score": row["score"], "recommendation": row["recommendation"],
+        "name": row["name"], "headline": profile.get("headline"),
+        "experience": [{k: job.get(k) for k in ("title", "company", "start", "end", "summary")} for job in profile["experience"]],
+        "education": profile["education"], "certifications": profile["certifications"],
+        "total_years": profile.get("total_years_experience"), "relevant_years": row["relevant_years"],
+        "relevance": row["relevance"],
+        "must_have_matched": [m["skill"] for m in row["must_have_matched"]],
+        "must_have_missing": row["must_have_missing"],
+        "nice_to_have_matched": [m["skill"] for m in row["nice_matched"]],
+        "missing_information": row["missing_fields"],
+    }
+
+
+async def write_one_report(ctx: dict, row: dict, notes: str = "") -> str:
+    session = ctx["session"]
+    profile = session["profiles"][row["id"]]
+    total = len(session["rows"])
+    record = report_record(row, profile, total)
+    user = f"Record:\n{record}"
+    if notes:
+        user += f"\n\nA reviewer found problems in your previous draft. Fix them:\n{notes}"
+    message = await llm.chat(ctx["cfg"], [{"role": "system", "content": REPORT_PROMPT},
+                                          {"role": "user", "content": user}], temperature=0.2)
+    narrative = (message.content or "").strip()
+    narrative = re.sub(r"<think>.*?</think>", "", narrative, flags=re.DOTALL).strip()
+    report = report_header(row, profile, total) + "\n" + narrative
+    session["reports"][row["id"]] = report
+    await ctx["emit"]({"type": "report", "candidate_id": row["id"], "name": row["name"], "markdown": report})
+    return report
+
+
+async def write_reports(args: dict, ctx: dict) -> dict:
+    session = ctx["session"]
+    if not session.get("rows"):
+        return {"ok": False, "data": None, "summary": "No ranking yet: run rank_candidates first."}
+    rows_by_id = {row["id"]: row for row in session["rows"]}
+    ids = candidate_ids(args, ctx, rows_by_id)
+
+    async def work(cid):
+        return await write_one_report(ctx, rows_by_id[cid])
+
+    done, failed = await run_per_candidate(ctx, "report", ids, work, lambda cid, r: f"{len(r)} chars")
+    return {"ok": bool(done), "data": {"written": done, "failed": failed},
+            "summary": f"Wrote {len(done)}/{len(ids)} evaluation reports" + (f"; failed: {failed}" if failed else "")}
+
+
+async def get_candidate(args: dict, ctx: dict) -> dict:
+    session = ctx["session"]
+    cid = args.get("candidate_id")
+    if cid not in session["resumes"]:
+        return {"ok": False, "data": None, "summary": f"Unknown candidate id {cid!r}. Known: {list(session['resumes'])}"}
+    data = {"profile": session["profiles"].get(cid), "match": session["matches"].get(cid),
+            "row": next((r for r in session.get("rows") or [] if r["id"] == cid), None)}
+    return {"ok": True, "data": data, "summary": f"Details for {display_name(ctx, cid)}"}
+
+# ---------------------------------------------------------------- registry
+
+IDS_PARAM = {"type": "array", "items": {"type": "string"},
+             "description": 'Candidate ids, or ["all"] for every candidate.'}
+
+TOOLS = [
+    {"name": "parse_job_description", "run": parse_job_description,
+     "description": "JD Agent: read the loaded job description and turn it into must-have / nice-to-have requirements, minimum years and education. Run this first.",
+     "parameters": {"type": "object", "properties": {"jd_text": {"type": "string", "description": "Optional JD text; defaults to the loaded JD."}}}},
+    {"name": "extract_profiles", "run": extract_profiles,
+     "description": "Extraction Agent: read resumes in parallel and extract name, contacts, education, experience with dates, skills and certifications. Flags missing fields. Already-extracted resumes are reused.",
+     "parameters": {"type": "object", "properties": {"candidate_ids": IDS_PARAM, "force": {"type": "boolean", "description": "Re-extract even if cached."}}}},
+    {"name": "match_skills", "run": match_skills,
+     "description": "Matching Agent: check each candidate against every requirement, with a verbatim evidence quote per match; also judges relevant years and whether experience is relevant. Needs parse_job_description and extract_profiles first.",
+     "parameters": {"type": "object", "properties": {"candidate_ids": IDS_PARAM}}},
+    {"name": "rank_candidates", "run": rank_candidates,
+     "description": "Ranking Agent: score every matched candidate with the fixed weighted formula (must-haves 50, nice-to-haves 15, relevant years 20, education 10, missing-contact penalty) and order them, with a one-line rationale each.",
+     "parameters": {"type": "object", "properties": {}}},
+    {"name": "write_reports", "run": write_reports,
+     "description": "Report Agent: write an evaluation report for candidates, built only from their extracted record and rank. Needs rank_candidates first.",
+     "parameters": {"type": "object", "properties": {"candidate_ids": IDS_PARAM}}},
+    {"name": "update_requirements", "run": update_requirements,
+     "description": "JD Agent: apply a change to the current job requirements (e.g. 'make AWS a must-have, drop Django'). Profiles are kept, so afterwards re-run match_skills, rank_candidates and write_reports.",
+     "parameters": {"type": "object", "properties": {"change": {"type": "string", "description": "The requested change, in words."}}, "required": ["change"]}},
+    {"name": "get_candidate", "run": get_candidate,
+     "description": "Look up one candidate's extracted profile, matches and rank, e.g. to double-check something.",
+     "parameters": {"type": "object", "properties": {"candidate_id": {"type": "string"}}, "required": ["candidate_id"]}},
+]
+TOOLS_BY_NAME = {tool["name"]: tool for tool in TOOLS}
+
+
+def openai_tools() -> list[dict]:
+    return [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["parameters"]}}
+            for t in TOOLS]
+
+
+def truncate(text: str, limit: int = TOOL_OUTPUT_CHARS) -> str:
+    return text if len(text) <= limit else text[:limit] + " …[truncated]"
+
+
+async def call(name: str, args: dict, ctx: dict) -> dict:
+    """Run a tool; any failure comes back as ok:false so the model can react instead of the run crashing."""
+    tool = TOOLS_BY_NAME.get(name)
+    if not tool:
+        return {"ok": False, "data": None, "summary": f"Unknown tool {name!r}. Available: {list(TOOLS_BY_NAME)}"}
+    try:
+        return await tool["run"](args or {}, ctx)
+    except Exception as error:
+        return {"ok": False, "data": None, "summary": f"{name} failed: {type(error).__name__}: {str(error)[:300]}"}
