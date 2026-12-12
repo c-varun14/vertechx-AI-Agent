@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+runs/
+workspace/
+.env
+.env.local
+.DS_Store
