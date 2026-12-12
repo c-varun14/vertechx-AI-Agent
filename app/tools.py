@@ -310,7 +310,7 @@ def tidy_name(name) -> str | None:
     """'NIKHIL RAO' → 'Nikhil Rao' (resume headers are often all caps); otherwise keep as written."""
     if not isinstance(name, str) or not name.strip():
         return None
-    name = name.strip().strip("#").strip()
+    name = name.strip().strip("#").split(",")[0].strip()  # "Rachel Henderson, RN" → "Rachel Henderson"
     return name.title() if name.isupper() else name
 
 
