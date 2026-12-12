@@ -16,7 +16,7 @@ local server. Pick the provider and paste a key in the UI's model settings.
 | JD Agent | Job description → must-haves, nice-to-haves, min years, education; applies requirement changes | Model reads; code normalises |
 | Extraction Agent | One parallel job per resume → fixed schema (contacts, education, experience with dates, skills, certifications) | Model reads; **code** verifies email/phone appear in the text, computes years from dates (overlaps merged) and flags **missing fields** |
 | Matching Agent | Requirement-by-requirement match, each with a **verbatim quote** from the resume | Model judges; **code** drops any quote that isn't really in the resume and adds alias hits (k8s → Kubernetes) |
-| Ranking Agent | Orders candidates | **Code**: fixed weighted score (must-haves 60, nice-to-haves 15, relevant years 15, education 10, −2 per missing contact field up to −5, irrelevant careers capped at 15). Model writes the one-line rationale |
+| Ranking Agent | Orders candidates | **Code**: fixed weighted score (must-haves 60, nice-to-haves 15, relevant years 15, education 10; missing contact details are flagged, never penalised; irrelevant careers capped at 15). Model writes the one-line rationale |
 | Report Agent | Evaluation report per candidate | **Code** fills the facts table (rank, score, evidence, missing info); model writes the narrative from that record only |
 | Critic | Checks every report against the candidate's record | Flags unsupported claims; flagged reports are rewritten once and checked again |
 
