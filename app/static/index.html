@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>Resume screening</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
   <style>
     :root {
-      color-scheme: light dark;
+      color-scheme: light;
       /* Light: cool graphite on near-white. One signal accent (yellow); green/red/ochre carry meaning only. */
       --bg: #f3f4f5;
       --panel: #fbfbfc;
@@ -35,28 +35,7 @@
       font: 17px/1.5 var(--sans);
       font-variant-numeric: tabular-nums;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        /* Dark: deep slate for the projector. */
-        --bg: #14181d;
-        --panel: #191e24;
-        --inset: #0f1317;
-        --raise: #232930;
-        --line: #2a3139;
-        --line-strong: #414b55;
-        --text: #e6eaee;
-        --muted: #98a3ae;
-        --faint: #66717c;
-        --accent: #f5d90a;
-        --accent-text: #f5d90a;
-        --accent-ink: #15140a;
-        --accent-tint: rgba(245, 217, 10, .13);
-        --good: #84bf8f;
-        --bad: #ec7d70;
-        --warn: #d9a250;
-        --alert: #e0503f;
-      }
-    }
+    
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
