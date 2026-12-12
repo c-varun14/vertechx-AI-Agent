@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Resume screening</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101414;
+      --panel: #181d1d;
+      --inset: #131818;
+      --line: #333e3c;
+      --text: #eff4ef;
+      --muted: #a3b0ab;
+      --accent: #a8efbc;
+      --good: #ace9bc;
+      --bad: #ffafaa;
+      --warn: #f2cb81;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button, input, select, textarea { font: inherit; }
+    button, .button, input, select, textarea {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+    button, .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      background: #252d2b;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    button:hover, .button:hover { border-color: var(--muted); }
+    button:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--inset);
+      color: var(--text);
+    }
+    textarea { display: block; resize: vertical; }
+    textarea::placeholder { color: var(--muted); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.35rem, 2.4vw, 1.95rem); letter-spacing: -.04em; }
+    h2 { font-size: 1.16rem; letter-spacing: -.02em; }
+    h3 { font-size: 1rem; }
+    .masthead {
+      min-height: 74px;
+      border-bottom: 1px solid var(--line);
+      background: #151a19;
+    }
+    .head-inner, main { max-width: 1760px; margin: auto; padding-inline: clamp(16px, 3vw, 48px); }
+    .head-inner { min-height: inherit; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 12px; }
+    .brand, .actions, .section-head, .chips { display: flex; align-items: center; gap: 10px; }
+    .actions, .chips { flex-wrap: wrap; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 39px;
+      aspect-ratio: 1;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #17291e;
+      font-weight: 750;
+      font-size: 1.55rem;
+    }
+    .model {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(42vw, 370px);
+      color: var(--muted);
+      font: .83rem ui-monospace, monospace;
+      overflow-wrap: anywhere;
+    }
+    .model::before, .dot {
+      content: "";
+      display: inline-block;
+      flex: 0 0 auto;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    main { display: grid; grid-template-columns: minmax(280px, 325px) minmax(0, 1fr); gap: 24px; align-items: start; padding-block: 29px 45px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; min-width: 0; }
+    .setup > section, .workspace-head, .view { padding: 19px; }
+    .setup > section + section { border-top: 1px solid var(--line); }
+    .setup h2 { margin-bottom: 12px; }
+    .setup .actions { margin-top: 12px; }
+    .setup .source-actions { margin-top: 0; }
+    .section-head { justify-content: space-between; flex-wrap: wrap; }
+    .label, .field label { display: block; font-weight: 650; margin-bottom: 6px; }
+    .muted, .status { color: var(--muted); }
+    .status { font-size: .88rem; overflow-wrap: anywhere; }
+    .status:empty { display: none; }
+    .source-state { margin-top: 11px; }
+    .source-state strong { color: var(--text); }
+    .bad-text { color: var(--bad); }
+    .good-text { color: var(--good); }
+    .setup .chips { margin-top: 10px; }
+    .chip {
+      font-size: .82rem;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: var(--inset);
+    }
+    .primary { background: var(--accent); border-color: var(--accent); color: #15211a; font-weight: 720; }
+    .primary:hover { background: #c7f8d4; color: #15211a; }
+    #run { flex: 1; }
+    #form-message { margin-top: 10px; }
+    .workspace-head { padding-bottom: 0; }
+    .tabs { display: flex; gap: 18px; margin-top: 12px; border-bottom: 1px solid var(--line); }
+    .tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); padding: 9px 1px; }
+    .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 650; }
+    .empty { display: grid; min-height: 285px; text-align: center; place-content: center; gap: 6px; }
+    .empty-mark { color: var(--accent); font-size: 1.6rem; }
+    .trace-layout { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(250px, 1.8fr); gap: 18px; align-items: start; }
+    .inset { padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: var(--inset); min-width: 0; }
+    .inset h3 { margin-bottom: 9px; }
+    .plan { margin: 0; padding: 0; list-style: none; }
+    .plan li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 9px; padding: 8px 0; }
+    .plan li + li { border-top: 1px solid var(--line); }
+    .step-icon { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 50%; }
+    .step-icon[data-status="running"] { color: var(--accent); border-color: var(--accent); }
+    .step-icon[data-status="done"] { color: var(--good); }
+    .step-icon[data-status="failed"] { color: var(--bad); }
+    .step-hint { font: .78rem/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
+    #timeline { display: grid; gap: 9px; overflow-wrap: anywhere; }
+    .event { border-left: 3px solid var(--lane, var(--line)); padding: 8px 10px; border-radius: 5px; background: #202725; }
+    .event p { margin-top: 3px; white-space: pre-wrap; }
+    .lane { color: var(--lane, var(--muted)); font-size: .78rem; font-weight: 700; }
+    [data-lane="orchestrator"] { --lane: #b4e4b2; }
+    [data-lane="jd"] { --lane: #eac17e; }
+    [data-lane="extraction"] { --lane: #97d8ff; }
+    [data-lane="matching"] { --lane: #c4b8ff; }
+    [data-lane="ranking"] { --lane: #ffb5a4; }
+    [data-lane="report"] { --lane: #8be0d2; }
+    [data-lane="critic"] { --lane: #eda9d2; }
+    .tool { font-size: .86rem; }
+    .tool summary { cursor: pointer; }
+    .tool pre {
+      max-height: 125px;
+      overflow: auto;
+      white-space: pre-wrap;
+      background: var(--inset);
+      padding: 7px;
+      margin: 8px 0 0;
+    }
+    .pill { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 7px; background: #303a37; color: var(--text); font-size: .78rem; overflow-wrap: anywhere; }
+    .pill.good { color: var(--good); background: #243c30; }
+    .pill.bad { color: var(--bad); background: #482c2d; }
+    .pill.warn { color: var(--warn); background: #443725; }
+    .pill[title] { cursor: help; }
+    .subtasks { gap: 5px; margin-top: 6px; }
+    .table-wrap { overflow-x: auto; margin-top: 13px; border: 1px solid var(--line); border-radius: 10px; }
+    table { border-collapse: collapse; width: 100%; min-width: 775px; text-align: left; }
+    th, td { padding: 10px; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: var(--inset); color: var(--muted); font-size: .82rem; }
+    tr:last-child td { border-bottom: 0; }
+    tr[data-candidate] { cursor: pointer; }
+    tr[data-candidate]:hover, tr[data-candidate]:focus-within { background: #232c29; }
+    .candidate { display: inline; padding: 0; border: 0; background: transparent; color: var(--text); font-weight: 700; text-align: left; white-space: normal; }
+    .candidate:hover { text-decoration: underline; }
+    .rank { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .delta { margin-left: 5px; font-size: .8rem; }
+    .score { min-width: 72px; font-variant-numeric: tabular-nums; }
+    progress { display: block; width: 65px; height: 7px; accent-color: var(--accent); margin-top: 4px; }
+    td .chips { gap: 4px; }
+    .answer { margin-top: 17px; }
+    .markdown { overflow-wrap: anywhere; }
+    .markdown > * + * { margin-block-start: 9px; }
+    .markdown ul, .markdown ol { margin-block-end: 0; padding-left: 24px; }
+    .markdown pre { white-space: pre-wrap; background: var(--inset); padding: 10px; }
+    .markdown table { min-width: 0; font-size: .88rem; }
+    .markdown th, .markdown td { padding: 6px; }
+    dialog {
+      max-width: calc(100vw - 24px);
+      width: 480px;
+      max-height: calc(100dvh - 24px);
+      padding: 20px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    dialog::backdrop { background: #080b0bc9; }
+    .field { margin-top: 12px; }
+    .dialog-actions { justify-content: flex-end; margin-top: 17px; }
+    #model-test-status { margin-top: 10px; }
+    #report-drawer {
+      width: min(590px, 100vw);
+      max-width: 100vw;
+      max-height: 100dvh;
+      height: 100dvh;
+      margin: 0 0 0 auto;
+      border-radius: 0;
+      border-width: 0 0 0 1px;
+      padding: 0;
+    }
+    #report-drawer .section-head { padding: 17px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
+    #report-content { padding: 20px; }
+    @media (max-width: 1000px) { .trace-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 750px) { main { grid-template-columns: 1fr; gap: 16px; padding-block-start: 16px; } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="head-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">≡</span>
+        <h1>Resume screening</h1>
+      </div>
+      <div class="actions">
+        <span class="model" id="model-badge">Loading model</span>
+        <button type="button" id="open-model">⚙ Model settings</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <aside class="panel setup" aria-label="Screening setup">
+      <section>
+        <h2>Resumes</h2>
+        <div class="actions source-actions">
+          <button type="button" id="load-sample">Load sample set</button>
+          <button type="button" id="upload-button">Upload files</button>
+          <input type="file" id="upload-files" accept=".pdf,.docx,.txt,.md" multiple hidden>
+        </div>
+        <p class="source-state status" id="resume-status" role="status">No resumes loaded</p>
+      </section>
+      <section>
+        <label class="label" for="job-description">Job description</label>
+        <textarea id="job-description" rows="7" placeholder="Paste the requirements for this role"></textarea>
+      </section>
+      <section>
+        <label class="label" for="task">Task</label>
+        <textarea id="task" rows="3">Screen all candidates</textarea>
+        <div class="chips">
+          <button type="button" class="chip" id="screen-task">Screen all candidates</button>
+          <button type="button" class="chip" id="rerank-task" title="Change requirements: Kubernetes and AWS are now must-haves, drop Django. Rerank.">Require AWS and Kubernetes</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="run" disabled>▶ Run screening</button>
+          <button type="button" id="stop" disabled>Stop</button>
+        </div>
+        <p id="form-message" class="status" role="status"></p>
+      </section>
+    </aside>
+    <section class="panel workspace" aria-label="Screening workspace">
+      <div class="workspace-head">
+        <div class="section-head">
+          <h2>Screening workspace</h2>
+          <div class="chips" id="run-badges">
+            <span id="run-status" class="pill" role="status">Ready</span>
+            <span id="fallback-status" class="pill warn" hidden>Fixed pipeline fallback</span>
+            <span id="critic-status" class="pill" hidden></span>
+          </div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Workspace views">
+          <button type="button" id="trace-tab" class="tab" role="tab" aria-selected="true" aria-controls="trace-view">Live trace</button>
+          <button type="button" id="results-tab" class="tab" role="tab" aria-selected="false" aria-controls="results-view" tabindex="-1">Results <span id="result-count"></span></button>
+        </div>
+      </div>
+      <div id="trace-view" class="view" role="tabpanel" aria-labelledby="trace-tab">
+        <div class="empty" id="trace-empty">
+          <span class="empty-mark" aria-hidden="true">◇</span>
+          <h3>No screening run yet</h3>
+          <p class="muted">Load resumes and run screening to see the plan and live activity.</p>
+        </div>
+        <div class="trace-layout" id="trace-layout" hidden>
+          <section class="inset">
+            <h3>Plan</h3>
+            <p id="plan-empty" class="muted">Waiting for the plan…</p>
+            <ol id="plan" class="plan"></ol>
+          </section>
+          <section class="inset">
+            <h3>Timeline</h3>
+            <div id="timeline"></div>
+          </section>
+        </div>
+      </div>
+      <div id="results-view" class="view" role="tabpanel" aria-labelledby="results-tab" hidden>
+        <div id="results-empty" class="empty">
+          <h3>No candidates ranked yet</h3>
+          <p class="muted">Rankings appear here when the ranking agent finishes.</p>
+        </div>
+        <div id="results-content" hidden>
+          <div class="section-head">
+            <h3>Ranked candidates</h3>
+            <div class="actions" id="export-links" hidden>
+              <a class="button" id="export-json" download>Export JSON</a>
+              <a class="button" id="export-csv" download>Export CSV</a>
+            </div>
+          </div>
+          <div class="table-wrap" tabindex="0" aria-label="Candidate rankings">
+            <table>
+              <thead>
+                <tr><th scope="col">Rank</th><th scope="col">Candidate</th><th scope="col">Score</th><th scope="col">Matched must-haves</th><th scope="col">Missing must-haves</th><th scope="col">Missing data and flags</th></tr>
+              </thead>
+              <tbody id="rankings"></tbody>
+            </table>
+          </div>
+        </div>
+        <section class="inset answer" id="answer-panel" hidden>
+          <h3>Final answer</h3>
+          <div id="answer" class="markdown"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="model-dialog" aria-labelledby="model-title">
+    <form id="model-form">
+      <div class="section-head">
+        <h2 id="model-title">Model settings</h2>
+        <button type="button" id="close-model" aria-label="Close model settings">✕</button>
+      </div>
+      <div class="field">
+        <label for="provider">Provider</label>
+        <select id="provider">
+          <option value="">Server default</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="gemini">Google Gemini</option>
+          <option value="grok">xAI Grok</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="groq">Groq</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="field"><label for="base-url">Base URL</label><input type="url" id="base-url" placeholder="https://api.example.com/v1"></div>
+      <div class="field"><label for="api-key">API key</label><input type="password" id="api-key" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="model-name">Model name</label><input type="text" id="model-name" placeholder="Provider model ID" spellcheck="false"></div>
+      <p class="status" id="model-test-status" role="status"></p>
+      <div class="actions dialog-actions">
+        <button type="button" id="test-model">Test</button>
+        <button type="submit" class="primary">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="report-drawer" aria-labelledby="report-title">
+    <div class="section-head">
+      <h2 id="report-title">Candidate report</h2>
+      <form method="dialog"><button aria-label="Close candidate report">✕</button></form>
+    </div>
+    <div id="report-content" class="markdown"></div>
+  </dialog>
+  <script>
+    const byId = id => document.getElementById(id);
+    const jd = byId("job-description");
+    const task = byId("task");
+    const runButton = byId("run");
+    const stopButton = byId("stop");
+    const modelDialog = byId("model-dialog");
+    const reportDrawer = byId("report-drawer");
+    const timeline = byId("timeline");
+    const screenTask = "Screen all candidates";
+    const rerankTask = "Change requirements: Kubernetes and AWS are now must-haves, drop Django. Rerank.";
+    const providers = {
+      openai: "https://api.openai.com/v1",
+      anthropic: "https://api.anthropic.com/v1/",
+      gemini: "https://generativelanguage.googleapis.com/v1beta/openai/",
+      grok: "https://api.x.ai/v1",
+      openrouter: "https://openrouter.ai/api/v1",
+      groq: "https://api.groq.com/openai/v1"
+    };
+    const agentNames = {
+      orchestrator: "Orchestrator", jd: "Job description", extraction: "Extraction",
+      matching: "Matching", ranking: "Ranking", report: "Reports", critic: "Critic"
+    };
+    const toolAgents = {
+      parse_job_description: "jd", update_requirements: "jd", extract_profiles: "extraction",
+      match_skills: "matching", rank_candidates: "ranking", write_reports: "report"
+    };
+    const modelStorageKey = "screening-model-settings";
+    const steps = new Map();
+    const calls = new Map();
+    const reports = new Map();
+    let subtaskBatch = null;
+    let session = null;
+    let controller = null;
+    let sourceLoading = false;
+    let rows = [];
+    let activeCandidate = null;
+    let serverModel = "";
+    let settings = readSettings();
+
+    function element(tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (value !== undefined && value !== null) node.textContent = value;
+      return node;
+    }
+
+    function message(id, value, tone = "") {
+      const target = byId(id);
+      target.textContent = value;
+      target.classList.toggle("bad-text", tone === "bad");
+      target.classList.toggle("good-text", tone === "good");
+    }
+
+    function pill(value, tone = "", detail = "") {
+      const badge = element("span", tone ? "pill " + tone : "pill", value);
+      if (detail) badge.title = detail;
+      return badge;
+    }
+
+    async function responseError(response) {
+      const body = await response.json().catch(() => ({}));
+      return new Error(typeof body.detail === "string" ? body.detail : body.error || "Request failed (" + response.status + ")");
+    }
+
+    async function requestJson(url, options) {
+      const response = await fetch(url, options);
+      if (!response.ok) throw await responseError(response);
+      return response.json();
+    }
+
+    function jsonPost(body) {
+      return {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+    }
+
+    function readSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(modelStorageKey)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function showModel() {
+      const name = settings.model || serverModel || "Server default";
+      byId("model-badge").textContent = name;
+      byId("model-badge").title = name;
+    }
+
+    function readModelForm() {
+      return {
+        provider: byId("provider").value,
+        base_url: byId("base-url").value.trim(),
+        api_key: byId("api-key").value.trim(),
+        model: byId("model-name").value.trim()
+      };
+    }
+
+    function modelOverride(config) {
+      const {base_url, api_key, model} = config;
+      return base_url || api_key || model ? {base_url, api_key, model} : undefined;
+    }
+
+    byId("open-model").onclick = () => {
+      byId("provider").value = settings.provider || "";
+      byId("base-url").value = settings.base_url || "";
+      byId("api-key").value = settings.api_key || "";
+      byId("model-name").value = settings.model || "";
+      message("model-test-status", "");
+      modelDialog.showModal();
+    };
+    byId("close-model").onclick = () => modelDialog.close();
+    byId("provider").onchange = event => {
+      if (event.target.value !== "custom") byId("base-url").value = providers[event.target.value] || "";
+      if (!event.target.value) {
+        byId("api-key").value = "";
+        byId("model-name").value = "";
+      }
+      message("model-test-status", "");
+    };
+    byId("base-url").oninput = event => {
+      const matchingProvider = Object.keys(providers).find(key => providers[key] === event.target.value);
+      byId("provider").value = matchingProvider || (event.target.value ? "custom" : "");
+    };
+    byId("model-form").onsubmit = event => {
+      event.preventDefault();
+      settings = readModelForm();
+      try {
+        localStorage.setItem(modelStorageKey, JSON.stringify(settings));
+      } catch {
+        message("form-message", "Model settings are saved for this tab only.");
+      }
+      showModel();
+      modelDialog.close();
+    };
+    byId("test-model").onclick = async event => {
+      if (!byId("model-form").reportValidity()) return;
+      const button = event.currentTarget;
+      button.disabled = true;
+      message("model-test-status", "Testing connection…");
+      try {
+        const result = await requestJson("/api/test-model", jsonPost({llm: modelOverride(readModelForm())}));
+        if (!result.ok) throw new Error(result.error || "The model test failed");
+        const timing = result.ms != null ? " · " + result.ms + " ms" : "";
+        message("model-test-status", "Connected to " + (result.model || "the model") + timing, "good");
+      } catch (error) {
+        message("model-test-status", error.message, "bad");
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    function syncControls() {
+      const busy = Boolean(controller) || sourceLoading;
+      runButton.disabled = busy || !session?.resumes?.length || !jd.value.trim() || !task.value.trim();
+      stopButton.disabled = !controller;
+      byId("load-sample").disabled = busy;
+      byId("upload-button").disabled = busy;
+    }
+
+    function setStatus(value, tone = "") {
+      const badge = byId("run-status");
+      badge.textContent = value;
+      badge.className = tone ? "pill " + tone : "pill";
+    }
+
+    async function loadSource(url, options, label) {
+      sourceLoading = true;
+      syncControls();
+      message("form-message", "");
+      message("resume-status", "Loading resumes…");
+      try {
+        const loaded = await requestJson(url, options);
+        session = loaded;
+        if (loaded.jd || url === "/api/sample") jd.value = loaded.jd || "";
+        task.value = screenTask;
+        resetWorkspace();
+        selectView("trace");
+        setStatus("Ready");
+        const count = session.resumes.length;
+        const unreadable = session.resumes.filter(resume => resume.chars === 0).length;
+        message("resume-status", count + " " + (count === 1 ? "resume" : "resumes") + " · " + label);
+        if (unreadable) message("form-message", unreadable + " of the files contained no readable text.", "bad");
+      } catch (error) {
+        const previous = session?.resumes?.length || 0;
+        message("resume-status", previous ? previous + " resumes loaded" : "No resumes loaded");
+        message("form-message", error.message, "bad");
+      } finally {
+        sourceLoading = false;
+        syncControls();
+      }
+    }
+
+    byId("load-sample").onclick = () => loadSource("/api/sample", {method: "POST"}, "Sample set");
+    byId("upload-button").onclick = () => byId("upload-files").click();
+    byId("upload-files").onchange = event => {
+      const files = [...event.target.files];
+      event.target.value = "";
+      if (!files.length) return;
+      const body = new FormData();
+      for (const file of files) body.append("files", file);
+      loadSource("/api/upload", {method: "POST", body}, "Uploaded");
+    };
+    byId("screen-task").onclick = () => {
+      if (session?.jd_changed && jd.value === session.jd_changed) jd.value = session.jd;
+      task.value = screenTask;
+      syncControls();
+    };
+    byId("rerank-task").onclick = () => {
+      if (session?.jd_changed) jd.value = session.jd_changed;
+      task.value = rerankTask;
+      syncControls();
+    };
+    jd.oninput = task.oninput = syncControls;
+
+    function selectView(view, focus = false) {
+      for (const name of ["trace", "results"]) {
+        const active = name === view;
+        const tab = byId(name + "-tab");
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        byId(name + "-view").hidden = !active;
+        if (active && focus) tab.focus();
+      }
+    }
+
+    for (const [name, alternate] of [["trace", "results"], ["results", "trace"]]) {
+      const tab = byId(name + "-tab");
+      tab.onclick = () => selectView(name);
+      tab.onkeydown = event => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          selectView(alternate, true);
+        }
+      };
+    }
+
+    function resetWorkspace() {
+      reports.clear();
+      steps.clear();
+      calls.clear();
+      rows = [];
+      subtaskBatch = null;
+      activeCandidate = null;
+      if (reportDrawer.open) reportDrawer.close();
+      for (const id of ["plan", "timeline", "rankings", "answer", "result-count"]) byId(id).replaceChildren();
+      for (const id of ["trace-layout", "results-content", "answer-panel", "fallback-status", "critic-status", "export-links"]) byId(id).hidden = true;
+      for (const id of ["trace-empty", "plan-empty", "results-empty"]) byId(id).hidden = false;
+    }
+
+    function showTrace() {
+      byId("trace-empty").hidden = true;
+      byId("trace-layout").hidden = false;
+    }
+
+    function renderPlan(plan) {
+      const parent = byId("plan");
+      parent.replaceChildren();
+      steps.clear();
+      byId("plan-empty").hidden = Boolean(plan.length);
+      plan.forEach((step, index) => {
+        const item = element("li");
+        const icon = element("span", "step-icon", index + 1);
+        icon.title = "Pending";
+        const copy = element("div");
+        copy.append(element("div", "", step.title));
+        if (step.tool_hint) copy.append(element("div", "step-hint muted", step.tool_hint));
+        item.append(icon, copy);
+        parent.append(item);
+        steps.set(String(step.id), icon);
+      });
+    }
+
+    function setStep(id, status) {
+      const icon = steps.get(String(id));
+      if (!icon) return;
+      icon.textContent = {running: "…", done: "✓", failed: "✕", skipped: "–"}[status] || "–";
+      icon.dataset.status = status;
+      icon.title = status;
+    }
+
+    function eventCard(agent, title) {
+      subtaskBatch = null;
+      const card = element("article", "event");
+      card.dataset.lane = agent || "orchestrator";
+      card.append(element("div", "lane", title || agentNames[agent] || agent || "Orchestrator"));
+      timeline.append(card);
+      return card;
+    }
+
+    function renderToolCall(event) {
+      const card = eventCard(toolAgents[event.tool], "Tool call");
+      const details = element("details", "tool");
+      const title = element("summary");
+      title.append(element("code", "", event.tool), document.createTextNode(" · "), element("span", "muted", "Running"));
+      details.append(title, element("pre", "", JSON.stringify(event.args ?? {}, null, 2)));
+      card.append(details);
+      calls.set(event.call_id, {card, title});
+    }
+
+    function renderToolResult(event) {
+      const call = calls.get(event.call_id);
+      const card = call?.card || eventCard(toolAgents[event.tool], event.tool);
+      const result = (event.ok ? "✓" : "✕") + (event.ms == null ? "" : " " + event.ms + " ms");
+      const badge = pill(result, event.ok ? "good" : "bad");
+      if (call) {
+        call.title.lastChild.replaceWith(badge);
+      } else {
+        card.append(badge);
+      }
+      if (event.summary) card.append(element("p", "status", event.summary));
+    }
+
+    function renderSubtask(event) {
+      if (subtaskBatch?.agent !== event.agent) {
+        const card = eventCard(event.agent);
+        const chips = element("div", "chips subtasks");
+        card.append(chips);
+        subtaskBatch = {agent: event.agent, chips};
+      }
+      const ok = event.status === "ok";
+      const label = (ok ? "✓ " : "✕ ") + (event.name || event.candidate_id);
+      subtaskBatch.chips.append(pill(label, ok ? "good" : "bad", event.summary));
+    }
+
+    function listBadges(items, tone) {
+      const group = element("div", "chips");
+      for (const item of items || []) {
+        const text = typeof item === "string" ? item : item.skill;
+        group.append(pill(text, tone, item.evidence));
+      }
+      if (!group.childElementCount) group.append(element("span", "muted", "—"));
+      return group;
+    }
+
+    function renderCandidates(candidates) {
+      rows = candidates;
+      reports.clear();
+      byId("rankings").replaceChildren();
+      byId("results-content").hidden = !rows.length;
+      byId("results-empty").hidden = Boolean(rows.length);
+      byId("result-count").textContent = rows.length ? "(" + rows.length + ")" : "";
+      byId("export-links").hidden = true;
+
+      const batch = document.createDocumentFragment();
+      for (const row of rows) {
+        const tr = element("tr");
+        tr.dataset.candidate = row.id;
+        const rank = element("td", "rank", row.rank);
+        if (row.prev_rank != null && row.prev_rank !== row.rank) {
+          const change = row.prev_rank - row.rank;
+          const direction = change > 0 ? "up" : "down";
+          const delta = element("span", "delta " + (change > 0 ? "good-text" : "bad-text"), (change > 0 ? "▲" : "▼") + Math.abs(change));
+          delta.title = "Moved " + direction + " from rank " + row.prev_rank;
+          rank.append(delta);
+        }
+        const candidate = element("td");
+        const button = element("button", "candidate", row.name || row.id);
+        button.type = "button";
+        if (row.one_line) button.title = row.one_line;
+        candidate.append(button);
+        const score = element("td", "score", Math.round(row.score) + "%");
+        const bar = element("progress");
+        bar.max = 100;
+        bar.value = row.score;
+        bar.setAttribute("aria-label", "Candidate score");
+        score.append(bar);
+        const matched = element("td");
+        matched.append(listBadges(row.must_have_matched, "good"));
+        const missing = element("td");
+        missing.append(listBadges(row.must_have_missing, "bad"));
+        const flags = element("td");
+        if (row.missing_fields?.length || !row.flags?.length) flags.append(listBadges(row.missing_fields, "warn"));
+        if (row.flags?.length) flags.append(listBadges(row.flags, ""));
+        tr.append(rank, candidate, score, matched, missing, flags);
+        tr.onclick = () => openReport(row);
+        batch.append(tr);
+      }
+      byId("rankings").append(batch);
+      if (activeCandidate) renderOpenReport();
+    }
+
+    function appendInline(node, line) {
+      // Build nodes from text so a report can never execute resume-supplied HTML.
+      const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
+      for (const part of parts) {
+        if (part.startsWith("**") && part.endsWith("**")) {
+          node.append(element("strong", "", part.slice(2, -2)));
+        } else if (part.startsWith("`") && part.endsWith("`")) {
+          node.append(element("code", "", part.slice(1, -1)));
+        } else {
+          const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+          if (link) {
+            const anchor = element("a", "", link[1]);
+            anchor.href = link[2];
+            anchor.target = "_blank";
+            anchor.rel = "noopener noreferrer";
+            node.append(anchor);
+          } else {
+            node.append(document.createTextNode(part));
+          }
+        }
+      }
+    }
+
+    function renderMarkdown(parent, markdown) {
+      parent.replaceChildren();
+      let list = null;
+      let code = null;
+      const lines = String(markdown || "").split(/\r?\n/);
+      for (let index = 0; index < lines.length; index++) {
+        const line = lines[index];
+        if (line.startsWith("```")) {
+          if (code) {
+            code = null;
+          } else {
+            code = element("pre");
+            parent.append(code);
+          }
+          list = null;
+        } else if (code) {
+          code.append(document.createTextNode(line + "\n"));
+        } else if (line.startsWith("|") && /^\|(?:\s*:?-{3,}:?\s*\|)+$/.test(lines[index + 1]?.trim())) {
+          const table = element("table");
+          const header = table.createTHead().insertRow();
+          for (const label of tableCells(line)) {
+            const heading = element("th");
+            heading.scope = "col";
+            appendInline(heading, label);
+            header.append(heading);
+          }
+          const body = table.createTBody();
+          index += 1;
+          while (lines[index + 1]?.startsWith("|")) {
+            const row = body.insertRow();
+            for (const text of tableCells(lines[++index])) appendInline(row.insertCell(), text);
+          }
+          parent.append(table);
+          list = null;
+        } else {
+          const bullet = line.match(/^\s*(?:([-*])|(\d+)\.)\s+(.+)/);
+          const heading = line.match(/^#{1,6}\s+(.+)/);
+          if (bullet) {
+            const type = bullet[2] ? "ol" : "ul";
+            if (list?.localName !== type) {
+              list = element(type);
+              parent.append(list);
+            }
+            const item = element("li");
+            appendInline(item, bullet[3]);
+            list.append(item);
+          } else {
+            list = null;
+            if (!line.trim()) continue;
+            const node = element(heading ? "h3" : "p");
+            appendInline(node, heading ? heading[1] : line);
+            parent.append(node);
+          }
+        }
+      }
+    }
+
+    function tableCells(line) {
+      return line.trim().split("|").slice(1, -1).map(cell => cell.trim());
+    }
+
+    function renderOpenReport() {
+      const row = rows.find(candidate => candidate.id === activeCandidate);
+      if (!row) {
+        reportDrawer.close();
+        return;
+      }
+      byId("report-title").textContent = row.name || row.id;
+      const report = reports.get(row.id);
+      renderMarkdown(byId("report-content"), report || row.one_line || "No report is available for this candidate yet.");
+    }
+
+    function openReport(row) {
+      activeCandidate = row.id;
+      renderOpenReport();
+      if (!reportDrawer.open) reportDrawer.showModal();
+    }
+    reportDrawer.onclose = () => { activeCandidate = null; };
+
+    function renderEvent(event) {
+      switch (event.type) {
+        case "run_started":
+          eventCard("orchestrator", "Run started").append(element("p", "", event.task));
+          break;
+        case "plan":
+          renderPlan(event.steps || []);
+          break;
+        case "step_started":
+          setStep(event.step_id, "running");
+          break;
+        case "step_done":
+          setStep(event.step_id, event.status || "done");
+          break;
+        case "thought":
+          eventCard(event.agent).append(element("p", "", event.text));
+          break;
+        case "tool_call":
+          renderToolCall(event);
+          break;
+        case "tool_result":
+          renderToolResult(event);
+          break;
+        case "subtask":
+          renderSubtask(event);
+          break;
+        case "jd": {
+          const mustHave = event.requirements?.must_have || [];
+          eventCard("jd", event.requirements?.title || "Job requirements").append(listBadges(mustHave, ""));
+          break;
+        }
+        case "replan":
+          if (event.steps?.length) renderPlan(event.steps);
+          eventCard("orchestrator", "Plan updated").append(element("p", "", event.reason));
+          break;
+        case "fallback":
+          byId("fallback-status").hidden = false;
+          eventCard("orchestrator", "Fixed pipeline fallback").append(element("p", "", event.message));
+          break;
+        case "critique": {
+          const pass = event.verdict === "pass";
+          const label = pass ? "Critic passed" : "Critic requested revision";
+          const status = byId("critic-status");
+          status.textContent = label;
+          status.className = pass ? "pill good" : "pill warn";
+          status.hidden = false;
+          eventCard("critic", label).append(element("p", "", event.notes));
+          break;
+        }
+        case "candidates":
+          renderCandidates(event.rows || []);
+          break;
+        case "report":
+          reports.set(event.candidate_id, event.markdown);
+          if (event.candidate_id === activeCandidate) renderOpenReport();
+          break;
+        case "final":
+          renderMarkdown(byId("answer"), event.answer_markdown);
+          byId("answer-panel").hidden = false;
+          break;
+        case "error":
+          eventCard("orchestrator", "Run error").append(element("p", "bad-text", event.message));
+          message("form-message", event.message, "bad");
+          break;
+      }
+    }
+
+    async function readEvents(response, onEvent) {
+      if (!response.ok) throw await responseError(response);
+      if (!response.body) throw new Error("The server returned no event stream.");
+      const stream = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      function emit(frame) {
+        const data = frame.split(/\r?\n/).filter(line => line.startsWith("data:"));
+        if (data.length) onEvent(JSON.parse(data.map(line => line.slice(5).replace(/^ /, "")).join("\n")));
+      }
+
+      try {
+        for (;;) {
+          const {value, done} = await stream.read();
+          buffer += decoder.decode(value, {stream: !done});
+          const frames = buffer.split(/\r?\n\r?\n/);
+          buffer = frames.pop();
+          for (const frame of frames) emit(frame);
+          if (done) {
+            if (buffer.trim()) emit(buffer);
+            break;
+          }
+        }
+      } finally {
+        stream.releaseLock();
+      }
+    }
+
+    function showExports(sessionId) {
+      const path = "/api/export/" + encodeURIComponent(sessionId);
+      byId("export-json").href = path + ".json";
+      byId("export-csv").href = path + ".csv";
+      byId("export-links").hidden = false;
+    }
+
+    runButton.onclick = async () => {
+      const body = {session_id: session.session_id, jd: jd.value, task: task.value.trim(), llm: modelOverride(settings)};
+      controller = new AbortController();
+      syncControls();
+      resetWorkspace();
+      showTrace();
+      selectView("trace");
+      setStatus("Running");
+      message("form-message", "");
+      let ended = false;
+      let failed = false;
+      try {
+        const response = await fetch("/api/run", {...jsonPost(body), signal: controller.signal});
+        await readEvents(response, event => {
+          if (event.type === "done") ended = true;
+          if (event.type === "error") failed = true;
+          renderEvent(event);
+        });
+        if (!ended && !failed) throw new Error("The event stream ended before the run completed.");
+        setStatus(failed ? "Run failed" : "Complete", failed ? "bad" : "good");
+        if (rows.length) {
+          if (!failed) showExports(body.session_id);
+          selectView("results");
+        }
+      } catch (error) {
+        if (error.name === "AbortError") {
+          setStatus("Stopped", "warn");
+        } else {
+          setStatus("Run failed", "bad");
+          message("form-message", error.message, "bad");
+        }
+      } finally {
+        controller = null;
+        syncControls();
+      }
+    };
+    stopButton.onclick = () => controller?.abort();
+
+    requestJson("/healthz").then(result => {
+      serverModel = result.model;
+      showModel();
+    }).catch(() => {
+      serverModel = "Model status unavailable";
+      showModel();
+    });
+    showModel();
+    syncControls();
+  </script>
+</body>
+</html>
