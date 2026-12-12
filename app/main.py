@@ -1,19 +1,25 @@
 """HTTP routes: the UI, sessions (sample set or uploads), model check, runs, replay and export."""
 
+import asyncio
+import csv
+import io
+import json
 import time
 import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
-from app import llm
+from app import agent, llm
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = ROOT / "app" / "static"
 SAMPLE_DIR = ROOT / "data" / "sample"
+RUNS_DIR = ROOT / "runs"
 RESUME_EXTENSIONS = {".txt", ".md", ".pdf", ".docx"}
+SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 app = FastAPI(title="vertechx resume screening agents")
 
@@ -121,3 +127,121 @@ async def test_model(body: ModelCheck):
     except Exception as error:
         return {"ok": False, "model": cfg["model"], "ms": int((time.monotonic() - started) * 1000),
                 "error": str(error)[:300]}
+
+
+class RunRequest(BaseModel):
+    session_id: str
+    task: str = "Screen all candidates against the job description"
+    jd: str | None = None
+    llm: dict | None = None
+
+
+def sse(event: dict) -> str:
+    return f"data: {json.dumps(event, default=str)}\n\n"
+
+
+@app.post("/api/run")
+async def run(body: RunRequest):
+    session = SESSIONS.get(body.session_id)
+    if not session:
+        raise HTTPException(404, "unknown session: load the sample set or upload resumes first")
+    if body.jd and body.jd.strip() and body.jd.strip() != session["jd"].strip():
+        session["jd"] = body.jd  # the user edited or swapped the JD: requirements must be re-read
+        session["requirements"] = None
+        session["matches"] = {}
+    cfg = llm.resolve_config(body.llm)
+    run_id = time.strftime("%H%M%S") + "-" + uuid.uuid4().hex[:4]
+    queue: asyncio.Queue = asyncio.Queue()
+
+    async def emit(event: dict) -> None:
+        await queue.put(event)
+
+    async def work() -> None:
+        try:
+            await emit({"type": "run_started", "run_id": run_id, "task": body.task, "model": cfg["model"]})
+            await agent.run_task(session, body.task, cfg, emit)
+        except Exception as error:
+            await emit({"type": "error", "message": f"{type(error).__name__}: {str(error)[:400]}"})
+        finally:
+            await emit({"type": "done"})
+
+    async def stream():
+        RUNS_DIR.mkdir(exist_ok=True)
+        started = time.monotonic()
+        task = asyncio.create_task(work())
+        with open(RUNS_DIR / f"{run_id}.jsonl", "w") as log:
+            while True:
+                event = await queue.get()
+                # Log with a time offset so a replay can play back at real speed.
+                log.write(json.dumps({"t": round(time.monotonic() - started, 3), "event": event}, default=str) + "\n")
+                log.flush()
+                yield sse(event)
+                if event["type"] == "done":
+                    break
+        await task
+
+    return StreamingResponse(stream(), media_type="text/event-stream", headers=SSE_HEADERS)
+
+
+@app.get("/api/runs")
+def list_runs():
+    runs = []
+    for path in sorted(RUNS_DIR.glob("*.jsonl"), reverse=True) if RUNS_DIR.exists() else []:
+        with open(path) as f:
+            first = json.loads(f.readline() or "{}").get("event", {})
+        runs.append({"run_id": path.stem, "task": first.get("task", ""), "started": path.stem.split("-")[0]})
+    return runs
+
+
+@app.get("/api/replay/{run_id}")
+async def replay(run_id: str):
+    path = RUNS_DIR / f"{Path(run_id).name}.jsonl"
+    if not path.exists():
+        raise HTTPException(404, "no such run")
+
+    async def stream():
+        previous = 0.0
+        for line in path.read_text().splitlines():
+            entry = json.loads(line)
+            await asyncio.sleep(min(entry["t"] - previous, 3))  # real speed, long waits capped at 3 s
+            previous = entry["t"]
+            event = entry["event"]
+            if event["type"] == "run_started":
+                event = {**event, "replay": True}
+            yield sse(event)
+
+    return StreamingResponse(stream(), media_type="text/event-stream", headers=SSE_HEADERS)
+
+
+def export_data(session: dict) -> dict:
+    return {"requirements": session.get("requirements"), "rows": session.get("rows") or [],
+            "profiles": session.get("profiles") or {}, "reports": session.get("reports") or {}}
+
+
+@app.get("/api/export/{session_id}.json")
+def export_json(session_id: str):
+    session = SESSIONS.get(session_id) or {}
+    if not session:
+        raise HTTPException(404, "unknown session")
+    return JSONResponse(export_data(session), headers={"Content-Disposition": f"attachment; filename=screening-{session_id}.json"})
+
+
+@app.get("/api/export/{session_id}.csv")
+def export_csv(session_id: str):
+    session = SESSIONS.get(session_id) or {}
+    if not session:
+        raise HTTPException(404, "unknown session")
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(["rank", "id", "name", "score", "recommendation", "email", "phone", "location", "total_years",
+                     "relevant_years", "must_have_matched", "must_have_missing", "nice_matched", "missing_fields", "flags"])
+    for row in session.get("rows") or []:
+        profile = session["profiles"].get(row["id"], {})
+        writer.writerow([row["rank"], row["id"], row["name"], row["score"], row["recommendation"],
+                         profile.get("email") or "", profile.get("phone") or "", profile.get("location") or "",
+                         row.get("total_years"), row["relevant_years"],
+                         "; ".join(m["skill"] for m in row["must_have_matched"]), "; ".join(row["must_have_missing"]),
+                         "; ".join(m["skill"] for m in row["nice_matched"]), "; ".join(row["missing_fields"]),
+                         "; ".join(row["flags"])])
+    return Response(out.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": f"attachment; filename=screening-{session_id}.csv"})
