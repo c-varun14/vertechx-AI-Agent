@@ -145,6 +145,17 @@
     .step-icon[data-status="done"] { color: var(--good); }
     .step-icon[data-status="failed"] { color: var(--bad); }
     .step-hint { font: .78rem/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
+    .run-usage {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .run-usage span:first-child { color: var(--accent); }
+    #trace-usage { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+    #results-usage { margin-top: 10px; }
     #timeline { display: grid; gap: 9px; overflow-wrap: anywhere; }
     .event { border-left: 3px solid var(--lane, var(--line)); padding: 8px 10px; border-radius: 5px; background: #202725; }
     .event p { margin-top: 3px; white-space: pre-wrap; }
@@ -301,6 +312,7 @@
             <h3>Plan</h3>
             <p id="plan-empty" class="muted">Waiting for the plan…</p>
             <ol id="plan" class="plan"></ol>
+            <p id="trace-usage" class="run-usage" role="status" hidden><span aria-hidden="true">⚡</span><span></span></p>
           </section>
           <section class="inset">
             <h3>Timeline</h3>
@@ -309,6 +321,7 @@
         </div>
       </div>
       <div id="results-view" class="view" role="tabpanel" aria-labelledby="results-tab" hidden>
+        <p id="results-usage" class="run-usage" role="status" hidden><span aria-hidden="true">⚡</span><span></span></p>
         <section class="inset requirements-change" id="requirements-change" hidden>
           <h3>Requirements changed</h3>
           <div id="new-requirements" aria-label="New must-haves"></div>
@@ -429,6 +442,7 @@
     };
     const modelStorageKey = "screening-model-settings";
     const steps = new Map();
+    const compactNumber = new Intl.NumberFormat("en", {notation: "compact", maximumFractionDigits: 1});
     const calls = new Map();
     const reports = new Map();
     let subtaskBatch = null;
@@ -683,13 +697,27 @@
       activeCandidate = null;
       if (reportDrawer.open) reportDrawer.close();
       for (const id of ["plan", "timeline", "rankings", "answer", "result-count", "new-requirements"]) byId(id).replaceChildren();
-      for (const id of ["trace-layout", "results-content", "answer-panel", "fallback-status", "critic-status", "export-links", "replay-status", "requirements-change"]) byId(id).hidden = true;
+      for (const id of ["trace-layout", "results-content", "answer-panel", "fallback-status", "critic-status", "export-links", "replay-status", "requirements-change", "trace-usage", "results-usage"]) byId(id).hidden = true;
       for (const id of ["trace-empty", "plan-empty", "results-empty"]) byId(id).hidden = false;
     }
 
     function showTrace() {
       byId("trace-empty").hidden = true;
       byId("trace-layout").hidden = false;
+    }
+
+    function renderUsage(event) {
+      const calls = event.llm_calls || 0;
+      const tokens = (event.prompt_tokens || 0) + (event.completion_tokens || 0);
+      const seconds = Math.max(0, Math.round(event.seconds || 0));
+      const time = seconds >= 60 ? Math.floor(seconds / 60) + "m " + (seconds % 60) + "s" : seconds + "s";
+      const stats = [calls + (calls === 1 ? " model call" : " model calls"), compactNumber.format(tokens).toLowerCase() + " tokens", time];
+      if (event.rate_limit_waits > 0) stats.push("waited for rate limit ×" + event.rate_limit_waits);
+      for (const id of ["trace-usage", "results-usage"]) {
+        const strip = byId(id);
+        strip.lastElementChild.textContent = stats.join(" · ");
+        strip.hidden = false;
+      }
     }
 
     function renderPlan(plan) {
@@ -955,6 +983,9 @@
           break;
         case "tool_result":
           renderToolResult(event);
+          break;
+        case "usage":
+          renderUsage(event);
           break;
         case "subtask":
           renderSubtask(event);
