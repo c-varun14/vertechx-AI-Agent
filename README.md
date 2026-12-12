@@ -23,6 +23,29 @@ local server. Pick the provider and paste a key in the UI's model settings.
 Anything the judges can check objectively (missing fields, years, the score and the order) comes from
 code, so it is reproducible and can't be hallucinated.
 
+## Measured results
+
+Scored with `eval/score.py` against hand-labelled ground truth, on a free-tier model
+(Cerebras `qwen-3.8-27b`). `data/hidden/` was written by a separate agent playing the organiser,
+without seeing this code. It includes negated skills, "familiar with" lists, keyword stuffing,
+hidden prompt injection, outdated skills, overlapping jobs and international formats.
+
+| Suite | Extraction | Must-have skills P / R | Missing-field flags P / R | Ranking (Kendall τ) | Top-5 | Model calls · time |
+|---|---|---|---|---|---|---|
+| `data/sample` (16, backend role) | 100% | 100 / 100 | 100 / 100 | 0.93 | 5/5 | 15–17 · ~30 s |
+| `data/test2` (14, data engineer, PDF/DOCX) | 98.6% | 100 / 100 | 100 / 100 | 0.89 | 4/5 | 19 · ~35 s |
+| `data/hidden` (18, SRE, adversarial) | 100% | 100 / 100 | 100 / 100 | 0.92 | 5/5 | 19 · ~45 s |
+| `data/hidden` after "Go and Helm are now must-haves" (rerank) | (reused) | 100 / 100 | 100 / 100 | 0.88 | 4/5 | 19 · ~47 s |
+
+Efficiency: several resumes share one model call (8 per batch), extraction and reports use low
+reasoning effort, and a rerank reuses the cached extractions. A full screening went from about 59
+model calls to about 17, so it fits free-tier keys limited to 5 requests per minute.
+
+Safety: matching works on blinded text (names, contacts and links hidden). The resume is treated as
+untrusted data, and a resume that tries to instruct the model gets a "prompt injection attempt" flag.
+Negated or aspirational mentions ("no hands-on Kubernetes yet", "currently learning Go") never count
+as matches.
+
 ## Run it
 
 ```bash
