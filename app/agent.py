@@ -210,7 +210,9 @@ class Run:
                 await tools.write_one_report(self.ctx, rows[item["candidate_id"]], item["problem"])
             second = await self.review([item["candidate_id"] for item in flagged])
             notes = f"Revised {len(flagged)} report(s). " + (second["notes"] or "")
-            await self.emit({"type": "critique", "verdict": "pass" if not second["revise"] else "revise", "notes": notes})
+            # A failed recheck stays "skipped" so the trace never claims a pass it didn't get.
+            second_verdict = "skipped" if second["verdict"] == "skipped" else ("revise" if second["revise"] else "pass")
+            await self.emit({"type": "critique", "verdict": second_verdict, "notes": notes})
         await self.finish_step(step_id, True)
 
     async def review(self, ids: list[str]) -> dict:
