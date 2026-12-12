@@ -251,6 +251,10 @@ class Run:
             summary = await self.execute()
         except Exception as error:
             detail = llm.describe_error(error)[:200]
+            if getattr(error, "status_code", None) in (401, 402, 403, 404):
+                # Bad key, no credit or unknown model: retrying in another order can't help.
+                await self.emit({"type": "error", "message": f"Model account problem, check the key/model in settings: {detail}"})
+                return
             await self.emit({"type": "thought", "agent": "orchestrator", "text": f"Orchestrator model call failed: {detail}"})
             await self.finish_pipeline("The orchestrator's tool-calling call failed, so the remaining stages run in fixed pipeline order.")
         else:
