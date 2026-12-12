@@ -474,6 +474,9 @@
 
     function replayDate(started) {
       if (started == null) return "";
+      if (typeof started === "string" && /^\d{6}$/.test(started)) {
+        return started.replace(/^(\d{2})(\d{2})(\d{2})$/, "$1:$2:$3");
+      }
       const date = new Date(typeof started === "number" && started < 1e12 ? started * 1000 : started);
       return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
     }
@@ -486,7 +489,7 @@
         const runs = await requestJson("/api/runs");
         const options = [new Option(runs.length ? "Choose a recorded run" : "No recorded runs", "")];
         for (const run of runs) {
-          const label = [run.task || "Screening run", replayDate(run.started)].filter(Boolean).join(" · ");
+          const label = (run.task || "Screening run") + " · " + (replayDate(run.started) || run.run_id);
           options.push(new Option(label, run.run_id));
         }
         const current = replaySelect.options;
@@ -1063,7 +1066,13 @@
           renderEvent(event, run);
         });
         if (!ended && !failed) throw new Error("The event stream ended before the run completed.");
-        setStatus(failed ? "Run failed" : "Complete", failed ? "bad" : "good");
+        if (failed) {
+          setStatus("Run failed", "bad");
+        } else if (rows.length) {
+          setStatus("Complete", "good");
+        } else {
+          setStatus("No rankings", "warn");
+        }
         if (rows.length || !byId("answer-panel").hidden) {
           if (rows.length && body && !failed) showExports(body.session_id);
           selectView("results");
