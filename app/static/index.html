@@ -93,6 +93,14 @@
       border-radius: 50%;
       background: var(--accent);
     }
+    .replays {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .87rem;
+    }
+    .replays select { width: clamp(130px, 18vw, 235px); padding-block: 7px; }
     main { display: grid; grid-template-columns: minmax(280px, 325px) minmax(0, 1fr); gap: 24px; align-items: start; padding-block: 29px 45px; }
     .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; min-width: 0; }
     .setup > section, .workspace-head, .view { padding: 19px; }
@@ -175,6 +183,11 @@
     .candidate:hover { text-decoration: underline; }
     .rank { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .delta { margin-left: 5px; font-size: .8rem; }
+    tr[data-move="up"] { background: #203029; }
+    tr[data-move="down"] { background: #322629; }
+    tr[data-move="up"] .rank { box-shadow: inset 3px 0 var(--good); }
+    tr[data-move="down"] .rank { box-shadow: inset 3px 0 var(--bad); }
+    .requirements-change { margin-top: 13px; border-color: #5e513a; }
     .score { min-width: 72px; font-variant-numeric: tabular-nums; }
     progress { display: block; width: 65px; height: 7px; accent-color: var(--accent); margin-top: 4px; }
     td .chips { gap: 4px; }
@@ -223,6 +236,10 @@
         <h1>Resume screening</h1>
       </div>
       <div class="actions">
+        <div class="replays">
+          <label for="replays">Replays</label>
+          <select id="replays" disabled><option value="">Loading runs…</option></select>
+        </div>
         <span class="model" id="model-badge">Loading model</span>
         <button type="button" id="open-model">⚙ Model settings</button>
       </div>
@@ -263,6 +280,7 @@
           <h2>Screening workspace</h2>
           <div class="chips" id="run-badges">
             <span id="run-status" class="pill" role="status">Ready</span>
+            <span id="replay-status" class="pill warn" hidden>▶ Replay of a recorded run</span>
             <span id="fallback-status" class="pill warn" hidden>Fixed pipeline fallback</span>
             <span id="critic-status" class="pill" hidden></span>
           </div>
@@ -291,6 +309,10 @@
         </div>
       </div>
       <div id="results-view" class="view" role="tabpanel" aria-labelledby="results-tab" hidden>
+        <section class="inset requirements-change" id="requirements-change" hidden>
+          <h3>Requirements changed</h3>
+          <div id="new-requirements" aria-label="New must-haves"></div>
+        </section>
         <div id="results-empty" class="empty">
           <h3>No candidates ranked yet</h3>
           <p class="muted">Rankings appear here when the ranking agent finishes.</p>
@@ -364,6 +386,7 @@
     const modelDialog = byId("model-dialog");
     const reportDrawer = byId("report-drawer");
     const timeline = byId("timeline");
+    const replaySelect = byId("replays");
     const screenTask = "Screen all candidates";
     const rerankTask = "Change requirements: Kubernetes and AWS are now must-haves, drop Django. Rerank.";
     const providers = {
@@ -390,6 +413,7 @@
     let session = null;
     let controller = null;
     let sourceLoading = false;
+    let replaysLoading = false;
     let rows = [];
     let activeCandidate = null;
     let serverModel = "";
@@ -424,6 +448,36 @@
       const response = await fetch(url, options);
       if (!response.ok) throw await responseError(response);
       return response.json();
+    }
+
+    function replayDate(started) {
+      if (started == null) return "";
+      const date = new Date(typeof started === "number" && started < 1e12 ? started * 1000 : started);
+      return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
+    }
+
+    async function loadReplays() {
+      if (replaysLoading) return;
+      replaysLoading = true;
+      const previous = replaySelect.value;
+      try {
+        const runs = await requestJson("/api/runs");
+        const options = [new Option(runs.length ? "Choose a recorded run" : "No recorded runs", "")];
+        for (const run of runs) {
+          const label = [run.task || "Screening run", replayDate(run.started)].filter(Boolean).join(" · ");
+          options.push(new Option(label, run.run_id));
+        }
+        const current = replaySelect.options;
+        if (options.length !== current.length || options.some((option, i) => option.value !== current[i].value || option.text !== current[i].text)) {
+          replaySelect.replaceChildren(...options);
+          if (options.some(option => option.value === previous)) replaySelect.value = previous;
+        }
+      } catch {
+        if (replaySelect.options.length === 1) replaySelect.options[0].textContent = "Replays unavailable";
+      } finally {
+        replaysLoading = false;
+        syncControls();
+      }
     }
 
     function jsonPost(body) {
@@ -513,6 +567,7 @@
       stopButton.disabled = !controller;
       byId("load-sample").disabled = busy;
       byId("upload-button").disabled = busy;
+      replaySelect.disabled = busy;
     }
 
     function setStatus(value, tone = "") {
@@ -529,6 +584,7 @@
       try {
         const loaded = await requestJson(url, options);
         session = loaded;
+        replaySelect.value = "";
         if (loaded.jd || url === "/api/sample") jd.value = loaded.jd || "";
         task.value = screenTask;
         resetWorkspace();
@@ -600,8 +656,8 @@
       subtaskBatch = null;
       activeCandidate = null;
       if (reportDrawer.open) reportDrawer.close();
-      for (const id of ["plan", "timeline", "rankings", "answer", "result-count"]) byId(id).replaceChildren();
-      for (const id of ["trace-layout", "results-content", "answer-panel", "fallback-status", "critic-status", "export-links"]) byId(id).hidden = true;
+      for (const id of ["plan", "timeline", "rankings", "answer", "result-count", "new-requirements"]) byId(id).replaceChildren();
+      for (const id of ["trace-layout", "results-content", "answer-panel", "fallback-status", "critic-status", "export-links", "replay-status", "requirements-change"]) byId(id).hidden = true;
       for (const id of ["trace-empty", "plan-empty", "results-empty"]) byId(id).hidden = false;
     }
 
@@ -707,6 +763,7 @@
         if (row.prev_rank != null && row.prev_rank !== row.rank) {
           const change = row.prev_rank - row.rank;
           const direction = change > 0 ? "up" : "down";
+          tr.dataset.move = direction;
           const delta = element("span", "delta " + (change > 0 ? "good-text" : "bad-text"), (change > 0 ? "▲" : "▼") + Math.abs(change));
           delta.title = "Moved " + direction + " from rank " + row.prev_rank;
           rank.append(delta);
@@ -839,9 +896,16 @@
     }
     reportDrawer.onclose = () => { activeCandidate = null; };
 
-    function renderEvent(event) {
+    function showChangedRequirements(run) {
+      if (!run.requirements || !run.requirementsChanged) return;
+      byId("requirements-change").hidden = false;
+      byId("new-requirements").replaceChildren(listBadges(run.requirements.must_have, ""));
+    }
+
+    function renderEvent(event, run) {
       switch (event.type) {
         case "run_started":
+          run.requirementsChanged ||= /\b(?:rerank|change requirements)\b/i.test(event.task || "");
           eventCard("orchestrator", "Run started").append(element("p", "", event.task));
           break;
         case "plan":
@@ -857,6 +921,10 @@
           eventCard(event.agent).append(element("p", "", event.text));
           break;
         case "tool_call":
+          if (event.tool === "update_requirements") {
+            run.requirementsChanged = true;
+            showChangedRequirements(run);
+          }
           renderToolCall(event);
           break;
         case "tool_result":
@@ -866,8 +934,17 @@
           renderSubtask(event);
           break;
         case "jd": {
-          const mustHave = event.requirements?.must_have || [];
+          run.requirements = event.requirements;
+          const mustHave = run.requirements?.must_have || [];
+          if (!run.replayId && session) {
+            const previous = session.requirements?.must_have;
+            if (previous && JSON.stringify([...previous].sort()) !== JSON.stringify([...mustHave].sort())) {
+              run.requirementsChanged = true;
+            }
+            session.requirements = run.requirements;
+          }
           eventCard("jd", event.requirements?.title || "Job requirements").append(listBadges(mustHave, ""));
+          showChangedRequirements(run);
           break;
         }
         case "replan":
@@ -942,28 +1019,30 @@
       byId("export-links").hidden = false;
     }
 
-    runButton.onclick = async () => {
-      const body = {session_id: session.session_id, jd: jd.value, task: task.value.trim(), llm: modelOverride(settings)};
+    async function streamRun({body, replayId}) {
       controller = new AbortController();
       syncControls();
       resetWorkspace();
       showTrace();
       selectView("trace");
-      setStatus("Running");
+      const run = {replayId, requirements: null, requirementsChanged: false};
+      byId("replay-status").hidden = !replayId;
+      setStatus(replayId ? "Replaying" : "Running");
       message("form-message", "");
       let ended = false;
       let failed = false;
       try {
-        const response = await fetch("/api/run", {...jsonPost(body), signal: controller.signal});
+        const url = replayId ? "/api/replay/" + encodeURIComponent(replayId) : "/api/run";
+        const response = await fetch(url, {...(body ? jsonPost(body) : {}), signal: controller.signal});
         await readEvents(response, event => {
           if (event.type === "done") ended = true;
           if (event.type === "error") failed = true;
-          renderEvent(event);
+          renderEvent(event, run);
         });
         if (!ended && !failed) throw new Error("The event stream ended before the run completed.");
         setStatus(failed ? "Run failed" : "Complete", failed ? "bad" : "good");
-        if (rows.length) {
-          if (!failed) showExports(body.session_id);
+        if (rows.length || !byId("answer-panel").hidden) {
+          if (rows.length && body && !failed) showExports(body.session_id);
           selectView("results");
         }
       } catch (error) {
@@ -976,7 +1055,18 @@
       } finally {
         controller = null;
         syncControls();
+        if (body) loadReplays();
       }
+    }
+
+    runButton.onclick = () => {
+      replaySelect.value = "";
+      const body = {session_id: session.session_id, jd: jd.value, task: task.value.trim(), llm: modelOverride(settings)};
+      streamRun({body});
+    };
+    replaySelect.onfocus = loadReplays;
+    replaySelect.onchange = () => {
+      if (replaySelect.value) streamRun({replayId: replaySelect.value});
     };
     stopButton.onclick = () => controller?.abort();
 
@@ -989,6 +1079,7 @@
     });
     showModel();
     syncControls();
+    loadReplays();
   </script>
 </body>
 </html>
