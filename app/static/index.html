@@ -4,456 +4,1699 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Resume Screening Agents</title>
+  <title>Resume Screening</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
   <style>
     :root {
       color-scheme: light;
-      --bg: #faf9f6;
+      --bg: #f9f8f5;
       --side: #f2f0eb;
-      --card: #fff;
-      --surface: #f8f7f4;
-      --hover: #f4f2ed;
-      --line: #e6e3db;
-      --line-strong: #d6d2c8;
-      --text: #242925;
-      --muted: #646961;
-      --accent: #145d55;
-      --accent-hover: #104b45;
-      --accent-tint: #e9f1ee;
-      --focus: #3c8176;
-      --good: #2d684b;
-      --bad: #9d392c;
-      --warn: #825c24;
+      --card: #ffffff;
+      --surface: #f6f5f0;
+      --hover: #ece9e1;
+      --row-hover: #f7f6f2;
+      --line: #e7e4dc;
+      --line-strong: #d5d1c7;
+      --line-hover: #bfb9ac;
+
+      --text: #1c211e;
+      --text-2: #484f4a;
+      --muted: #6c726c;
+      --subtle: #929791;
+
+      --accent: #0f5a52;
+      --accent-hover: #0b4741;
+      --accent-tint: #ebf4f1;
+      --accent-border: #c1dcd3;
+      --focus: #2a7a6f;
+
+      --good: #165b3f;
+      --good-bg: #eaf5ef;
+      --good-border: #c5e3d3;
+      --warn: #875412;
+      --warn-bg: #fbf4e6;
+      --warn-border: #ead8b4;
+      --bad: #9e2a22;
+      --bad-bg: #fdeeed;
+      --bad-border: #efc6c1;
+      --alert: #b42e25;
+      --neutral-bg: #f2f1ec;
+      --neutral-border: #dfddd5;
+
       --serif: "Geist", system-ui, sans-serif;
       --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
       --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+
+      --fs-xs: 11px;
       --fs-s: 12px;
+      --fs-sm: 13px;
       --fs-m: 14px;
       --fs-l: 28px;
-      --ease: cubic-bezier(.2, .7, .2, 1);
-      --float-shadow: 0 16px 48px rgb(37 34 26 / 10%), 0 2px 8px rgb(37 34 26 / 5%);
-      font: var(--fs-m)/1.55 var(--sans);
+
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+
+      --ease: cubic-bezier(.2, .75, .2, 1);
+      --float-shadow: 0 18px 48px rgb(28 33 30 / 10%), 0 2px 10px rgb(28 33 30 / 5%);
+      --composer-shadow: 0 4px 16px rgb(28 33 30 / 5%), 0 1px 3px rgb(28 33 30 / 4%);
+      --card-shadow: 0 1px 2px rgb(28 33 30 / 3%);
+
+      font: var(--fs-m)/1.58 var(--sans);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html, body { height: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
     button, input, select, textarea { font: inherit; color: inherit; }
+
     button, .button {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      min-height: 32px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 8px;
-      background: var(--card); cursor: pointer; text-decoration: none; white-space: nowrap;
-      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      line-height: 1.3;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 140ms var(--ease);
     }
-    button:enabled:hover, .button:hover { background: var(--hover); border-color: #c7c4b9; }
-    button:disabled { opacity: .5; cursor: default; }
-    .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    button:enabled:hover, .button:hover { background: var(--hover); border-color: var(--line-hover); }
+    button:enabled:active, .button:active { transform: translateY(0.5px); }
+    button:disabled { opacity: .48; cursor: default; }
+
+    .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 550;
+    }
     .primary:enabled:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .link { min-height: 0; border: 0; padding: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-    .link:enabled:hover { background: none; color: var(--accent-hover); }
-    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-    input, select, textarea {
-      width: 100%; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card);
-      transition: border-color 160ms var(--ease);
+
+    .ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-2);
     }
+    .ghost:enabled:hover { background: var(--hover); border-color: transparent; color: var(--text); }
+
+    .link {
+      min-height: 0;
+      border: 0;
+      padding: 0;
+      border-radius: 4px;
+      background: none;
+      color: var(--accent);
+      font-size: inherit;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: var(--accent-border);
+      text-underline-offset: 3px;
+    }
+    .link:enabled:hover { background: none; color: var(--accent-hover); text-decoration-color: var(--accent-hover); }
+    .link:enabled:active { transform: none; }
+
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+    }
+    input:hover, select:hover, textarea:hover { border-color: var(--line-hover); }
     input:focus, select:focus, textarea:focus { border-color: var(--focus); }
     textarea { display: block; resize: vertical; }
-    textarea::placeholder, input::placeholder { color: var(--muted); opacity: 1; }
-    h1, h2, h3, p { margin: 0; }
-    h1, h2 { font: var(--fs-l)/1.08 var(--serif); }
-    h3 { font-size: var(--fs-m); font-weight: 650; letter-spacing: -.01em; }
+    textarea::placeholder, input::placeholder { color: var(--subtle); opacity: 1; }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    h1, h2 { font: 400 var(--fs-l)/1.08 var(--serif); letter-spacing: -.01em; }
+    h3 { font-size: 15px; font-weight: 600; letter-spacing: -.012em; }
     code { font-family: var(--mono); font-size: var(--fs-s); }
+
     .muted { color: var(--muted); }
     .small { font-size: var(--fs-s); }
     .bad-text { color: var(--bad); }
     .good-text { color: var(--good); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .icon { width: 15px; height: 15px; flex: 0 0 auto; display: block; }
+    .icon-sm { width: 13px; height: 13px; flex: 0 0 auto; display: block; }
 
-    /* Screenings */
+    /* Shell */
     .app {
-      display: grid; grid-template-columns: 256px minmax(0, 1fr);
-      height: 100vh; height: 100dvh;
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      height: 100vh;
+      height: 100dvh;
     }
+
+    /* Sidebar */
     .sidebar {
-      display: flex; flex-direction: column; min-height: 0; padding: 24px 16px 16px;
-      background: var(--side); border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 20px 14px 14px;
+      background: var(--side);
+      border-right: 1px solid var(--line);
     }
-    .brand { font: var(--fs-l)/1.05 var(--serif); padding-inline: 8px; }
-    #new-screening { justify-content: flex-start; margin: 24px 0; font-weight: 600; min-height: 36px; }
-    .side-label { padding-inline: 8px; font-size: var(--fs-s); font-weight: 600; color: var(--muted); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .brand-name {
+      font: 400 22px/1 var(--serif);
+      letter-spacing: -.01em;
+    }
+
+    #new-screening {
+      justify-content: flex-start;
+      gap: 8px;
+      margin: 18px 0 20px;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-weight: 550;
+      background: var(--card);
+      border-color: var(--line-strong);
+      box-shadow: var(--card-shadow);
+    }
+    #new-screening:enabled:hover { background: var(--card); border-color: var(--line-hover); }
+
+    .side-label {
+      padding-inline: 8px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
     #session-list {
-      position: relative; flex: 1; min-height: 0; margin-top: 8px; overflow-y: auto;
-      display: grid; align-content: start; gap: 4px; scrollbar-width: thin;
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      margin-top: 8px;
+      padding-bottom: 12px;
+      overflow-y: auto;
+      display: grid;
+      align-content: start;
+      gap: 2px;
+      scrollbar-width: thin;
     }
     #session-list::after {
-      content: ""; position: absolute; top: 0; left: 0; width: 2px; height: 20px;
-      border-radius: 2px; background: var(--accent); pointer-events: none;
-      opacity: var(--indicator-opacity, 0); transform: translateY(var(--indicator-top, 0));
-      transition: opacity 180ms var(--ease), transform 240ms var(--ease);
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 1px;
+      width: 2.5px;
+      height: var(--indicator-height, 22px);
+      border-radius: 2px;
+      background: var(--accent);
+      pointer-events: none;
+      opacity: var(--indicator-opacity, 0);
+      transform: translateY(var(--indicator-top, 0));
+      transition: opacity 180ms var(--ease), transform 240ms var(--ease), height 200ms var(--ease);
+    }
+    .session-empty {
+      padding: 8px;
+      font-size: var(--fs-s);
+      color: var(--muted);
+      line-height: 1.45;
     }
     .session-item {
-      display: grid; justify-items: start; gap: 4px; width: 100%; min-width: 0; padding: 8px 12px;
-      border: 1px solid transparent; background: transparent; text-align: left; white-space: normal;
-      overflow-wrap: anywhere; line-height: 1.35;
+      display: grid;
+      justify-items: start;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      padding: 8px 10px 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
     }
-    #session-list .session-item:focus-visible { outline-offset: -3px; }
-    #session-list .session-item:hover { background: #ebe8e0; border-color: transparent; }
-    #session-list .session-item[aria-current="true"] { background: var(--card); border-color: var(--line); }
+    #session-list .session-item:focus-visible { outline-offset: -2px; }
+    #session-list .session-item:hover { background: #e8e5dd; border-color: transparent; }
+    #session-list .session-item[aria-current="true"] {
+      background: var(--card);
+      border-color: var(--line);
+      box-shadow: var(--card-shadow);
+    }
     #session-list .session-item:disabled { opacity: 1; }
-    .session-item > :first-child { font-size: 13px; font-weight: 600; }
-    .session-item .muted { font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
-    .side-foot { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-    .side-foot select { min-width: 0; font-size: var(--fs-s); padding-block: 6px; text-overflow: ellipsis; }
-    .foot-row { display: flex; gap: 8px; }
-    #open-model {
-      flex: 1; justify-content: flex-start; min-width: 0; max-width: 100%;
-      font: var(--fs-s)/1.4 var(--mono);
+    .session-item > :first-child {
+      font-size: var(--fs-sm);
+      font-weight: 550;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
+    .session-item .muted {
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .side-foot {
+      display: grid;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .select-wrap { position: relative; }
+    .side-foot select {
+      appearance: none;
+      min-width: 0;
+      font-size: var(--fs-s);
+      padding: 6px 28px 6px 10px;
+      border-color: var(--line-strong);
+      background: var(--card);
+      color: var(--text-2);
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .select-wrap::after {
+      content: "";
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -4px;
+      border-right: 1.5px solid var(--muted);
+      border-bottom: 1.5px solid var(--muted);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    .foot-row { display: flex; align-items: center; gap: 6px; }
+    #open-model {
+      flex: 1;
+      justify-content: flex-start;
+      gap: 7px;
+      min-width: 0;
+      min-height: 30px;
+      padding: 4px 8px;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--fs-s);
+      font-weight: 500;
+    }
+    #open-model:enabled:hover { background: #e8e5dd; color: var(--text); border-color: transparent; }
     #open-model span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    #open-model::before { content: ""; flex: 0 0 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-    #help-button { width: 32px; padding: 0; font-weight: 600; color: var(--muted); }
+    #help-button {
+      width: 30px;
+      min-height: 30px;
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--fs-s);
+      font-weight: 600;
+    }
+    #help-button:enabled:hover { background: #e8e5dd; color: var(--text); border-color: transparent; }
+
     #help {
-      margin: 0; inset: auto auto 60px 16px; width: min(300px, calc(100vw - 32px)); padding: 16px;
-      border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text);
+      margin: 0;
+      inset: auto auto 56px 14px;
+      width: min(320px, calc(100vw - 28px));
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
       box-shadow: var(--float-shadow);
     }
-    #help ol { margin: 8px 0 0; padding-left: 16px; }
-    #help li + li { margin-top: 4px; }
+    #help h3 { font-size: var(--fs-m); margin-bottom: 8px; }
+    #help ol { margin: 0; padding-left: 18px; color: var(--text-2); line-height: 1.55; }
+    #help li + li { margin-top: 6px; }
 
-    /* Conversation and composer */
-    .chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-    #conversation { flex: 1; overflow-y: auto; padding: 32px 32px 24px; }
-    .thread { max-width: 1024px; margin: 0 auto; display: grid; gap: 24px; }
-    #conversation.is-empty .thread { min-height: 100%; max-width: 704px; align-content: center; }
-    .composer-wrap { padding: 12px 32px 20px; border-top: 1px solid var(--line); background: var(--bg); }
-    .composer-inner { max-width: 1024px; margin: 0 auto; display: grid; gap: 8px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .chip { min-height: 28px; padding: 4px 12px; border-radius: 999px; font-size: var(--fs-s); color: var(--muted); }
-    .chip:enabled:hover { color: var(--accent); border-color: #adcbc2; background: var(--accent-tint); }
+    /* Main conversation area */
+    .chat {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      background: var(--bg);
+    }
+    #conversation {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 36px 28px;
+      scroll-behavior: smooth;
+    }
+    .thread {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+    #conversation.is-empty .thread {
+      min-height: 100%;
+      max-width: 680px;
+      align-content: center;
+      padding-block: 12px;
+    }
+
+    /* Setup / Input card */
+    .card {
+      min-width: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      box-shadow: var(--card-shadow);
+    }
+
+    #setup > summary {
+      padding: 12px 18px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: inherit;
+      transition: background-color 160ms var(--ease);
+    }
+    #setup:not([open]) > summary:hover { background: var(--surface); }
+    #setup > summary::-webkit-details-marker,
+    .activity > summary::-webkit-details-marker,
+    .matrix-wrap > summary::-webkit-details-marker,
+    .must summary::-webkit-details-marker,
+    .tool-details > summary::-webkit-details-marker { display: none; }
+
+    .setup-head-text { flex: 1; min-width: 0; display: grid; gap: 6px; }
+    #setup > summary h2 {
+      font: 550 var(--fs-m)/1.35 var(--sans);
+      letter-spacing: -.01em;
+      color: var(--text);
+    }
+    .setup-lead {
+      display: none;
+      font-size: var(--fs-m);
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 54ch;
+    }
+    #setup[open] > summary { padding: 20px 24px 12px; align-items: flex-start; }
+    #conversation.is-empty #setup[open] > summary { padding: 32px 32px 16px; }
+    #conversation.is-empty #setup > summary h2 {
+      font: 400 clamp(34px, 4vw, 46px)/1.04 var(--serif);
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+    #conversation.is-empty #setup[open] .setup-lead { display: block; }
+    #conversation.is-empty #setup > summary::after { margin-top: 14px; }
+
+    #setup > summary::after,
+    .activity > summary::after,
+    .matrix-wrap > summary::after {
+      content: "";
+      flex: 0 0 7px;
+      height: 7px;
+      margin-right: 2px;
+      border-right: 1.5px solid var(--muted);
+      border-bottom: 1.5px solid var(--muted);
+      transform: rotate(45deg) translate(-1px, -1px);
+      transition: transform 200ms var(--ease);
+    }
+    #setup[open] > summary::after,
+    .activity[open] > summary::after,
+    .matrix-wrap[open] > summary::after {
+      transform: rotate(225deg) translate(-1px, -1px);
+    }
+
+    #setup-meta:not(:empty) {
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: var(--fs-s);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .setup-body { display: grid; gap: 20px; padding: 4px 24px 24px; }
+    #conversation.is-empty .setup-body { padding: 8px 32px 32px; gap: 24px; }
+
+    .dropzone {
+      display: grid;
+      place-items: center;
+      gap: 4px;
+      padding: 24px 20px;
+      border: 1.5px dashed var(--line-strong);
+      border-radius: var(--r-md);
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+    }
+    .dropzone-icon {
+      width: 34px;
+      height: 34px;
+      margin-bottom: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .dropzone strong { color: var(--text); font-size: var(--fs-m); font-weight: 550; }
+    .dropzone:hover, .dropzone[data-over], .dropzone:focus-visible {
+      border-color: var(--focus);
+      background: var(--accent-tint);
+    }
+    .dropzone:hover .dropzone-icon, .dropzone[data-over] .dropzone-icon {
+      border-color: var(--accent-border);
+      transform: translateY(-1px);
+    }
+
+    .resume-details {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: var(--fs-s);
+      color: var(--muted);
+    }
+    #resume-status { font-variant-numeric: tabular-nums; }
+
+    .field-label {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px 12px;
+      margin-bottom: 8px;
+      font-size: var(--fs-s);
+    }
+    .field-label label {
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--text);
+    }
+    #job-description {
+      line-height: 1.65;
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--card);
+    }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 12px 36px 20px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .composer-inner { max-width: 1040px; margin: 0 auto; display: grid; gap: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chip {
+      min-height: 28px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border-color: var(--line);
+      background: var(--card);
+      font-size: var(--fs-s);
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .chip:enabled:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-tint);
+    }
+
     .composer {
-      display: flex; align-items: flex-end; gap: 8px; min-width: 0; padding: 8px;
-      border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card);
-      box-shadow: 0 2px 8px rgb(37 34 26 / 4%);
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-lg);
+      background: var(--card);
+      box-shadow: var(--composer-shadow);
       transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
     }
-    .composer:focus-within { border-color: var(--focus); box-shadow: 0 0 0 2px var(--accent-tint); }
-    .composer textarea { min-width: 0; min-height: 36px; max-height: 160px; padding: 8px 4px; border: 0; resize: none; line-height: 20px; }
+    .composer:focus-within {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px var(--accent-tint), var(--composer-shadow);
+    }
+    .composer textarea {
+      min-width: 0;
+      min-height: 36px;
+      max-height: 160px;
+      padding: 7px 4px;
+      border: 0;
+      resize: none;
+      line-height: 22px;
+      font-size: var(--fs-m);
+      background: transparent;
+    }
     .composer textarea:focus-visible { outline: none; }
-    #attach { flex: 0 0 36px; height: 36px; padding: 0; border-color: transparent; color: var(--muted); font-size: 20px; line-height: 1; }
-    .composer-action { display: grid; flex: 0 0 72px; }
+    #attach {
+      flex: 0 0 34px;
+      height: 34px;
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+    }
+    #attach:enabled:hover { background: var(--surface); color: var(--text); }
+
+    .composer-action { display: grid; flex: 0 0 76px; }
     .composer-action button {
-      grid-area: 1 / 1; height: 36px; opacity: 1; transform: scale(1);
-      transition: opacity 180ms var(--ease), transform 180ms var(--ease),
-        background-color 160ms var(--ease), border-color 160ms var(--ease);
+      grid-area: 1 / 1;
+      height: 34px;
+      min-height: 34px;
+      border-radius: 9px;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
     }
     .composer-action button[hidden] {
-      display: inline-flex !important; visibility: hidden; opacity: 0; transform: scale(.92); pointer-events: none;
+      display: inline-flex !important;
+      visibility: hidden;
+      opacity: 0;
+      transform: scale(.9);
+      pointer-events: none;
       transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 180ms;
     }
-    .composer-action #run:disabled:not([hidden]) { opacity: .55; }
-    #stop { background: var(--surface); font-weight: 600; }
+    .composer-action #run:disabled:not([hidden]) { opacity: .45; }
+    #stop { background: var(--surface); border-color: var(--line-strong); color: var(--text); font-weight: 550; }
     #stop:enabled:hover { background: var(--hover); }
     #form-message { font-size: var(--fs-s); }
     #form-message:empty { display: none; }
 
-    /* Screening inputs */
-    .card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-    #setup > summary {
-      padding: 12px 16px; cursor: pointer; list-style: none;
-      display: flex; align-items: center; gap: 12px; border-radius: inherit;
-      transition: background-color 160ms var(--ease);
-    }
-    #setup > summary:hover { background: var(--surface); }
-    #setup > summary h2 { flex: 1; font: 600 var(--fs-m)/1.4 var(--sans); }
-    #setup[open] > summary { padding: 24px 24px 12px; }
-    #conversation.is-empty #setup[open] > summary { padding: 28px 32px 16px; }
-    #conversation.is-empty #setup > summary h2 { font: clamp(34px, 4vw, 48px)/1.02 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
-    #setup > summary::-webkit-details-marker, .activity > summary::-webkit-details-marker { display: none; }
-    #setup > summary::after, .activity > summary::after {
-      content: ""; flex: 0 0 7px; height: 7px; margin-right: 2px;
-      border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
-      transform: rotate(45deg) translate(-1px, -1px);
-      transition: transform 200ms var(--ease);
-    }
-    #setup[open] > summary::after, .activity[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
-    .setup-body { display: grid; gap: 20px; padding: 4px 24px 24px; }
-    #conversation.is-empty .setup-body { padding: 4px 32px 32px; }
-    .dropzone {
-      display: grid; place-items: center; gap: 4px; padding: 20px 16px;
-      border: 1px dashed #c9c6ba; border-radius: 8px; text-align: center; color: var(--muted);
-      background: var(--surface); cursor: pointer;
-      transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
-    }
-    .dropzone strong { color: var(--text); font-weight: 600; }
-    .dropzone:hover, .dropzone[data-over], .dropzone:focus-visible { border-color: var(--focus); background: var(--accent-tint); }
-    .upload-mark { position: relative; width: 24px; height: 21px; margin-bottom: 4px; color: var(--muted); }
-    .upload-mark::before {
-      content: "↑"; position: absolute; inset: -5px 0 auto; font-size: 20px; line-height: 24px;
-    }
-    .upload-mark::after {
-      content: ""; position: absolute; inset: auto 4px 0; height: 6px;
-      border: 1px solid currentColor; border-top: 0; border-radius: 0 0 3px 3px;
-    }
-    .resume-details { display: flex; gap: 8px 12px; flex-wrap: wrap; margin-top: 8px; color: var(--muted); }
-    .field-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; font-size: var(--fs-s); }
-    .field-label label { font-weight: 650; }
-    #job-description { line-height: 1.65; }
-
-    /* Messages and agent activity */
+    /* Conversation Messages */
     .msg.user {
-      justify-self: end; max-width: 78%; padding: 8px 16px; border: 1px solid #dce8e2;
-      border-radius: 14px 14px 4px 14px; background: var(--accent-tint); white-space: pre-wrap; overflow-wrap: anywhere;
+      justify-self: end;
+      max-width: min(76%, 620px);
+      padding: 10px 16px;
+      border: 1px solid var(--accent-border);
+      border-radius: 14px 14px 4px 14px;
+      background: var(--accent-tint);
+      color: var(--text);
+      font-size: var(--fs-m);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
     .msg.assistant { display: grid; min-width: 0; gap: 12px; }
-    .msg:not([data-instant]) { animation: arrive 220ms var(--ease) both; }
-    .msg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-s); color: var(--muted); }
-    .msg-head .who { font-size: 13px; font-weight: 650; color: var(--text); }
-    .run-status { min-width: 64px; justify-content: center; }
-    .run-status[data-working] { justify-content: flex-start; }
-    .working-dots { display: inline-flex; align-items: center; gap: 2px; padding-left: 2px; }
-    .working-dots i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; animation: working 1.4s ease-in-out infinite; }
-    .working-dots i:nth-child(2) { animation-delay: 160ms; }
-    .working-dots i:nth-child(3) { animation-delay: 320ms; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
-      border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted);
-      font-size: var(--fs-s); line-height: 1.4; white-space: nowrap;
+    .msg:not([data-instant]) { animation: arrive 240ms var(--ease) both; }
+
+    .msg-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--fs-s);
+      color: var(--muted);
     }
-    .pill.good { color: var(--good); border-color: #d7e7dc; background: #eef6f0; }
-    .pill.bad { color: var(--bad); border-color: #ead6cf; background: #faf0ec; }
-    .pill.warn { color: var(--warn); border-color: #e9dfc9; background: #faf5e9; }
-    .pill.alert { color: #fff; background: var(--bad); border-color: var(--bad); font-weight: 650; }
+    .msg-head .who {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .who-mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .run-status { min-width: 72px; justify-content: center; }
+    .run-status[data-working] {
+      justify-content: flex-start;
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-tint);
+    }
+    .working-dots { display: inline-flex; align-items: center; gap: 3px; padding-left: 3px; }
+    .working-dots i {
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: working 1.3s ease-in-out infinite;
+    }
+    .working-dots i:nth-child(2) { animation-delay: 180ms; }
+    .working-dots i:nth-child(3) { animation-delay: 360ms; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: var(--fs-s);
+      font-weight: 500;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    .pill.good { color: var(--good); border-color: var(--good-border); background: var(--good-bg); }
+    .pill.bad { color: var(--bad); border-color: var(--bad-border); background: var(--bad-bg); }
+    .pill.warn { color: var(--warn); border-color: var(--warn-border); background: var(--warn-bg); }
+    .pill.neutral { color: var(--text-2); border-color: var(--neutral-border); background: var(--neutral-bg); }
+    .pill.alert { color: #fff; background: var(--alert); border-color: var(--alert); font-weight: 550; }
     .pill[title] { cursor: help; }
+    .rec-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: 0 0 6px;
+    }
+
+    /* Activity Accordion ("How the agents worked on this") */
+    .activity { position: relative; overflow: hidden; }
+    .activity[data-working-card]::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 28%;
+      height: 2px;
+      background: var(--accent);
+      opacity: .75;
+      animation: calm-bar 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
     .activity > summary {
-      display: flex; gap: 8px 12px; align-items: center; padding: 10px 16px; list-style: none;
-      cursor: pointer; font-weight: 650; border-radius: inherit;
+      display: flex;
+      gap: 8px 12px;
+      align-items: center;
+      padding: 11px 16px;
+      list-style: none;
+      cursor: pointer;
+      font-size: var(--fs-sm);
+      font-weight: 550;
+      color: var(--text);
+      border-radius: inherit;
       transition: background-color 160ms var(--ease);
     }
     .activity > summary:hover { background: var(--surface); }
-    .activity > summary .muted { flex: 1; font-weight: 400; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
-    .activity > summary::after { margin-left: auto; }
-    .activity-body { display: grid; gap: 12px; padding: 8px 16px 16px; }
+    .activity > summary .activity-meta {
+      flex: 1;
+      text-align: right;
+      font-weight: 400;
+      font-size: var(--fs-s);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-right: 4px;
+    }
+    .activity > summary::after { margin-left: 0; }
+    .activity[open] > summary .activity-meta { visibility: hidden; }
+    .activity-body {
+      display: grid;
+      gap: 14px;
+      padding: 4px 18px 18px;
+      border-top: 1px solid var(--line);
+    }
+
     @supports selector(::details-content) {
-      .activity { interpolate-size: allow-keywords; }
-      .activity::details-content {
-        height: 0; overflow: clip;
-        transition: height 240ms var(--ease), content-visibility 240ms allow-discrete;
+      .activity, #setup { interpolate-size: allow-keywords; }
+      .activity::details-content, #setup::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size 240ms var(--ease), content-visibility 240ms allow-discrete;
       }
-      .activity[open]::details-content { height: auto; }
+      .activity[open]::details-content, #setup[open]::details-content { block-size: auto; }
       .msg[data-instant] .activity[data-restoring]::details-content { transition: none; }
     }
+
     .banner {
-      padding: 8px 12px; border-radius: 6px; font-size: var(--fs-s);
-      border-left: 2px solid var(--line-strong); background: var(--surface);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: var(--fs-s);
+      line-height: 1.5;
+      color: var(--text-2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--line-strong);
+      background: var(--surface);
     }
-    .banner.good { border-left-color: var(--good); }
-    .banner.warn { border-left-color: var(--warn); }
-    .plan { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-    .plan li { display: flex; gap: 8px; align-items: flex-start; }
+    .banner.good { border-left-color: var(--good); background: var(--good-bg); border-color: var(--good-border); color: var(--good); }
+    .banner.warn { border-left-color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+
+    .plan {
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+    .plan li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: var(--fs-sm);
+      color: var(--text);
+      line-height: 1.45;
+    }
     .step-icon {
-      flex: 0 0 20px; height: 20px; display: inline-grid; place-items: center;
-      border: 1px solid var(--line-strong); border-radius: 50%;
-      font-size: var(--fs-s); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums;
-      transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+      flex: 0 0 20px;
+      height: 20px;
+      margin-top: 1px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--muted);
+      background: var(--card);
+      font-variant-numeric: tabular-nums;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
     }
-    .step-icon[data-status="running"] { border-color: #b4d1c7; color: var(--accent); background: var(--accent-tint); }
-    .step-icon[data-status="done"] { color: var(--good); background: #eef6f0; border-color: #c9dfd1; font-size: 0; }
+    .step-icon[data-status="running"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-tint);
+      animation: soft-pulse 1.6s ease-in-out infinite;
+    }
+    .step-icon[data-status="done"] {
+      color: var(--good);
+      background: var(--good-bg);
+      border-color: var(--good-border);
+      font-size: 0;
+    }
     .step-icon[data-status="done"]::after {
-      content: ""; width: 8px; height: 4px; margin-top: -2px;
-      border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
-      transform: rotate(-45deg); animation: check-draw 190ms var(--ease) both;
+      content: "";
+      width: 9px;
+      height: 5px;
+      margin-top: -2px;
+      border-left: 1.75px solid currentColor;
+      border-bottom: 1.75px solid currentColor;
+      transform: rotate(-45deg);
+      animation: check-draw 210ms var(--ease) both;
     }
-    .step-icon[data-status="failed"] { color: var(--bad); background: #faf0ec; border-color: #ead6cf; }
-    .step-icon[data-status="skipped"] { border-style: dashed; }
-    .plan .hint { font: var(--fs-s)/1.4 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
-    .usage { font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
-    .activity[open] > summary .activity-meta { visibility: hidden; }
-    .timeline { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 8px; font-size: var(--fs-s); }
+    .step-icon[data-status="failed"] { color: var(--bad); background: var(--bad-bg); border-color: var(--bad-border); }
+    .step-icon[data-status="skipped"] { border-style: dashed; color: var(--subtle); }
+    .plan .hint {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      vertical-align: 1px;
+    }
+
+    .usage {
+      font-size: var(--fs-s);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 4px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      font-size: var(--fs-s);
+    }
     .timeline:empty { display: none; }
-    .ev, .ev > summary { display: flex; gap: 8px; align-items: baseline; min-width: 0; padding: 2px 0; }
+
+    .ev {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      min-width: 0;
+      padding: 4px 6px;
+      border-radius: 6px;
+      line-height: 1.48;
+    }
     .msg:not([data-instant]) .ev { animation: arrive 180ms var(--ease) both; animation-delay: var(--event-delay, 0ms); }
-    .ev:nth-child(4n+2) { --event-delay: 12ms; }
-    .ev:nth-child(4n+3) { --event-delay: 24ms; }
-    .ev:nth-child(4n+4) { --event-delay: 36ms; }
-    .ev.tool { display: block; padding: 0; }
-    .ev > summary { cursor: pointer; list-style: none; border-radius: 4px; }
-    .ev > summary:hover { background: var(--surface); }
-    .ev > summary::-webkit-details-marker { display: none; }
-    .ev .dot { flex: 0 0 6px; height: 6px; border-radius: 50%; background: var(--lane, var(--muted)); }
-    .ev .who { flex: 0 1 auto; font-weight: 650; color: var(--lane, var(--text)); overflow-wrap: anywhere; }
-    .ev .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    .ev.tool:not([open]) .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ev time { flex: 0 0 auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .ev:nth-child(4n+2) { --event-delay: 14ms; }
+    .ev:nth-child(4n+3) { --event-delay: 28ms; }
+    .ev:nth-child(4n+4) { --event-delay: 42ms; }
+
+    .ev.tool { display: grid; gap: 4px; padding: 4px 6px; }
+    .ev-row { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+    .ev .dot {
+      flex: 0 0 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--lane, var(--muted));
+      transform: translateY(-1px);
+    }
+    .ev .who {
+      flex: 0 0 auto;
+      font-weight: 600;
+      color: var(--lane, var(--text));
+    }
+    .ev .txt {
+      flex: 1;
+      min-width: 0;
+      color: var(--text-2);
+      overflow-wrap: anywhere;
+    }
+    .ev time {
+      flex: 0 0 auto;
+      color: var(--subtle);
+      font-size: var(--fs-xs);
+      font-variant-numeric: tabular-nums;
+    }
     .ev time:empty { display: none; }
-    .ev pre {
-      margin: 4px 0 8px 16px; padding: 8px 12px; max-height: 180px; overflow: auto;
-      white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border-radius: 6px;
-      font: var(--fs-s)/1.5 var(--mono);
+
+    .tool-details { margin-left: 14px; }
+    .tool-details > summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      list-style: none;
+      font-size: var(--fs-xs);
+      font-weight: 500;
+      color: var(--muted);
+      padding: 1px 6px;
+      border-radius: 4px;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
     }
+    .tool-details > summary:hover { background: var(--surface); color: var(--text); }
+    .tool-details pre {
+      margin: 6px 0 4px;
+      padding: 10px 12px;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text-2);
+      font: var(--fs-xs)/1.55 var(--mono);
+    }
+
     [data-lane="orchestrator"] { --lane: var(--accent); }
-    [data-lane="jd"] { --lane: #79612e; }
-    [data-lane="extraction"] { --lane: #42677c; }
-    [data-lane="matching"] { --lane: #695e89; }
-    [data-lane="ranking"] { --lane: #87583e; }
-    [data-lane="report"] { --lane: #326e57; }
-    [data-lane="critic"] { --lane: #8e4947; }
+    [data-lane="jd"] { --lane: #7a5c22; }
+    [data-lane="extraction"] { --lane: #2f5e76; }
+    [data-lane="matching"] { --lane: #5a4f82; }
+    [data-lane="ranking"] { --lane: #844e32; }
+    [data-lane="report"] { --lane: #24674d; }
+    [data-lane="critic"] { --lane: #8c3d3b; }
 
-    /* Shortlist */
-    .shortlist { padding: 16px 0 8px; }
-    .shortlist-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 16px 16px; }
-    .shortlist-head h3 { margin-right: auto; }
-    .cutoff { display: flex; align-items: center; gap: 8px; font-size: var(--fs-s); color: var(--muted); }
-    .cutoff input { width: 104px; padding: 0; border: 0; accent-color: var(--accent); cursor: pointer; }
-    .cutoff output { min-width: 3ch; color: var(--text); font-variant-numeric: tabular-nums; }
-    .exports { display: flex; gap: 12px; font-size: var(--fs-s); }
-    .exports a, .markdown a { color: var(--accent); text-underline-offset: 3px; }
-    .req-change { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 16px 12px; font-size: var(--fs-s); }
+    /* Shortlist Card */
+    .shortlist { padding: 0; overflow: hidden; }
+    .shortlist-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+    }
+    .shortlist-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-right: auto;
+    }
+    .shortlist-head h3 { font-size: 16px; font-weight: 600; }
+    .cutoff-count { font-size: var(--fs-s); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .cutoff {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: var(--fs-s);
+      color: var(--muted);
+    }
+    .cutoff input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 96px;
+      height: 4px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--line-strong);
+      cursor: pointer;
+    }
+    .cutoff input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 3px rgb(28 33 30 / 22%);
+      transition: transform 140ms var(--ease);
+    }
+    .cutoff input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+    .cutoff input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 3px rgb(28 33 30 / 22%);
+    }
+    .cutoff output {
+      min-width: 2.5ch;
+      text-align: right;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shortlist-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .copy-shortlist {
+      min-height: 28px;
+      padding: 4px 10px;
+      font-size: var(--fs-s);
+      border-color: var(--line-strong);
+      background: var(--card);
+    }
+    .copy-shortlist[data-copied] {
+      color: var(--good);
+      border-color: var(--good-border);
+      background: var(--good-bg);
+    }
+    .exports { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); }
+    .exports a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .exports a:hover { background: var(--hover); border-color: var(--line-hover); color: var(--text); }
+
+    .req-change {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      align-items: center;
+      padding: 10px 20px;
+      background: var(--accent-tint);
+      border-bottom: 1px solid var(--accent-border);
+      font-size: var(--fs-s);
+      color: var(--accent);
+    }
+    .req-change .pill { background: var(--card); border-color: var(--accent-border); color: var(--text); }
+
     .table-wrap { overflow-x: auto; scrollbar-width: thin; }
-    .shortlist > .table-wrap { max-height: clamp(224px, 48vh, 544px); overflow: auto; }
+    .shortlist > .table-wrap { max-height: clamp(260px, 52vh, 580px); overflow: auto; }
     table { border-collapse: collapse; width: 100%; text-align: left; }
-    .rank-table { min-width: 736px; border-collapse: separate; border-spacing: 0; }
-    .rank-table th, .rank-table td { padding: 12px; border-top: 1px solid var(--line); vertical-align: top; }
+    .rank-table { min-width: 720px; border-collapse: separate; border-spacing: 0; }
+    .rank-table th, .rank-table td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .rank-table tbody tr:last-child td { border-bottom: 0; }
     .rank-table th {
-      position: sticky; top: 0; z-index: 2; padding-block: 8px; background: var(--surface);
-      font-size: var(--fs-s); font-weight: 600; color: var(--muted); white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding-block: 9px;
+      background: var(--surface);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
     }
-    .rank-table th:first-child, .rank-table td:first-child { padding-left: 16px; }
-    .rank-table th:last-child, .rank-table td:last-child { padding-right: 16px; }
-    .rank-table td:last-child { max-width: 224px; }
-    .table-empty { padding: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-s); }
-    tr[data-candidate] { cursor: pointer; transition: background-color 160ms var(--ease); }
-    tr[data-candidate]:hover, tr[data-candidate]:focus-within { background: var(--surface); }
-    tr[data-alert] td:first-child { border-left: 2px solid var(--bad); padding-left: 14px; }
-    .msg:not([data-instant]) .rankings tr:not([data-flip]) { animation: arrive 200ms var(--ease) both; animation-delay: var(--row-delay, 0ms); }
+    .rank-table th:first-child, .rank-table td:first-child { padding-left: 20px; }
+    .rank-table th:last-child, .rank-table td:last-child { padding-right: 20px; }
+
+    .table-empty {
+      padding: 20px;
+      color: var(--muted);
+      font-size: var(--fs-sm);
+      text-align: center;
+    }
+
+    tr[data-candidate] {
+      cursor: pointer;
+      transition: background-color 150ms var(--ease);
+    }
+    tr[data-candidate]:hover, tr[data-candidate]:focus-within { background: var(--row-hover); }
+    tr[data-alert] td:first-child { box-shadow: inset 3px 0 0 var(--alert); }
+    .msg:not([data-instant]) .rankings tr:not([data-flip]) {
+      animation: arrive 220ms var(--ease) both;
+      animation-delay: var(--row-delay, 0ms);
+    }
+
     .rank { width: 76px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .rank-number { font: 24px/1 var(--serif); vertical-align: middle; font-variant-numeric: tabular-nums lining-nums; }
-    .delta {
-      display: inline-flex; margin-left: 4px; padding: 1px 4px; vertical-align: middle;
-      border-radius: 4px; font-size: 11px; font-weight: 650; background: #eef6f0;
+    .rank-number {
+      font: 400 25px/1 var(--serif);
+      color: var(--text);
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums lining-nums;
     }
-    .delta.bad-text { background: #faf0ec; }
-    .msg:not([data-instant]) .delta { animation: rank-pulse 250ms var(--ease) both; }
-    .candidate { min-height: 0; padding: 0; border: 0; background: none; font-weight: 650; text-align: left; white-space: normal; }
+    .delta {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 5px;
+      padding: 1px 5px;
+      vertical-align: 2px;
+      border-radius: 5px;
+      font-size: var(--fs-xs);
+      font-weight: 650;
+      background: var(--good-bg);
+      color: var(--good);
+    }
+    .delta.bad-text { background: var(--bad-bg); color: var(--bad); }
+    .msg:not([data-instant]) .delta { animation: rank-pulse 280ms var(--ease) both; }
+
+    .candidate-cell { min-width: 220px; }
+    .candidate {
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: var(--fs-m);
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      white-space: normal;
+    }
     .candidate:enabled:hover { color: var(--accent); background: none; }
-    .one-line { margin-top: 4px; max-width: 42ch; font-size: var(--fs-s); color: var(--muted); }
-    .score { width: 124px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .score-prev { color: var(--muted); font-size: var(--fs-s); }
-    .bar { position: relative; height: 4px; width: 96px; margin-top: 8px; border-radius: 999px; background: var(--line); }
-    .bar > span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--accent); transform-origin: left; }
-    .msg:not([data-instant]) .bar > span { animation: score-grow 220ms var(--ease) both; animation-delay: var(--row-delay, 0ms); }
-    .bar > i { position: absolute; top: -2px; bottom: -2px; width: 1px; border-radius: 1px; background: #837f73; transform: translateX(-50%); }
-    .bar > .previous-mark { top: -3px; bottom: -3px; width: 2px; background: var(--text); }
-    .must summary { cursor: pointer; font-variant-numeric: tabular-nums; }
-    .must .chips { margin-top: 8px; max-width: 260px; }
-    td .chips { gap: 4px; }
-    td .pill { white-space: normal; overflow-wrap: anywhere; }
-    .rec { font-size: var(--fs-s); }
+    .candidate:enabled:active { transform: none; }
+    .one-line {
+      margin-top: 3px;
+      max-width: 46ch;
+      font-size: var(--fs-s);
+      line-height: 1.48;
+      color: var(--muted);
+    }
+    .row-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .row-tags:empty { display: none; }
+    .row-tags .pill { font-size: var(--fs-xs); padding: 1px 7px; white-space: normal; overflow-wrap: anywhere; }
 
-    /* Evidence and reports */
-    .matrix-wrap { margin: 4px 16px 0; border-top: 1px solid var(--line); }
-    .matrix-wrap > summary { cursor: pointer; font-size: var(--fs-s); color: var(--muted); padding: 8px 0; }
-    .matrix-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(200px, 1fr); gap: 16px; padding: 8px 0; }
-    .matrix { width: auto; }
-    .matrix th, .matrix td { padding: 0; border: 1px solid var(--line); text-align: center; font-size: var(--fs-s); }
-    .matrix thead th { border: 0; padding: 0 8px 8px; max-width: 96px; font-weight: 500; color: var(--muted); vertical-align: bottom; }
-    .matrix tbody th { border-left: 0; padding: 0 12px 0 0; text-align: left; white-space: nowrap; font-weight: 500; }
-    .matrix td { width: 40px; height: 32px; }
-    .cell-yes { width: 100%; height: 100%; min-height: 32px; padding: 0; border: 0; border-radius: 0; color: var(--good); background: #eef6f0; }
-    .cell-yes:enabled:hover { background: #dbede0; }
-    .cell-yes[aria-pressed="true"], .cell-yes[aria-pressed="true"]:hover { background: var(--good); color: #fff; }
+    .rec { width: 164px; white-space: nowrap; }
+
+    .score { width: 128px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .score-line { display: flex; align-items: baseline; gap: 4px; }
+    .score-num { font-size: var(--fs-m); font-weight: 650; color: var(--text); }
+    .score-prev { color: var(--subtle); font-size: var(--fs-xs); }
+    .bar {
+      position: relative;
+      height: 5px;
+      width: 96px;
+      margin-top: 7px;
+      border-radius: 999px;
+      background: var(--line);
+    }
+    .bar > span {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 999px;
+      background: var(--accent);
+      transform-origin: left;
+    }
+    .msg:not([data-instant]) .bar > span {
+      animation: score-grow 260ms var(--ease) both;
+      animation-delay: var(--row-delay, 0ms);
+    }
+    .bar > i {
+      position: absolute;
+      top: -2.5px;
+      bottom: -2.5px;
+      width: 1.5px;
+      border-radius: 1px;
+      background: var(--muted);
+      transform: translateX(-50%);
+    }
+    .bar > .previous-mark {
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: var(--text);
+    }
+
+    .must { width: 112px; }
+    .must summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      list-style: none;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: var(--fs-s);
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-2);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .must summary:hover { background: var(--hover); border-color: var(--line-hover); }
+    .must summary.good-text { color: var(--good); background: var(--good-bg); border-color: var(--good-border); }
+    .must .chips { margin-top: 8px; max-width: 240px; gap: 4px; }
+    .must .pill { font-size: var(--fs-xs); padding: 1px 7px; white-space: normal; }
+
+    .exp-cell {
+      width: 92px;
+      white-space: nowrap;
+      font-size: var(--fs-sm);
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Evidence matrix */
+    .matrix-wrap {
+      border-top: 1px solid var(--line);
+      padding: 0 20px;
+      background: var(--surface);
+    }
+    .matrix-wrap > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      list-style: none;
+      font-size: var(--fs-s);
+      font-weight: 550;
+      color: var(--text-2);
+      padding: 11px 0;
+    }
+    .matrix-wrap > summary:hover { color: var(--text); }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr);
+      gap: 20px;
+      padding: 4px 0 18px;
+      align-items: start;
+    }
+    .matrix { width: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+    .matrix th, .matrix td { padding: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; font-size: var(--fs-s); }
+    .matrix tr > :last-child { border-right: 0; }
+    .matrix tbody tr:last-child > * { border-bottom: 0; }
+    .matrix thead th {
+      padding: 8px 10px;
+      max-width: 100px;
+      background: var(--surface);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--muted);
+      vertical-align: bottom;
+    }
+    .matrix tbody th {
+      padding: 0 12px;
+      text-align: left;
+      white-space: nowrap;
+      font-weight: 550;
+      color: var(--text);
+      background: var(--card);
+    }
+    .matrix td { width: 42px; height: 34px; }
+    .cell-yes {
+      width: 100%;
+      height: 100%;
+      min-height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      color: var(--good);
+      background: var(--good-bg);
+      font-weight: 600;
+    }
+    .cell-yes:enabled:hover { background: #d6ecdf; transform: none; }
+    .cell-yes[aria-pressed="true"], .cell-yes[aria-pressed="true"]:hover { background: var(--accent); color: #fff; }
     .cell-yes:focus-visible { outline-offset: -2px; }
-    .cell-no { color: var(--bad); }
-    .cell-na { color: var(--muted); }
-    .evidence-quote { padding-left: 12px; border-left: 2px solid #c9dfd1; font-size: var(--fs-s); }
-    .evidence-quote blockquote { margin: 8px 0 12px; font: 24px/1.25 var(--serif); }
-    .markdown { overflow-wrap: anywhere; max-width: 76ch; line-height: 1.68; }
-    .markdown > * + * { margin-top: 8px; }
-    .markdown h3 { margin-top: 16px; }
-    .markdown ul, .markdown ol { margin-bottom: 0; padding-left: 24px; }
-    .markdown li + li { margin-top: 4px; }
-    .markdown code { background: var(--surface); padding: 1px 4px; border-radius: 4px; }
-    .markdown pre { white-space: pre-wrap; background: var(--surface); padding: 12px; border-radius: 8px; font: var(--fs-s)/1.5 var(--mono); }
-    .markdown th, .markdown td { padding: 8px; border-bottom: 1px solid var(--line); font-size: var(--fs-s); }
+    .cell-no { color: var(--subtle); font-weight: 500; }
+    .cell-na { color: var(--subtle); }
 
-    /* Floating panels stay in the top layer for the exit transition. */
+    .evidence-quote {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      font-size: var(--fs-s);
+    }
+    .evidence-quote blockquote {
+      margin: 10px 0 14px;
+      padding-left: 12px;
+      border-left: 2px solid var(--accent-border);
+      font: italic 400 22px/1.3 var(--serif);
+      color: var(--text);
+    }
+
+    /* Markdown & Narrative */
+    .markdown { overflow-wrap: anywhere; max-width: 74ch; line-height: 1.65; color: var(--text-2); }
+    .markdown > * + * { margin-top: 10px; }
+    .markdown h3 { margin-top: 18px; color: var(--text); font-size: var(--fs-m); font-weight: 600; }
+    .markdown strong { color: var(--text); font-weight: 600; }
+    .markdown ul, .markdown ol { margin: 6px 0 0; padding-left: 22px; }
+    .markdown li + li { margin-top: 5px; }
+    .markdown code { background: var(--surface); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+    .markdown pre { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); padding: 12px; border-radius: 8px; font: var(--fs-s)/1.5 var(--mono); }
+    .markdown table { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .markdown th, .markdown td { padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: var(--fs-s); }
+    .markdown th { background: var(--surface); font-weight: 600; color: var(--muted); }
+    .markdown a { color: var(--accent); text-underline-offset: 3px; }
+    .answer.markdown {
+      padding: 2px 4px;
+      font-size: var(--fs-m);
+    }
+
+    /* Dialogs & Evaluation Drawer */
     dialog {
-      width: 448px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); padding: 24px;
-      border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text);
-      box-shadow: var(--float-shadow); opacity: 0; transform: translateY(4px) scale(.98);
-      transition: opacity 200ms var(--ease), transform 220ms var(--ease),
-        display 220ms allow-discrete, overlay 220ms allow-discrete;
+      width: 460px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100dvh - 32px);
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--float-shadow);
+      opacity: 0;
+      transform: translateY(6px) scale(.97);
+      transition: opacity 200ms var(--ease), transform 220ms var(--ease), display 220ms allow-discrete, overlay 220ms allow-discrete;
     }
     dialog[open] { opacity: 1; transform: none; }
     dialog::backdrop {
-      background: rgb(31 32 26 / 22%); opacity: 0;
+      background: rgb(28 33 30 / 26%);
+      opacity: 0;
       transition: opacity 220ms var(--ease), display 220ms allow-discrete, overlay 220ms allow-discrete;
     }
     dialog[open]::backdrop { opacity: 1; }
-    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .dialog-head button { width: 32px; padding: 0; border-color: transparent; color: var(--muted); }
+
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .dialog-close {
+      width: 32px;
+      min-height: 32px;
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .dialog-close:enabled:hover { background: var(--surface); color: var(--text); border-color: transparent; }
+
     .field { margin-top: 16px; }
-    .field label { display: block; margin-bottom: 4px; font-size: var(--fs-s); font-weight: 600; }
+    .field label { display: block; margin-bottom: 5px; font-size: var(--fs-s); font-weight: 600; color: var(--text-2); }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
-    #model-test-status { margin-top: 8px; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+    #model-test-status { margin-top: 10px; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
     #model-test-status:empty { display: none; }
+
+    /* Candidate Evaluation Sheet Drawer */
     #report-drawer {
-      width: min(600px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
-      margin: 0 0 0 auto; padding: 0; border-width: 0 0 0 1px; border-radius: 0;
-      opacity: 1; transform: translateX(100%); overflow-x: hidden;
+      width: min(640px, 100vw);
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0 0 0 auto;
+      padding: 0;
+      border-width: 0 0 0 1px;
+      border-radius: 0;
+      opacity: 1;
+      transform: translateX(100%);
+      overflow-x: hidden;
+      overflow-y: auto;
       transition: transform 260ms var(--ease), display 260ms allow-discrete, overlay 260ms allow-discrete;
     }
     #report-drawer[open] { transform: none; }
-    #report-drawer .dialog-head {
-      position: sticky; top: 0; z-index: 1; padding: 16px 24px;
-      border-bottom: 1px solid var(--line); background: var(--card);
+    #report-drawer .drawer-top {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      padding: 16px 24px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--card);
+      display: grid;
+      gap: 10px;
     }
-    #report-content { padding: 20px 24px 40px; }
+    .drawer-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-title-group { min-width: 0; display: grid; gap: 2px; }
+    .drawer-eyebrow {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    #report-title {
+      font: 400 30px/1.08 var(--serif);
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .drawer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .drawer-toolbar button {
+      min-height: 30px;
+      padding: 4px 11px;
+      font-size: var(--fs-s);
+    }
+    .drawer-toolbar button[data-copied] {
+      color: var(--good);
+      border-color: var(--good-border);
+      background: var(--good-bg);
+    }
+
+    #report-content {
+      padding: 20px 24px 48px;
+      max-width: none;
+    }
+
+    .sheet { display: grid; gap: 22px; }
+    .sheet-summary-card {
+      padding: 16px 18px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: grid;
+      gap: 14px;
+    }
+    .sheet-score-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sheet-score-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sheet-score-val {
+      font: 400 32px/1 var(--serif);
+      color: var(--text);
+    }
+    .sheet-score-val span { font: 400 var(--fs-s)/1 var(--sans); color: var(--muted); }
+    .sheet-breakdown {
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .sheet-detail { display: grid; gap: 2px; min-width: 0; }
+    .sheet-detail dt {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .sheet-detail dd {
+      margin: 0;
+      font-size: var(--fs-sm);
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .sheet-detail dd.is-missing { color: var(--subtle); font-style: italic; }
+
+    .sheet-alert {
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--bad-border);
+      border-left: 3px solid var(--alert);
+      background: var(--bad-bg);
+      color: var(--bad);
+      font-size: var(--fs-s);
+      line-height: 1.5;
+    }
+    .sheet-alert strong { display: block; margin-bottom: 2px; color: var(--bad); }
+
+    .sheet-section { display: grid; gap: 10px; }
+    .sheet-section-title {
+      font-size: var(--fs-xs);
+      font-weight: 650;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sheet-prose { font-size: var(--fs-m); line-height: 1.65; color: var(--text-2); }
+
+    .req-evidence-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+    .req-evidence-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      display: grid;
+      gap: 6px;
+    }
+    .req-evidence-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .req-evidence-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .req-mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex: 0 0 18px;
+    }
+    .req-mark.met { background: var(--good-bg); color: var(--good); border: 1px solid var(--good-border); }
+    .req-mark.miss { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-border); }
+    .req-kind {
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .resume-quote {
+      margin: 0;
+      padding: 6px 10px;
+      border-left: 2px solid var(--accent-border);
+      background: var(--surface);
+      border-radius: 0 6px 6px 0;
+      font-size: var(--fs-s);
+      font-style: italic;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .resume-quote-miss { font-size: var(--fs-s); color: var(--subtle); padding-left: 25px; }
+
+    .sheet-bullets {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: var(--fs-m);
+      line-height: 1.58;
+      color: var(--text-2);
+    }
+    .sheet-bullets strong { color: var(--text); }
+
+    .sheet-questions {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: q;
+      display: grid;
+      gap: 10px;
+    }
+    .sheet-questions li {
+      counter-increment: q;
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: var(--fs-m);
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .sheet-questions li::before {
+      content: counter(q);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      color: var(--accent);
+      font-size: var(--fs-s);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .sheet-missing-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
     @starting-style {
-      dialog[open] { opacity: 0; transform: translateY(4px) scale(.98); }
+      dialog[open] { opacity: 0; transform: translateY(6px) scale(.97); }
       dialog[open]::backdrop { opacity: 0; }
       #report-drawer[open] { opacity: 1; transform: translateX(100%); }
     }
 
-    @keyframes arrive { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes check-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
     @keyframes score-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    @keyframes rank-pulse { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.12); } }
-    @keyframes working { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+    @keyframes rank-pulse { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.16); } }
+    @keyframes working { 0%, 60%, 100% { opacity: .28; } 30% { opacity: 1; } }
+    @keyframes soft-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+    @keyframes calm-bar {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(420%); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important; }
-      .activity::details-content { transition: none !important; }
+      .activity::details-content, #setup::details-content { transition: none !important; }
+      #conversation { scroll-behavior: auto; }
     }
-    @media (max-width: 760px) {
+
+    @media (max-width: 820px) {
       .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
-      .sidebar { max-height: 40dvh; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
-      .brand { padding: 0; }
-      #new-screening { margin: 8px 0; align-self: flex-start; min-height: 32px; }
+      .sidebar { max-height: 38dvh; padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      #new-screening { margin: 10px 0 12px; align-self: flex-start; min-height: 32px; }
       #session-list { min-height: 24px; margin: 4px 0 8px; }
-      .side-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 8px; }
+      .side-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-top: 8px; }
       .side-foot .side-label { grid-column: 1 / -1; padding: 0; }
       #conversation { padding: 16px; }
-      .composer-wrap { padding: 8px 16px 12px; }
-      #conversation.is-empty #setup[open] > summary { padding: 20px 16px 12px; }
-      #conversation.is-empty .setup-body, .setup-body { padding: 4px 16px 16px; }
+      .composer-wrap { padding: 10px 16px 14px; }
+      #conversation.is-empty #setup[open] > summary { padding: 22px 18px 12px; }
+      #conversation.is-empty .setup-body, .setup-body { padding: 4px 18px 18px; }
       .matrix-grid { grid-template-columns: 1fr; }
+      .sheet-details-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="app">
     <aside class="sidebar" aria-label="Screenings">
-      <div class="brand">Resume Screening Agents</div>
-      <button type="button" id="new-screening">+ New screening</button>
-      <div class="side-label">Screenings</div>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M3 8h7M3 11.5h5"/><path d="m10.5 11 1.5 1.5 2.5-3"/></svg>
+        </span>
+        <span class="brand-name">Resume Screening</span>
+      </div>
+      <button type="button" id="new-screening">
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+        <span>New screening</span>
+      </button>
+      <div class="side-label">Saved screenings</div>
       <nav id="session-list" aria-label="Previous screenings"></nav>
       <div class="side-foot">
         <label class="side-label" for="replays">Recorded runs</label>
-        <select id="replays" disabled><option value="">Loading runs…</option></select>
+        <div class="select-wrap">
+          <select id="replays" disabled><option value="">Loading runs…</option></select>
+        </div>
         <div class="foot-row">
-          <button type="button" id="open-model" title="Model settings"><span>Loading model</span></button>
+          <button type="button" id="open-model" title="Settings">
+            <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.2"/><path d="M13.2 8a5.2 5.2 0 0 0-.08-.9l1.3-.98-1.2-2.08-1.52.52a5.2 5.2 0 0 0-1.56-.9L9.85 2h-2.4l-.29 1.66a5.2 5.2 0 0 0-1.56.9l-1.52-.52L2.88 6.12l1.3.98a5.3 5.3 0 0 0 0 1.8l-1.3.98 1.2 2.08 1.52-.52c.46.38.99.69 1.56.9l.29 1.66h2.4l.29-1.66c.57-.21 1.1-.52 1.56-.9l1.52.52 1.2-2.08-1.3-.98c.05-.3.08-.6.08-.9Z"/></svg>
+            <span>Settings</span>
+          </button>
           <button type="button" id="help-button" popovertarget="help" aria-label="How it works">?</button>
         </div>
       </div>
@@ -463,24 +1706,35 @@
       <div id="conversation" class="is-empty">
         <div class="thread" id="thread">
           <details class="card" id="setup" open>
-            <summary><h2 id="setup-title">Screen resumes against a job description</h2><span class="muted small" id="setup-meta"></span></summary>
+            <summary>
+              <div class="setup-head-text">
+                <h2 id="setup-title">Screen resumes against a job description</h2>
+                <p class="setup-lead">Drop candidate resumes and paste the job description to build a ranked shortlist with evidence quotes and interview questions.</p>
+              </div>
+              <span class="small" id="setup-meta"></span>
+            </summary>
             <div class="setup-body">
               <div>
-                <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop resume files here or click to choose files">
-                  <span class="upload-mark" aria-hidden="true"></span>
-                  <strong>Drop resumes here or browse files</strong>
-                  <span class="small">PDF, Word, text, images or ZIP</span>
+                <div class="field-label">
+                  <label for="dropzone">Candidates</label>
+                </div>
+                <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop resumes (PDF, Word, scans or a ZIP)">
+                  <span class="dropzone-icon" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5V3m0 0L5 6m3-3 3 3"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"/></svg>
+                  </span>
+                  <strong>Drop resumes (PDF, Word, scans or a ZIP)</strong>
+                  <span class="small">or click to choose files from your computer</span>
                 </div>
                 <input type="file" id="upload-files" multiple hidden>
-                <p class="resume-details small"><span id="resume-status" role="status">No resumes loaded</span><button type="button" class="link" id="load-sample">Use sample set</button></p>
+                <p class="resume-details"><span id="resume-status" role="status">No resumes loaded</span><button type="button" class="link" id="load-sample">Load sample candidates</button></p>
               </div>
               <div>
                 <div class="field-label">
                   <label for="job-description">Job description</label>
-                  <span><button type="button" class="link small" id="jd-file-button">Attach file</button> <span id="jd-file-name" class="small"></span></span>
+                  <span><button type="button" class="link small" id="jd-file-button">Attach file</button> <span id="jd-file-name" class="small muted"></span></span>
                   <input type="file" id="jd-file" hidden>
                 </div>
-                <textarea id="job-description" rows="7" placeholder="Paste the requirements for this role"></textarea>
+                <textarea id="job-description" rows="6" placeholder="Paste the job description"></textarea>
               </div>
             </div>
           </details>
@@ -492,11 +1746,13 @@
           <p id="form-message" role="status"></p>
           <div class="chips">
             <button type="button" class="chip" id="screen-task">Screen all candidates</button>
-            <button type="button" class="chip" id="rerank-task" title="Change requirements: Kubernetes and AWS are now must-haves, drop Django. Rerank.">Require AWS + Kubernetes and rerank</button>
+            <button type="button" class="chip" id="rerank-task" title="Update requirements so AWS and Kubernetes are must-haves, drop Django, and rerank the shortlist.">Require AWS + Kubernetes and rerank</button>
           </div>
           <div class="composer">
-            <button type="button" id="attach" title="Attach resumes" aria-label="Attach resumes">+</button>
-            <textarea id="task" rows="1" aria-label="Screening task" placeholder="Tell the agents what to do. Enter to send.">Screen all candidates</textarea>
+            <button type="button" id="attach" title="Add candidate resumes" aria-label="Add candidate resumes">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+            </button>
+            <textarea id="task" rows="1" aria-label="Ask the screening team" placeholder="Ask: Screen all candidates · or change a requirement, e.g. 'Make AWS a must-have'">Screen all candidates</textarea>
             <div class="composer-action">
               <button type="button" class="primary" id="run" disabled>Send</button>
               <button type="button" id="stop" hidden inert>Stop</button>
@@ -510,42 +1766,65 @@
   <div id="help" popover>
     <h3>How it works</h3>
     <ol class="small">
-      <li>Load resumes (or the sample set) and paste a job description.</li>
-      <li>Send a task. Open Agent activity to follow the screening.</li>
-      <li>Select a candidate to read the report or change the requirements to rerank.</li>
+      <li>Drop candidate resumes (or load the sample set) and paste the job description.</li>
+      <li>Send a request to screen and rank candidates. Open <strong>How the agents worked on this</strong> anytime to follow their reasoning.</li>
+      <li>Click any candidate to open their evaluation sheet, or ask to change a requirement and rerank.</li>
     </ol>
   </div>
 
   <template id="assistant-template">
     <article class="msg assistant">
-      <div class="msg-head"><span class="who">Screening agents</span><span class="pill run-status" data-working>Running<span class="working-dots" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="pill replay-tag" hidden>Recorded run</span></div>
-      <details class="card activity" open>
-        <summary>Agent activity <span class="muted activity-meta"></span></summary>
+      <div class="msg-head">
+        <span class="who">
+          <span class="who-mark" aria-hidden="true">
+            <svg class="icon-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M3 8h7M3 11.5h5"/><path d="m10.5 11 1.5 1.5 2.5-3"/></svg>
+          </span>
+          Screening team
+        </span>
+        <span class="pill run-status" data-working>Working<span class="working-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+        <span class="pill replay-tag" hidden>Recorded run</span>
+      </div>
+      <details class="card activity" open data-working-card>
+        <summary>How the agents worked on this <span class="activity-meta"></span></summary>
         <div class="activity-body">
           <div class="banner fallback warn" hidden></div>
           <div class="banner critic" hidden></div>
           <ol class="plan"></ol>
-          <p class="usage muted" hidden></p>
+          <p class="usage" hidden></p>
           <div class="timeline"></div>
         </div>
       </details>
       <section class="card shortlist" hidden>
         <div class="shortlist-head">
-          <h3>Shortlist</h3>
-          <label class="cutoff">Cutoff <input type="range" class="cutoff-input" min="0" max="100" step="5" value="70"><output class="cutoff-value">70</output></label>
-          <span class="cutoff-count muted small"></span>
-          <span class="exports" hidden><a class="export-json" download>Export JSON</a><a class="export-csv" download>Export CSV</a></span>
+          <div class="shortlist-title-group">
+            <h3>Shortlist</h3>
+            <span class="cutoff-count"></span>
+          </div>
+          <label class="cutoff">Min score <input type="range" class="cutoff-input" min="0" max="100" step="5" value="70"><output class="cutoff-value">70</output></label>
+          <div class="shortlist-actions">
+            <button type="button" class="copy-shortlist">Copy shortlist</button>
+            <span class="exports" hidden><a class="export-csv" download>CSV</a><a class="export-json" download>JSON</a></span>
+          </div>
         </div>
         <p class="req-change" hidden></p>
         <div class="table-wrap" tabindex="0" aria-label="Shortlist table">
           <table class="rank-table">
-            <thead><tr><th>Rank</th><th>Candidate</th><th title="0 to 100: must-haves 60, nice-to-haves 15, relevant years 15, education 10, minus penalties">Score</th><th>Must-haves</th><th>Recommendation</th><th>Flags</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Candidate</th>
+                <th>Recommendation</th>
+                <th title="0 to 100: must-haves 60, nice to have 15, relevant years 15, education 10, minus any missing-contact adjustment">Score</th>
+                <th>Must-haves</th>
+                <th>Experience</th>
+              </tr>
+            </thead>
             <tbody class="rankings"></tbody>
           </table>
         </div>
-        <p class="table-empty" hidden>Lower the cutoff to see more candidates.</p>
+        <p class="table-empty" hidden>Lower the minimum score to see more candidates.</p>
         <details class="matrix-wrap" hidden>
-          <summary>Evidence matrix (top 5)</summary>
+          <summary>Compare top 5 against must-have requirements</summary>
           <div class="matrix-grid">
             <div class="table-wrap"><table class="matrix"></table></div>
             <div class="evidence-quote" aria-live="polite"></div>
@@ -559,9 +1838,10 @@
   <dialog id="model-dialog" aria-labelledby="model-title">
     <form id="model-form">
       <div class="dialog-head">
-        <h2 id="model-title">Model settings</h2>
-        <button type="button" id="close-model" aria-label="Close model settings">✕</button>
+        <h2 id="model-title">Settings</h2>
+        <button type="button" id="close-model" class="dialog-close" aria-label="Close settings">✕</button>
       </div>
+      <p class="small muted" style="margin-top: 6px;">Choose which AI model runs your screenings. Leave as Server default to use the workspace configuration.</p>
       <div class="field">
         <label for="provider">Provider</label>
         <select id="provider">
@@ -578,20 +1858,29 @@
         </select>
       </div>
       <div class="field"><label for="base-url">Base URL</label><input type="url" id="base-url" placeholder="https://api.example.com/v1"></div>
-      <div class="field"><label for="api-key">API key</label><input type="password" id="api-key" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="api-key">API key</label><input type="password" id="api-key" autocomplete="off" spellcheck="false" placeholder="Optional override key"></div>
       <div class="field"><label for="model-name">Model name</label><input type="text" id="model-name" placeholder="Provider model ID" spellcheck="false" list="model-suggestions"><datalist id="model-suggestions"></datalist></div>
       <p id="model-test-status" role="status"></p>
       <div class="dialog-actions">
-        <button type="button" id="test-model">Test</button>
+        <button type="button" id="test-model">Test connection</button>
         <button type="submit" class="primary">Save settings</button>
       </div>
     </form>
   </dialog>
 
   <dialog id="report-drawer" aria-labelledby="report-title">
-    <div class="dialog-head">
-      <h2 id="report-title">Candidate report</h2>
-      <form method="dialog"><button aria-label="Close candidate report">✕</button></form>
+    <div class="drawer-top">
+      <div class="drawer-title-row">
+        <div class="drawer-title-group">
+          <span class="drawer-eyebrow" id="report-rank-eyebrow">Candidate evaluation</span>
+          <h2 id="report-title">Candidate evaluation</h2>
+        </div>
+        <form method="dialog"><button class="dialog-close" aria-label="Close candidate evaluation">✕</button></form>
+      </div>
+      <div class="drawer-toolbar">
+        <button type="button" id="copy-report-summary">Copy summary</button>
+        <button type="button" id="download-report-md">Download report</button>
+      </div>
     </div>
     <div id="report-content" class="markdown"></div>
   </dialog>
@@ -609,6 +1898,7 @@
     const replaySelect = byId("replays");
     const screenTask = "Screen all candidates";
     const rerankTask = "Change requirements: Kubernetes and AWS are now must-haves, drop Django. Rerank.";
+
     const providers = {
       openai: "https://api.openai.com/v1",
       anthropic: "https://api.anthropic.com/v1/",
@@ -619,7 +1909,6 @@
       cerebras: "https://api.cerebras.ai/v1",
       nvidia: "https://integrate.api.nvidia.com/v1"
     };
-    // Suggested model IDs per provider (any other ID can be typed).
     const modelSuggestions = {
       openai: ["gpt-5", "gpt-5-mini", "gpt-4.1"],
       anthropic: ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"],
@@ -630,35 +1919,136 @@
       cerebras: ["gpt-oss-120b", "llama-3.3-70b", "qwen-3-235b-a22b-instruct-2507"],
       nvidia: ["meta/llama-3.3-70b-instruct", "openai/gpt-oss-120b"]
     };
+
     const agentNames = {
-      orchestrator: "Orchestrator", jd: "Job description", extraction: "Extraction",
-      matching: "Matching", ranking: "Ranking", report: "Reports", critic: "Critic"
+      orchestrator: "Lead coordinator",
+      jd: "Requirements reader",
+      extraction: "Resume reader",
+      matching: "Skills reviewer",
+      ranking: "Shortlist scorer",
+      report: "Report writer",
+      critic: "Quality reviewer"
     };
-    // One line per agent, shown when hovering its name in the timeline.
     const agentDescriptions = {
-      orchestrator: "Plans the work, decides which agent to call next and replans if a step fails.",
-      jd: "Turns the job description into must-have and nice-to-have requirements.",
-      extraction: "Reads each resume and pulls out skills, experience, education and contact details.",
-      matching: "Checks every must-have against each resume and quotes the line that proves it. Names are hidden from it.",
-      ranking: "Scores each candidate from 0 to 100 with a fixed formula and sorts them.",
-      report: "Writes a short report per candidate, citing the resume.",
-      critic: "Checks the reports against the evidence and asks for a revision if a claim is unsupported."
+      orchestrator: "Plans the screening steps, coordinates the team, and adjusts if anything fails.",
+      jd: "Reads the job description and separates must-have and nice-to-have requirements.",
+      extraction: "Reads each resume and collects skills, work history, education, and contact details.",
+      matching: "Checks each requirement against the resume with names and personal details hidden to reduce bias.",
+      ranking: "Scores each candidate from 0 to 100 using a transparent formula and orders the shortlist.",
+      report: "Writes an evaluation sheet for each candidate using only facts from their resume.",
+      critic: "Double-checks every evaluation against resume evidence and asks for a revision if anything is inaccurate."
     };
     const toolAgents = {
-      parse_job_description: "jd", update_requirements: "jd", extract_profiles: "extraction",
-      match_skills: "matching", rank_candidates: "ranking", write_reports: "report"
+      parse_job_description: "jd",
+      update_requirements: "jd",
+      extract_profiles: "extraction",
+      match_skills: "matching",
+      rank_candidates: "ranking",
+      write_reports: "report",
+      get_candidate: "orchestrator"
     };
+    const toolLabels = {
+      parse_job_description: "Reading the job description",
+      extract_profiles: "Reading resumes",
+      match_skills: "Checking skills against requirements",
+      rank_candidates: "Ranking candidates",
+      write_reports: "Writing evaluation reports",
+      update_requirements: "Updating requirements",
+      get_candidate: "Checking a candidate",
+      critic: "Quality review"
+    };
+    const missingFieldLabels = {
+      total_years_experience: "work dates",
+      experience: "work history",
+      education: "education",
+      email: "email",
+      phone: "phone",
+      location: "location",
+      name: "name",
+      skills: "skills"
+    };
+
     const modelStorageKey = "screening-model-settings";
     const compactNumber = new Intl.NumberFormat("en", {notation: "compact", maximumFractionDigits: 1});
-    let session = null;          // the active screening: {session_id, jd, jd_changed, resumes, requirements}
-    let controller = null;       // AbortController of the stream in progress
+    let session = null;          // {session_id, jd, jd_changed, resumes, requirements}
+    let controller = null;       // AbortController for active stream
     let sourceLoading = false;
     let replaysLoading = false;
-    let jdFile = null;           // optional JD file sent with the next resume upload
-    let openReportOf = null;     // {run, id} shown in the report drawer
+    let jdFile = null;           // optional JD file sent with next upload
+    let openReportOf = null;     // {run, id} shown in the evaluation drawer
     let serverModel = "";
     let settings = readSettings();
     const replayTasks = new Map();
+
+    // ---------- Friendly HR language helpers ----------
+    function humanizeKey(key) {
+      if (!key) return "";
+      return String(key).replace(/[_-]+/g, " ").trim().replace(/^\w/, ch => ch.toUpperCase());
+    }
+
+    function friendlyTool(name) {
+      if (!name) return "";
+      const key = String(name).trim().toLowerCase();
+      return toolLabels[name] || toolLabels[key] || humanizeKey(name);
+    }
+
+    function friendlyMissingField(key) {
+      return missingFieldLabels[key] || humanizeKey(key).toLowerCase();
+    }
+
+    function friendlyName(name, id) {
+      if (name && name !== id) return name;
+      const raw = name || id || "Candidate";
+      if (/^[a-z0-9]+(?:[-_][a-z0-9]+)+$/.test(raw)) {
+        return raw.split(/[-_]+/).map(part => part ? part[0].toUpperCase() + part.slice(1) : "").join(" ");
+      }
+      return raw;
+    }
+
+    function friendlyRecommendation(raw) {
+      const value = String(raw || "");
+      if (/advance|strong/i.test(value)) return {label: "Advance to interview", tone: "good"};
+      if (/consider|possible|maybe/i.test(value)) return {label: "Consider", tone: "warn"};
+      if (/not a|reject|no match|no fit/i.test(value)) return {label: "Not a fit", tone: "neutral"};
+      return {label: value || "Pending", tone: "neutral"};
+    }
+
+    function formatYears(row) {
+      const relevant = row.relevant_years;
+      const total = row.total_years;
+      const primary = relevant != null ? relevant : total;
+      if (primary == null) return {text: "Not stated", muted: true, tip: "Work dates were not provided in the resume."};
+      const rounded = Math.round(primary * 10) / 10;
+      const text = rounded + (rounded === 1 ? " yr" : " yrs");
+      const parts = [];
+      if (relevant != null) parts.push((Math.round(relevant * 10) / 10) + " yrs relevant");
+      if (total != null) parts.push((Math.round(total * 10) / 10) + " yrs total");
+      return {text, muted: false, tip: parts.join(" · ")};
+    }
+
+    function cleanHrProse(text) {
+      if (!text) return "";
+      return String(text)
+        .replace(/\[((?:'[^']+'(?:,\s*)?)+)\]/g, (_, inner) => inner.replace(/'/g, ""))
+        .replace(/\bparse_job_description\b/g, "reading the job description")
+        .replace(/\bextract_profiles\b/g, "reading resumes")
+        .replace(/\bmatch_skills\b/g, "checking skills against requirements")
+        .replace(/\brank_candidates\b/g, "ranking candidates")
+        .replace(/\bwrite_reports\b/g, "writing evaluation reports")
+        .replace(/\bupdate_requirements\b/g, "updating requirements")
+        .replace(/\bget_candidate\b/g, "checking a candidate")
+        .replace(/\bmust_have_matched\b/g, "matched must-have requirements")
+        .replace(/\bmust_have_missing\b/g, "missing must-have requirements")
+        .replace(/\bnice_to_have_matched\b/g, "matched nice-to-have requirements")
+        .replace(/\btotal_years_experience\b/g, "work dates")
+        .replace(/\bmissing_information\b/g, "missing from resume")
+        .replace(/\bmissing_fields\b/g, "missing details")
+        .replace(/Strong match:\s*advance to interview/gi, "Advance to interview")
+        .replace(/Possible match:\s*consider/gi, "Consider")
+        .replace(/\bNot a match\b/gi, "Not a fit")
+        .replace(/✅/g, "Met")
+        .replace(/❌/g, "Missing");
+    }
 
     function element(tag, className, value) {
       const node = document.createElement(tag);
@@ -678,6 +2068,55 @@
       const badge = element("span", tone ? "pill " + tone : "pill", value);
       if (detail) badge.title = detail;
       return badge;
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    }
+
+    function flashCopied(button, originalLabel) {
+      button.textContent = "Copied";
+      button.dataset.copied = "";
+      clearTimeout(button._copyTimer);
+      button._copyTimer = setTimeout(() => {
+        button.textContent = originalLabel;
+        delete button.dataset.copied;
+      }, 1800);
+    }
+
+    function animateNumber(node, target, duration = 260) {
+      const end = Math.round(target);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        node.textContent = String(end);
+        return;
+      }
+      const start = performance.now();
+      function frame(now) {
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        node.textContent = String(Math.round(end * eased));
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function autoGrowTask() {
+      task.style.height = "auto";
+      task.style.height = Math.min(task.scrollHeight, 160) + "px";
     }
 
     async function responseError(response) {
@@ -702,15 +2141,16 @@
       return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
     }
 
-    // ---------- Model settings ----------
+    // ---------- Settings (model configuration) ----------
     function readSettings() {
       try { return JSON.parse(localStorage.getItem(modelStorageKey)) || {}; } catch { return {}; }
     }
 
     function showModel() {
       const name = settings.model || serverModel || "Server default";
-      byId("open-model").firstElementChild.textContent = name;
-      byId("open-model").title = "Model settings · " + name;
+      const button = byId("open-model");
+      button.querySelector("span").textContent = "Settings";
+      button.title = "Settings · Model: " + name;
     }
 
     function showModelSuggestions(provider) {
@@ -741,6 +2181,12 @@
       modelDialog.showModal();
     };
     byId("close-model").onclick = () => modelDialog.close();
+    modelDialog.addEventListener("click", event => {
+      if (event.target === modelDialog) modelDialog.close();
+    });
+    reportDrawer.addEventListener("click", event => {
+      if (event.target === reportDrawer) reportDrawer.close();
+    });
     byId("provider").onchange = event => {
       if (event.target.value !== "custom") byId("base-url").value = providers[event.target.value] || "";
       showModelSuggestions(event.target.value);
@@ -760,7 +2206,7 @@
       try {
         localStorage.setItem(modelStorageKey, JSON.stringify(settings));
       } catch {
-        message("form-message", "Model settings are saved for this tab only.");
+        message("form-message", "Settings are saved for this tab only.");
       }
       showModel();
       modelDialog.close();
@@ -772,9 +2218,9 @@
       message("model-test-status", "Testing connection…");
       try {
         const result = await requestJson("/api/test-model", jsonPost({llm: modelOverride(readModelForm())}));
-        if (!result.ok) throw new Error(result.error || "The model test failed");
+        if (!result.ok) throw new Error(result.error || "Connection test failed");
         const timing = result.ms != null ? " · " + result.ms + " ms" : "";
-        message("model-test-status", "Connected to " + (result.model || "the model") + timing, "good");
+        message("model-test-status", "Connected (" + (result.model || "server default") + timing + ")", "good");
       } catch (error) {
         message("model-test-status", error.message, "bad");
       } finally {
@@ -787,7 +2233,11 @@
       const list = byId("session-list");
       const active = list.querySelector('[aria-current="true"]');
       list.style.setProperty("--indicator-opacity", active ? "1" : "0");
-      if (active) list.style.setProperty("--indicator-top", (active.offsetTop + (active.offsetHeight - 20) / 2) + "px");
+      if (active) {
+        const h = Math.max(18, active.offsetHeight - 16);
+        list.style.setProperty("--indicator-height", h + "px");
+        list.style.setProperty("--indicator-top", (active.offsetTop + (active.offsetHeight - h) / 2) + "px");
+      }
     }
     window.addEventListener("resize", positionSessionIndicator);
 
@@ -797,15 +2247,17 @@
       try {
         items = await requestJson("/api/sessions");
       } catch {
-        items = [];   // the route may not exist yet: show an empty sidebar
+        items = [];
       }
       list.replaceChildren();
-      if (!items.length) list.append(element("p", "side-label", "No saved screenings yet"));
+      if (!items.length) list.append(element("p", "session-empty", "Your saved screenings will appear here."));
       for (const item of items) {
         const button = element("button", "session-item");
         button.type = "button";
-        button.append(element("span", "", item.title || "Screening"),
-          element("span", "muted", item.resumes + " resumes · " + item.runs + (item.runs === 1 ? " run" : " runs")));
+        const countLabel = item.resumes + " " + (item.resumes === 1 ? "candidate" : "candidates");
+        const runLabel = item.runs + (item.runs === 1 ? " run" : " runs");
+        button.append(element("span", "", item.title || "Untitled screening"),
+          element("span", "muted", countLabel + " · " + runLabel));
         if (item.session_id === session?.session_id) button.setAttribute("aria-current", "true");
         button.disabled = Boolean(controller) || sourceLoading;
         button.onclick = () => openSession(item.session_id);
@@ -822,8 +2274,9 @@
         const runs = await requestJson("/api/runs");
         const options = [new Option(runs.length ? "Play a recorded run" : "No recorded runs", "")];
         for (const run of runs) {
-          replayTasks.set(run.run_id, run.task || "Screening run");
-          options.push(new Option((run.task || "Screening run") + " · " + (replayDate(run.started) || run.run_id), run.run_id));
+          const labelTask = run.task || "Screening run";
+          replayTasks.set(run.run_id, labelTask);
+          options.push(new Option(labelTask + " · " + (replayDate(run.started) || "Recorded"), run.run_id));
         }
         const current = replaySelect.options;
         if (options.length !== current.length || options.some((option, i) => option.value !== current[i].value || option.text !== current[i].text)) {
@@ -864,8 +2317,8 @@
 
     function showSetupState() {
       const count = session?.resumes?.length || 0;
-      byId("setup-title").textContent = count ? "Resumes and job description" : "Screen resumes against a job description";
-      byId("setup-meta").textContent = count ? count + " resumes" : "";
+      byId("setup-title").textContent = count ? "Candidates & job description" : "Screen resumes against a job description";
+      byId("setup-meta").textContent = count ? count + (count === 1 ? " resume" : " resumes") : "";
       if (!count) message("resume-status", "No resumes loaded");
     }
 
@@ -886,13 +2339,13 @@
       scrollDown(true);
     }
 
-    // Each run renders into its own assistant bubble; all state for that run lives in this object.
     function addAssistantBubble(options = {}) {
       conversation.classList.remove("is-empty");
       const bubble = byId("assistant-template").content.firstElementChild.cloneNode(true);
       if (options.instant) {
         bubble.dataset.instant = "";
         bubble.querySelector(".activity").dataset.restoring = "";
+        delete bubble.querySelector(".activity").dataset.workingCard;
       }
       thread.append(bubble);
       const run = {
@@ -902,6 +2355,13 @@
       };
       part(run, ".replay-tag").hidden = !options.replayTag;
       part(run, ".cutoff-input").oninput = () => applyCutoff(run);
+      part(run, ".copy-shortlist").onclick = async event => {
+        const button = event.currentTarget;
+        const text = buildShortlistPlainText(run);
+        if (!text) return;
+        await copyToClipboard(text);
+        flashCopied(button, "Copy shortlist");
+      };
       scrollDown(true);
       return run;
     }
@@ -913,6 +2373,7 @@
     function setRunStatus(run, value, tone = "") {
       const badge = part(run, ".run-status");
       delete badge.dataset.working;
+      delete part(run, ".activity").dataset.workingCard;
       badge.textContent = value;
       badge.className = "pill run-status" + (tone ? " " + tone : "");
     }
@@ -929,12 +2390,13 @@
         clearConversation();
         if (loaded.jd || url === "/api/sample") jd.value = loaded.jd || "";
         task.value = screenTask;
+        autoGrowTask();
         jdFile = null;
         byId("jd-file-name").textContent = "";
         const count = session.resumes.length;
-        const unreadable = session.resumes.filter(resume => resume.chars === 0).length;
-        message("resume-status", count + " " + (count === 1 ? "resume" : "resumes") + " loaded · " + label);
-        if (unreadable) message("form-message", unreadable + " of the files contained no readable text.", "bad");
+        const unreadable = session.resumes.filter(resume => resume.chars === 0 && !resume.needs_ocr).length;
+        message("resume-status", count + " " + (count === 1 ? "resume" : "resumes") + " ready · " + label);
+        if (unreadable) message("form-message", unreadable + " file(s) had no readable text.", "bad");
         showSetupState();
         loadSessions();
       } catch (error) {
@@ -955,7 +2417,7 @@
       loadSource("/api/upload", {method: "POST", body}, "Uploaded");
     }
 
-    byId("load-sample").onclick = () => loadSource("/api/sample", {method: "POST"}, "Sample set");
+    byId("load-sample").onclick = () => loadSource("/api/sample", {method: "POST"}, "Sample candidates");
     byId("attach").onclick = () => byId("upload-files").click();
     byId("upload-files").onchange = event => {
       const files = [...event.target.files];
@@ -966,8 +2428,7 @@
     byId("jd-file").onchange = event => {
       jdFile = event.target.files[0] || null;
       event.target.value = "";
-      byId("jd-file-name").textContent = jdFile ? jdFile.name + " (sent with the resumes)" : "";
-      // Plain-text JDs can be shown at once; other formats are read by the server on upload.
+      byId("jd-file-name").textContent = jdFile ? jdFile.name + " (included with resumes)" : "";
       if (jdFile && /\.(txt|md)$/i.test(jdFile.name)) jdFile.text().then(text => { jd.value = text; syncControls(); });
     };
 
@@ -989,29 +2450,32 @@
       delete dropzone.dataset.over;
       uploadFiles([...event.dataTransfer.files]);
     };
-    // Dropping a file elsewhere would make the browser navigate away from the app.
     window.addEventListener("dragover", event => event.preventDefault());
     window.addEventListener("drop", event => event.preventDefault());
 
     byId("screen-task").onclick = () => {
       if (session?.jd_changed && jd.value === session.jd_changed) jd.value = session.jd;
       task.value = screenTask;
+      autoGrowTask();
       task.focus();
       syncControls();
     };
     byId("rerank-task").onclick = () => {
       if (session?.jd_changed) jd.value = session.jd_changed;
       task.value = rerankTask;
+      autoGrowTask();
       task.focus();
       syncControls();
     };
-    jd.oninput = task.oninput = syncControls;
+    jd.oninput = syncControls;
+    task.oninput = () => { autoGrowTask(); syncControls(); };
 
     byId("new-screening").onclick = () => {
       if (controller || sourceLoading) return;
       session = null;
       jd.value = "";
       task.value = screenTask;
+      autoGrowTask();
       message("form-message", "");
       clearConversation();
       showSetupState();
@@ -1019,20 +2483,19 @@
       syncControls();
     };
 
-    // ---------- Run events, rendered into one assistant bubble ----------
+    // ---------- Run events ("How the agents worked on this") ----------
     function offsetText(run) {
       return run.instant ? "" : "+" + ((performance.now() - run.startedAt) / 1000).toFixed(1) + "s";
     }
 
-    // One compact line in the timeline: lane dot, agent name, text, time offset.
     function eventLine(run, agent, label, text, tone = "") {
       run.subtaskBatch = null;
       const lane = agent || "orchestrator";
       const line = element("div", "ev");
       line.dataset.lane = lane;
-      const who = element("span", "who", label || agentNames[lane] || lane);
+      const who = element("span", "who", label || agentNames[lane] || humanizeKey(lane));
       if (agentDescriptions[lane]) who.title = agentDescriptions[lane];
-      const body = element("span", "txt" + (tone ? " " + tone : ""), text ?? "");
+      const body = element("span", "txt" + (tone ? " " + tone : ""), cleanHrProse(text ?? ""));
       line.append(element("span", "dot"), who, body, element("time", "", offsetText(run)));
       part(run, ".timeline").append(line);
       return body;
@@ -1045,8 +2508,13 @@
       for (const [index, step] of plan.entries()) {
         const item = element("li");
         const icon = element("span", "step-icon", index + 1);
-        const copy = element("span", "", step.title + " ");
-        if (step.tool_hint) copy.append(element("span", "hint", step.tool_hint));
+        const copy = element("span", "", cleanHrProse(step.title || ""));
+        if (step.tool_hint) {
+          const hintLabel = friendlyTool(step.tool_hint);
+          if (hintLabel && !String(step.title || "").toLowerCase().includes(hintLabel.toLowerCase())) {
+            copy.append(element("span", "hint", hintLabel));
+          }
+        }
         item.append(icon, copy);
         parent.append(item);
         run.steps.set(String(step.id), icon);
@@ -1058,31 +2526,48 @@
       if (!icon) return;
       icon.textContent = {running: "…", done: "✓", failed: "✕", skipped: "–"}[status] || "–";
       icon.dataset.status = status;
-      icon.title = status;
+      icon.title = {running: "In progress", done: "Completed", failed: "Could not complete", skipped: "Skipped"}[status] || status;
     }
 
     function renderUsage(run, event) {
-      const tokens = (event.prompt_tokens || 0) + (event.completion_tokens || 0);
+      const calls = event.llm_calls || 0;
       const seconds = Math.max(0, Math.round(event.seconds || 0));
       const time = seconds >= 60 ? Math.floor(seconds / 60) + "m " + (seconds % 60) + "s" : seconds + " s";
-      let text = (event.llm_calls || 0) + " model calls · " + compactNumber.format(tokens).toLowerCase() + " tokens · " + time;
-      if (event.rate_limit_waits > 0) text += " · " + event.rate_limit_waits + " rate-limit waits";
+      const text = calls + (calls === 1 ? " model call" : " model calls") + " · " + time;
+      const tokens = (event.prompt_tokens || 0) + (event.completion_tokens || 0);
+      const detail = compactNumber.format(tokens).toLowerCase() + " tokens"
+        + (event.rate_limit_waits > 0 ? " · " + event.rate_limit_waits + " rate-limit waits" : "");
       const usage = part(run, ".usage");
       usage.textContent = text;
+      usage.title = detail;
       usage.hidden = false;
-      part(run, ".activity-meta").textContent = text;
+      const meta = part(run, ".activity-meta");
+      meta.textContent = text;
+      meta.title = detail;
     }
 
-    // Tool calls are one line ("tool · 1.2 s · ✓ summary") that expands to show the arguments.
     function renderToolCall(run, event) {
       run.subtaskBatch = null;
-      const details = element("details", "ev tool");
-      details.dataset.lane = toolAgents[event.tool] || "orchestrator";
-      const summary = element("summary");
-      const status = element("span", "txt muted", "running…");
-      summary.append(element("span", "dot"), element("code", "who", event.tool), status, element("time", "", offsetText(run)));
-      details.append(summary, element("pre", "", JSON.stringify(event.args ?? {}, null, 2)));
-      part(run, ".timeline").append(details);
+      const lane = toolAgents[event.tool] || "orchestrator";
+      const wrapper = element("div", "ev tool");
+      wrapper.dataset.lane = lane;
+
+      const row = element("div", "ev-row");
+      const who = element("span", "who", friendlyTool(event.tool));
+      if (agentDescriptions[lane]) who.title = agentNames[lane] + " — " + agentDescriptions[lane];
+      const status = element("span", "txt muted", "working…");
+      row.append(element("span", "dot"), who, status, element("time", "", offsetText(run)));
+      wrapper.append(row);
+
+      const args = event.args && Object.keys(event.args).length ? event.args : null;
+      const details = element("details", "tool-details");
+      details.append(
+        element("summary", "", "Details"),
+        element("pre", "", JSON.stringify({step: friendlyTool(event.tool), ...(args ? {inputs: args} : {})}, null, 2))
+      );
+      wrapper.append(details);
+
+      part(run, ".timeline").append(wrapper);
       run.calls.set(event.call_id, status);
     }
 
@@ -1090,12 +2575,12 @@
       if (!run.calls.has(event.call_id)) renderToolCall(run, {...event, args: {}});
       const status = run.calls.get(event.call_id);
       const time = event.ms == null ? "" : (event.ms / 1000).toFixed(1) + " s · ";
-      status.textContent = time + (event.ok ? "✓ " : "✕ ") + (event.summary || "");
+      const cleaned = cleanHrProse(event.summary || "");
+      status.textContent = time + (event.ok ? "✓ " : "✕ ") + cleaned;
       status.className = "txt" + (event.ok ? "" : " bad-text");
-      status.title = event.summary || "";
+      status.title = cleaned;
     }
 
-    // Per-candidate subtasks collapse into one line per agent: "Extraction 16/16 ✓".
     function renderSubtask(run, event) {
       if (run.subtaskBatch?.agent !== event.agent) {
         const body = eventLine(run, event.agent, null, "");
@@ -1103,19 +2588,21 @@
       }
       const batch = run.subtaskBatch;
       if (event.status === "ok") batch.ok++;
-      else batch.failed.push(event.name || event.candidate_id);
+      else batch.failed.push(friendlyName(event.name, event.candidate_id));
       const total = batch.ok + batch.failed.length;
-      batch.body.textContent = batch.ok + "/" + total + (batch.failed.length ? " · failed: " + batch.failed.join(", ") : " ✓");
+      batch.body.textContent = batch.ok + " of " + total + " candidates"
+        + (batch.failed.length ? " · could not process: " + batch.failed.join(", ") : " completed");
       batch.body.className = "txt" + (batch.failed.length ? " bad-text" : "");
     }
 
     function showBanner(run, selector, text, tone) {
       const banner = part(run, selector);
-      banner.textContent = text;
+      banner.textContent = cleanHrProse(text);
       banner.className = "banner " + selector.slice(1) + (tone ? " " + tone : "");
       banner.hidden = false;
     }
 
+    // ---------- Shortlist table & cells ----------
     function skillName(item) {
       return typeof item === "string" ? item : item?.skill || "";
     }
@@ -1125,42 +2612,48 @@
       for (const item of items || []) {
         const text = skillName(item);
         const detail = typeof item === "string"
-          ? (tone === "bad" ? "No evidence of " + item + " in the resume." : "")
-          : item.evidence ? "Resume says: “" + item.evidence + "”" : "";
+          ? (tone === "bad" ? "No evidence of " + item + " found in the resume." : "")
+          : item.evidence ? "From resume: “" + item.evidence + "”" : "";
         group.append(pill(text, tone, detail));
       }
       return group;
     }
 
-    function scoreCell(row, cutoff) {
+    function scoreCell(row, cutoff, animate = false) {
       const score = element("td", "score");
-      const line = element("div");
+      const line = element("div", "score-line");
       if (row.prev_score != null && Math.round(row.prev_score) !== Math.round(row.score)) {
-        line.append(element("span", "score-prev", Math.round(row.prev_score) + " → "));
+        line.append(element("span", "score-prev", Math.round(row.prev_score) + " →"));
       }
-      line.append(element("b", "", Math.round(row.score)));
+      const num = element("span", "score-num", animate ? "0" : String(Math.round(row.score)));
+      line.append(num);
+      if (animate) animateNumber(num, row.score, 260);
+
       const parts = row.score_breakdown || {};
-      score.title = "Score " + Math.round(row.score) + " = must-haves " + (parts.must_have ?? "?") + " + nice-to-haves " + (parts.nice_to_have ?? "?")
-        + " + years " + (parts.years ?? "?") + " + education " + (parts.education ?? "?")
-        + (parts.missing_contact_penalty ? " − missing-contact penalty " + parts.missing_contact_penalty : "")
-        + (parts.irrelevant_cap ? " (capped: experience not relevant to the role)" : "");
+      score.title = "Score " + Math.round(row.score) + " of 100 = must-haves " + (parts.must_have ?? "?")
+        + " + nice to have " + (parts.nice_to_have ?? "?")
+        + " + experience " + (parts.years ?? "?")
+        + " + education " + (parts.education ?? "?")
+        + (parts.missing_contact_penalty ? " − missing-contact adjustment " + Math.abs(parts.missing_contact_penalty) : "")
+        + (parts.irrelevant_cap ? " (capped because experience is in an unrelated field)" : "");
+
       const bar = element("div", "bar");
       const fill = element("span");
       fill.style.width = Math.max(0, Math.min(100, row.score)) + "%";
       const mark = element("i");
       mark.style.left = cutoff + "%";
+      mark.title = "Minimum score: " + cutoff;
       bar.append(fill, mark);
-      if (row.prev_score != null) {
+      if (row.prev_score != null && Math.round(row.prev_score) !== Math.round(row.score)) {
         const previous = element("i", "previous-mark");
         previous.style.left = Math.max(0, Math.min(100, row.prev_score)) + "%";
-        previous.title = "Previous score " + Math.round(row.prev_score);
+        previous.title = "Previous score: " + Math.round(row.prev_score);
         bar.append(previous);
       }
       score.append(line, bar);
       return score;
     }
 
-    // "4/5" that expands to green (matched, with evidence on hover) and red (missing) pills.
     function mustHaveCell(row) {
       const cell = element("td", "must");
       const matched = row.must_have_matched || [];
@@ -1171,28 +2664,65 @@
         return cell;
       }
       const details = element("details");
-      details.append(element("summary", matched.length === total ? "good-text" : "", matched.length + "/" + total));
+      const summary = element("summary", matched.length === total ? "good-text" : "", matched.length + " of " + total);
+      summary.title = "Click to inspect matched and missing must-have requirements";
+      details.append(summary);
       const pills = listBadges(matched, "good");
       pills.append(...listBadges(missing, "bad").children);
       details.append(pills);
-      details.onclick = event => event.stopPropagation();   // expanding must not open the report
+      details.onclick = event => event.stopPropagation();
       cell.append(details);
       return cell;
     }
 
     function flagCell(row) {
-      const cell = element("td");
-      const group = element("div", "chips");
+      const group = element("div", "row-tags");
+      const hasInjection = (row.flags || []).some(flag => /injection/i.test(flag));
+      if (hasInjection) {
+        group.append(pill(
+          "Suspicious content in resume",
+          "alert",
+          "This resume contains hidden text attempting to influence how the screening agents score or rank the candidate. The agents ignored it."
+        ));
+      }
       if (row.missing_fields?.length) {
-        group.append(pill("Missing: " + row.missing_fields.join(", "), "warn", "Not found in the resume. The score takes a small penalty."));
+        const labels = row.missing_fields.map(friendlyMissingField);
+        group.append(pill(
+          "Missing: " + labels.join(", "),
+          "warn",
+          "Missing from resume: " + labels.join(", ") + ". Missing contact details apply a small score adjustment."
+        ));
       }
       for (const flag of row.flags || []) {
-        // A prompt-injection attempt in a resume is the one flag that must stand out.
-        const injection = /injection/i.test(flag);
-        group.append(pill(injection ? "Prompt injection attempt" : flag, injection ? "alert" : "", flag));
+        if (/injection/i.test(flag) || /missing information/i.test(flag)) continue;
+        if (/irrelevant/i.test(flag)) {
+          group.append(pill("Unrelated background", "neutral", "Work history appears to be in a different field from this role."));
+        } else {
+          group.append(pill(humanizeKey(flag), "neutral", flag));
+        }
       }
-      cell.append(group);
-      return cell;
+      return group;
+    }
+
+    function buildShortlistPlainText(run) {
+      const cutoff = Number(part(run, ".cutoff-input").value) || 0;
+      const above = (run.rows || []).filter(row => Number(row.score) >= cutoff);
+      if (!above.length) return "";
+      const role = run.requirements?.title || session?.requirements?.title || "Shortlist";
+      const lines = [role + " (" + above.length + " of " + run.rows.length + " candidates, score " + cutoff + "+)"];
+      for (const row of above) {
+        const rec = friendlyRecommendation(row.recommendation).label;
+        const matched = (row.must_have_matched || []).length;
+        const total = matched + (row.must_have_missing || []).length;
+        const years = formatYears(row).text;
+        lines.push(
+          row.rank + ". " + friendlyName(row.name, row.id) + " — " + rec
+          + " (Score " + Math.round(row.score)
+          + (total ? ", " + matched + " of " + total + " must-haves" : "")
+          + (years !== "Not stated" ? ", " + years : "") + ")"
+        );
+      }
+      return lines.join("\n");
     }
 
     function renderCandidates(run, candidates) {
@@ -1211,12 +2741,14 @@
       part(run, ".shortlist").hidden = !candidates.length;
       const cutoff = Number(part(run, ".cutoff-input").value) || 0;
       let moved = false;
+
       for (const [index, row] of candidates.entries()) {
         const tr = element("tr");
         tr.dataset.candidate = row.id;
         tr.dataset.score = row.score;
         tr.dataset.rank = row.rank;
-        tr.style.setProperty("--row-delay", Math.min(index * 12, 72) + "ms");
+        tr.style.setProperty("--row-delay", Math.min(index * 18, 120) + "ms");
+
         const rank = element("td", "rank");
         rank.append(element("span", "rank-number", row.rank));
         if (row.prev_rank != null && row.prev_rank !== row.rank) {
@@ -1224,19 +2756,32 @@
           tr.dataset.prevRank = row.prev_rank;
           moved = true;
           const delta = element("span", "delta " + (change > 0 ? "good-text" : "bad-text"), (change > 0 ? "▲" : "▼") + Math.abs(change));
-          delta.title = "Moved from rank " + row.prev_rank;
+          delta.title = "Moved from rank #" + row.prev_rank;
           rank.append(delta);
         }
-        const candidate = element("td");
-        const button = element("button", "candidate", row.name || row.id);
+
+        const candidate = element("td", "candidate-cell");
+        const button = element("button", "candidate", friendlyName(row.name, row.id));
         button.type = "button";
         candidate.append(button);
-        if (row.one_line) candidate.append(element("p", "one-line", row.one_line));
+        if (row.one_line) candidate.append(element("p", "one-line", cleanHrProse(row.one_line)));
+        const tags = flagCell(row);
+        if (tags.children.length) candidate.append(tags);
+
+        const recInfo = friendlyRecommendation(row.recommendation);
+        const recCell = element("td", "rec");
+        recCell.append(pill(recInfo.label, recInfo.tone + " rec-pill"));
+
+        const exp = formatYears(row);
+        const expCell = element("td", "exp-cell" + (exp.muted ? " muted" : ""), exp.text);
+        expCell.title = exp.tip;
+
         if ((row.flags || []).some(flag => /injection/i.test(flag))) tr.dataset.alert = "injection";
-        tr.append(rank, candidate, scoreCell(row, cutoff), mustHaveCell(row), element("td", "rec", row.recommendation || "—"), flagCell(row));
+        tr.append(rank, candidate, recCell, scoreCell(row, cutoff, !run.instant), mustHaveCell(row), expCell);
         tr.onclick = () => openReport(run, row.id);
         body.append(tr);
       }
+
       if (run.sessionId && candidates.length) {
         const path = "/api/export/" + encodeURIComponent(run.sessionId);
         part(run, ".export-json").href = path + ".json";
@@ -1248,7 +2793,6 @@
       renderMatrix(run);
     }
 
-    // Shortlist cutoff: hide rows below the chosen score and say how many remain.
     function applyCutoff(run) {
       const cutoff = Number(part(run, ".cutoff-input").value) || 0;
       part(run, ".cutoff-value").textContent = cutoff;
@@ -1258,14 +2802,18 @@
         tr.hidden = !pass;
         if (pass) { tr.dataset.pass = ""; shown++; } else { delete tr.dataset.pass; }
         const mark = tr.querySelector(".bar > i");
-        if (mark) mark.style.left = cutoff + "%";
+        if (mark) {
+          mark.style.left = cutoff + "%";
+          mark.title = "Minimum score: " + cutoff;
+        }
       }
       const hidden = run.rows.length - shown;
-      part(run, ".cutoff-count").textContent = shown + " of " + run.rows.length + " shown" + (hidden ? " · " + hidden + " below cutoff" : "");
+      part(run, ".cutoff-count").textContent = shown + " of " + run.rows.length + " candidates"
+        + (hidden ? " · " + hidden + " below " + cutoff : "");
       part(run, ".table-empty").hidden = shown > 0 || hidden === 0;
+      part(run, ".copy-shortlist").disabled = shown === 0;
     }
 
-    // New replies have no old table in this position, so lay out their visible rows in the recorded prior order.
     function animateMoves(run, previousTops) {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const visible = [...part(run, ".rankings").rows].filter(tr => !tr.hidden);
@@ -1285,17 +2833,18 @@
         const distance = before == null ? inferredTops.get(tr) - newTops.get(tr) : before - (tr.getBoundingClientRect().top - tableTop);
         if (Math.abs(distance) < 1) continue;
         tr.dataset.flip = "";
-        tr.animate([{transform: "translateY(" + distance + "px)", opacity: .72}, {transform: "none", opacity: 1}],
-          {duration: 260, easing: "cubic-bezier(.2,.7,.2,1)"});
+        tr.animate(
+          [{transform: "translateY(" + distance + "px)", opacity: .7}, {transform: "none", opacity: 1}],
+          {duration: 280, easing: "cubic-bezier(.2,.75,.2,1)"}
+        );
       }
     }
 
-    // Evidence matrix: top 5 candidates × must-haves; each ✓ reveals the quoted resume line.
     function renderMatrix(run) {
       const table = part(run, ".matrix");
       table.replaceChildren();
       const quote = part(run, ".evidence-quote");
-      quote.replaceChildren(element("p", "muted", "Click a ✓ to read the line from the resume that proves it."));
+      quote.replaceChildren(element("p", "muted", "Select any ✓ to view the exact quote from that candidate’s resume."));
       const top = [...run.rows].sort((a, b) => a.rank - b.rank).slice(0, 5);
       const skills = [...run.mustHaves];
       for (const row of top) {
@@ -1311,8 +2860,9 @@
       for (const skill of skills) head.append(element("th", "", skill));
       const body = table.createTBody();
       for (const row of top) {
+        const displayName = friendlyName(row.name, row.id);
         const tr = body.insertRow();
-        tr.append(element("th", "", row.rank + ". " + (row.name || row.id)));
+        tr.append(element("th", "", row.rank + ". " + displayName));
         for (const skill of skills) {
           const td = tr.insertCell();
           const same = item => skillName(item).toLowerCase() === skill.toLowerCase();
@@ -1321,19 +2871,22 @@
             const cell = element("button", "cell-yes", "✓");
             cell.type = "button";
             cell.setAttribute("aria-pressed", "false");
-            cell.setAttribute("aria-label", (row.name || row.id) + " has " + skill + ": show evidence");
+            cell.setAttribute("aria-label", displayName + " meets " + skill + ": show resume quote");
             cell.onclick = () => {
               for (const other of table.querySelectorAll('[aria-pressed="true"]')) other.setAttribute("aria-pressed", "false");
               cell.setAttribute("aria-pressed", "true");
-              const more = element("button", "", "Open full report");
+              const more = element("button", "", "Open evaluation sheet");
               more.type = "button";
               more.onclick = () => openReport(run, row.id);
-              quote.replaceChildren(element("p", "muted", (row.name || row.id) + " · " + skill),
-                element("blockquote", "", hit.evidence || "Matched, but no quote was recorded."), more);
+              quote.replaceChildren(
+                element("p", "muted", displayName + " · " + skill),
+                element("blockquote", "", "“" + (hit.evidence || "Matched in resume.") + "”"),
+                more
+              );
             };
             td.append(cell);
           } else if ((row.must_have_missing || []).some(same)) {
-            td.append(element("span", "cell-no", "✗"));
+            td.append(element("span", "cell-no", "—"));
           } else {
             td.append(element("span", "cell-na", "·"));
           }
@@ -1344,13 +2897,14 @@
     function showChangedRequirements(run) {
       if (!run.requirements || !run.requirementsChanged) return;
       const line = part(run, ".req-change");
-      line.replaceChildren(element("span", "muted", "Requirements changed · new must-haves:"), ...listBadges(run.requirements.must_have, "").children);
+      line.replaceChildren(element("strong", "", "Requirements updated · Must-haves:"), ...listBadges(run.requirements.must_have, "").children);
       line.hidden = false;
     }
 
-    // ---------- Markdown (built from text nodes so resume text can never inject HTML) ----------
+    // ---------- Markdown (safe text-node renderer) ----------
     function appendInline(node, line) {
-      const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
+      const cleaned = cleanHrProse(line);
+      const parts = cleaned.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
       for (const part of parts) {
         if (part.startsWith("**") && part.endsWith("**")) {
           node.append(element("strong", "", part.slice(2, -2)));
@@ -1431,28 +2985,331 @@
       }
     }
 
-    // ---------- Report drawer ----------
+    // ---------- Candidate Evaluation Sheet Drawer ----------
+    function parseReportMarkdown(md) {
+      const meta = {email: "", phone: "", location: "", experience: "", education: "", breakdown: ""};
+      const sections = {};
+      const lines = String(md || "").split(/\r?\n/);
+      let current = null;
+
+      for (const line of lines) {
+        const emailMatch = line.match(/\*\*Email:\*\*\s*([^·]+?)\s*·\s*\*\*Phone:\*\*\s*([^·]+?)\s*·\s*\*\*Location:\*\*\s*(.+)/i);
+        if (emailMatch) {
+          meta.email = emailMatch[1].trim();
+          meta.phone = emailMatch[2].trim();
+          meta.location = emailMatch[3].trim();
+          continue;
+        }
+        const expMatch = line.match(/\*\*Experience:\*\*\s*([^·]+?)\s*·\s*\*\*Education:\*\*\s*(.+)/i);
+        if (expMatch) {
+          meta.experience = expMatch[1].trim();
+          meta.education = expMatch[2].trim();
+          continue;
+        }
+        const breakdownMatch = line.match(/^\*Score breakdown:\*\s*(.+?)\*?$/i);
+        if (breakdownMatch) {
+          meta.breakdown = breakdownMatch[1].trim();
+          continue;
+        }
+        const h3 = line.match(/^###\s+(.+)/);
+        if (h3) {
+          current = h3[1].trim().toLowerCase();
+          sections[current] = [];
+          continue;
+        }
+        if (current) sections[current].push(line);
+      }
+
+      const extractItems = key => (sections[key] || [])
+        .map(l => l.match(/^\s*(?:[-*]|\d+\.)\s+(.+)/)?.[1])
+        .filter(Boolean);
+      const extractProse = key => (sections[key] || []).map(l => l.trim()).filter(Boolean).join(" ");
+
+      return {
+        meta,
+        assessment: extractProse("assessment"),
+        strengths: extractItems("strengths"),
+        concerns: extractItems("gaps and risks").length ? extractItems("gaps and risks") : extractItems("concerns"),
+        recommendationNote: extractProse("recommendation"),
+        questions: extractItems("interview questions")
+      };
+    }
+
+    function detailField(label, value) {
+      const wrap = element("div", "sheet-detail");
+      wrap.append(element("dt", "", label));
+      const missing = !value || /^not provided$/i.test(value.trim()) || /^unknown$/i.test(value.trim());
+      wrap.append(element("dd", missing ? "is-missing" : "", missing ? "Not provided" : value));
+      return wrap;
+    }
+
+    function buildCandidateSummaryText(run, row) {
+      const md = run.reports.get(row.id) || "";
+      const parsed = parseReportMarkdown(md);
+      const name = friendlyName(row.name, row.id);
+      const rec = friendlyRecommendation(row.recommendation).label;
+      const lines = [
+        name + " — " + rec + " (Rank #" + row.rank + " of " + run.rows.length + ", Score " + Math.round(row.score) + "/100)"
+      ];
+      const contacts = [
+        parsed.meta.email && !/not provided/i.test(parsed.meta.email) ? "Email: " + parsed.meta.email : null,
+        parsed.meta.phone && !/not provided/i.test(parsed.meta.phone) ? "Phone: " + parsed.meta.phone : null,
+        parsed.meta.location && !/not provided/i.test(parsed.meta.location) ? "Location: " + parsed.meta.location : null
+      ].filter(Boolean);
+      if (contacts.length) lines.push(contacts.join(" | "));
+      if (parsed.assessment) lines.push("", parsed.assessment);
+      else if (row.one_line) lines.push("", cleanHrProse(row.one_line));
+      if (parsed.strengths.length) {
+        lines.push("", "Strengths:");
+        for (const item of parsed.strengths) lines.push("- " + cleanHrProse(item).replace(/\*\*/g, ""));
+      }
+      if (parsed.concerns.length) {
+        lines.push("", "Concerns:");
+        for (const item of parsed.concerns) lines.push("- " + cleanHrProse(item).replace(/\*\*/g, ""));
+      }
+      if (row.missing_fields?.length) {
+        lines.push("", "Missing from resume: " + row.missing_fields.map(friendlyMissingField).join(", "));
+      }
+      if (parsed.questions.length) {
+        lines.push("", "Interview questions:");
+        parsed.questions.forEach((q, i) => lines.push((i + 1) + ". " + cleanHrProse(q).replace(/\*\*/g, "")));
+      }
+      return lines.join("\n");
+    }
+
+    function buildDownloadableReport(run, row) {
+      const raw = run.reports.get(row.id);
+      if (raw) {
+        return cleanHrProse(raw)
+          .replace(/### Gaps and risks/gi, "### Concerns")
+          .replace(/\*\*Missing information:\*\*\s*(.+)/i, (_, list) => {
+            if (/^none$/i.test(list.trim())) return "**Missing from resume:** None";
+            const mapped = list.split(",").map(s => friendlyMissingField(s.trim())).join(", ");
+            return "**Missing from resume:** " + mapped;
+          });
+      }
+      return buildCandidateSummaryText(run, row);
+    }
+
     function renderOpenReport() {
       if (!openReportOf) return;
       const {run, id} = openReportOf;
       const row = run.rows.find(candidate => candidate.id === id);
       if (!row) return;
-      byId("report-title").textContent = row.name || row.id;
-      renderMarkdown(byId("report-content"), run.reports.get(id) || row.one_line || "No report is available for this candidate yet.");
+
+      const displayName = friendlyName(row.name, row.id);
+      byId("report-title").textContent = displayName;
+      byId("report-rank-eyebrow").textContent = "Rank #" + row.rank + " of " + run.rows.length + " · Candidate evaluation";
+
+      const container = byId("report-content");
+      const rawMd = run.reports.get(id) || "";
+      const parsed = parseReportMarkdown(rawMd);
+      const sheet = element("div", "sheet");
+
+      // 1. Header summary card (recommendation, score bar, breakdown, contact details)
+      const summaryCard = element("div", "sheet-summary-card");
+      const scoreRow = element("div", "sheet-score-row");
+      const recInfo = friendlyRecommendation(row.recommendation);
+      scoreRow.append(pill(recInfo.label, recInfo.tone + " rec-pill"));
+
+      const scoreBox = element("div", "sheet-score-box");
+      const scoreVal = element("div", "sheet-score-val");
+      scoreVal.append(document.createTextNode(String(Math.round(row.score))), element("span", "", " / 100"));
+      const miniBar = element("div", "bar");
+      miniBar.style.marginTop = "0";
+      const fill = element("span");
+      fill.style.width = Math.max(0, Math.min(100, row.score)) + "%";
+      miniBar.append(fill);
+      scoreBox.append(scoreVal, miniBar);
+      scoreRow.append(scoreBox);
+      summaryCard.append(scoreRow);
+
+      const parts = row.score_breakdown || {};
+      const breakdownParts = [
+        "Must-haves " + (parts.must_have ?? "—") + "/60",
+        "Nice to have " + (parts.nice_to_have ?? "—") + "/15",
+        "Experience " + (parts.years ?? "—") + "/15",
+        "Education " + (parts.education ?? "—") + "/10"
+      ];
+      if (parts.missing_contact_penalty) {
+        breakdownParts.push("Missing contact " + parts.missing_contact_penalty);
+      }
+      if (parts.irrelevant_cap) {
+        breakdownParts.push("Capped (unrelated background)");
+      }
+      const breakdownText = Object.keys(parts).length
+        ? breakdownParts.join(" · ")
+        : cleanHrProse(parsed.meta.breakdown || "");
+      if (breakdownText) summaryCard.append(element("p", "sheet-breakdown", breakdownText));
+
+      const detailsGrid = element("dl", "sheet-details-grid");
+      const expText = parsed.meta.experience || (formatYears(row).muted ? "Not provided" : formatYears(row).tip || formatYears(row).text);
+      detailsGrid.append(
+        detailField("Email", parsed.meta.email),
+        detailField("Phone", parsed.meta.phone),
+        detailField("Location", parsed.meta.location),
+        detailField("Experience", expText),
+        detailField("Education", parsed.meta.education)
+      );
+      summaryCard.append(detailsGrid);
+      sheet.append(summaryCard);
+
+      // 2. Prompt injection warning if flagged
+      if ((row.flags || []).some(flag => /injection/i.test(flag))) {
+        const alertBox = element("div", "sheet-alert");
+        alertBox.append(
+          element("strong", "", "Suspicious content detected in resume"),
+          document.createTextNode("This resume contains hidden instructions trying to influence the screening score or ranking. The screening agents ignored those instructions.")
+        );
+        sheet.append(alertBox);
+      }
+
+      // 3. Summary / Assessment
+      const summaryProse = parsed.assessment || row.one_line;
+      if (summaryProse) {
+        const sec = element("section", "sheet-section");
+        sec.append(element("h3", "sheet-section-title", "Summary"));
+        const p = element("p", "sheet-prose");
+        appendInline(p, summaryProse);
+        sec.append(p);
+        sheet.append(sec);
+      }
+
+      // 4. Requirements & resume evidence quotes
+      const allReqs = [
+        ...(row.must_have_matched || []).map(item => ({skill: skillName(item), kind: "Must-have", met: true, evidence: item.evidence})),
+        ...(row.must_have_missing || []).map(skill => ({skill: skillName(skill), kind: "Must-have", met: false, evidence: null})),
+        ...(row.nice_matched || []).map(item => ({skill: skillName(item), kind: "Nice to have", met: true, evidence: item.evidence}))
+      ];
+      if (allReqs.length) {
+        const sec = element("section", "sheet-section");
+        sec.append(element("h3", "sheet-section-title", "Requirements & resume evidence"));
+        const ul = element("ul", "req-evidence-list");
+        for (const req of allReqs) {
+          const li = element("li", "req-evidence-item");
+          const top = element("div", "req-evidence-top");
+          const nameWrap = element("span", "req-evidence-name");
+          nameWrap.append(element("span", "req-mark " + (req.met ? "met" : "miss"), req.met ? "✓" : "✕"), document.createTextNode(req.skill));
+          top.append(nameWrap, element("span", "req-kind", req.kind));
+          li.append(top);
+          if (req.met && req.evidence) {
+            li.append(element("blockquote", "resume-quote", "“" + req.evidence + "”"));
+          } else if (!req.met) {
+            li.append(element("p", "resume-quote-miss", "Not found in resume"));
+          }
+          ul.append(li);
+        }
+        sec.append(ul);
+        sheet.append(sec);
+      }
+
+      // 5. Strengths
+      if (parsed.strengths.length) {
+        const sec = element("section", "sheet-section");
+        sec.append(element("h3", "sheet-section-title", "Strengths"));
+        const ul = element("ul", "sheet-bullets");
+        for (const item of parsed.strengths) {
+          const li = element("li");
+          appendInline(li, item);
+          ul.append(li);
+        }
+        sec.append(ul);
+        sheet.append(sec);
+      }
+
+      // 6. Concerns
+      if (parsed.concerns.length) {
+        const sec = element("section", "sheet-section");
+        sec.append(element("h3", "sheet-section-title", "Concerns"));
+        const ul = element("ul", "sheet-bullets");
+        for (const item of parsed.concerns) {
+          const li = element("li");
+          appendInline(li, item);
+          ul.append(li);
+        }
+        sec.append(ul);
+        sheet.append(sec);
+      }
+
+      // 7. Missing from resume
+      const missingSec = element("section", "sheet-section");
+      missingSec.append(element("h3", "sheet-section-title", "Missing from resume"));
+      if (row.missing_fields?.length) {
+        const tags = element("div", "sheet-missing-tags");
+        for (const key of row.missing_fields) tags.append(pill(friendlyMissingField(key), "warn"));
+        missingSec.append(tags);
+      } else {
+        missingSec.append(element("p", "small muted", "None — all key details were provided in the resume."));
+      }
+      sheet.append(missingSec);
+
+      // 8. Interview questions
+      if (parsed.questions.length) {
+        const sec = element("section", "sheet-section");
+        sec.append(element("h3", "sheet-section-title", "Interview questions"));
+        const ol = element("ol", "sheet-questions");
+        for (const q of parsed.questions) {
+          const li = element("li");
+          const span = element("span");
+          appendInline(span, q);
+          li.append(span);
+          ol.append(li);
+        }
+        sec.append(ol);
+        sheet.append(sec);
+      } else if (rawMd && !parsed.assessment && !parsed.strengths.length) {
+        const fallbackWrap = element("div", "markdown");
+        renderMarkdown(fallbackWrap, rawMd);
+        sheet.append(fallbackWrap);
+      } else if (!rawMd) {
+        sheet.append(element("p", "small muted", "Full written evaluation is still being prepared."));
+      }
+
+      container.replaceChildren(sheet);
     }
+
+    byId("copy-report-summary").onclick = async event => {
+      if (!openReportOf) return;
+      const {run, id} = openReportOf;
+      const row = run.rows.find(c => c.id === id);
+      if (!row) return;
+      const button = event.currentTarget;
+      await copyToClipboard(buildCandidateSummaryText(run, row));
+      flashCopied(button, "Copy summary");
+    };
+
+    byId("download-report-md").onclick = () => {
+      if (!openReportOf) return;
+      const {run, id} = openReportOf;
+      const row = run.rows.find(c => c.id === id);
+      if (!row) return;
+      const content = buildDownloadableReport(run, row);
+      const slug = friendlyName(row.name, row.id).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "candidate";
+      const blob = new Blob([content], {type: "text/markdown;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = slug + "-evaluation.md";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
 
     function openReport(run, id) {
       openReportOf = {run, id};
       renderOpenReport();
       if (!reportDrawer.open) reportDrawer.showModal();
+      reportDrawer.scrollTop = 0;
     }
     reportDrawer.onclose = () => { openReportOf = null; };
 
+    // ---------- SSE event handling ----------
     function renderEvent(event, run) {
       switch (event.type) {
         case "run_started":
           run.requirementsChanged ||= /\b(?:rerank|change requirements|requirements changed)\b/i.test(event.task || "");
-          eventLine(run, "orchestrator", "Run started", event.task);
+          eventLine(run, "orchestrator", "Screening started", event.task);
           break;
         case "plan":
           renderPlan(run, event.steps || []);
@@ -1491,23 +3348,23 @@
             if (previous && JSON.stringify([...previous].sort()) !== JSON.stringify([...mustHave].sort())) run.requirementsChanged = true;
             session.requirements = run.requirements;
           }
-          eventLine(run, "jd", null, (event.requirements?.title ? event.requirements.title + " · " : "") + "must-haves: " + mustHave.join(", "));
+          eventLine(run, "jd", null, (event.requirements?.title ? event.requirements.title + " · " : "") + "Must-haves: " + mustHave.join(", "));
           showChangedRequirements(run);
           break;
         }
         case "replan":
           if (event.steps?.length) renderPlan(run, event.steps);
-          eventLine(run, "orchestrator", "Replan", event.reason);
+          eventLine(run, "orchestrator", "Adjusted plan", event.reason);
           break;
         case "fallback":
-          showBanner(run, ".fallback", "Switched to the fixed pipeline: " + (event.message || ""), "warn");
-          eventLine(run, "orchestrator", "Fallback", event.message);
+          showBanner(run, ".fallback", "Switched to standard screening steps: " + (event.message || ""), "warn");
+          eventLine(run, "orchestrator", "Adjusted workflow", event.message);
           break;
         case "critique": {
           const pass = event.verdict === "pass";
           const skipped = event.verdict === "skipped";
-          const label = pass ? "Critic passed" : skipped ? "Critic skipped" : "Critic requested a revision";
-          showBanner(run, ".critic", label + (event.notes ? ": " + event.notes : ""), pass ? "good" : skipped ? "" : "warn");
+          const label = pass ? "Quality review passed" : skipped ? "Quality review skipped" : "Quality review requested a revision";
+          showBanner(run, ".critic", label + (event.notes ? " — " + event.notes : ""), pass ? "good" : skipped ? "" : "warn");
           eventLine(run, "critic", null, label);
           break;
         }
@@ -1520,13 +3377,27 @@
           break;
         case "final": {
           const answer = part(run, ".answer");
-          renderMarkdown(answer, event.answer_markdown);
-          answer.hidden = false;
-          part(run, ".activity").open = false;   // the work is done: fold the activity away
+          let finalMd = String(event.answer_markdown || "");
+          // When the interactive Shortlist card is already shown, omit the duplicate markdown ranking table.
+          if (run.rows.length) {
+            finalMd = finalMd
+              .replace(/^##\s*Ranking:.*$/gm, "")
+              .replace(/^Must-haves:.*$/gm, "")
+              .replace(/^\|.*\|$/gm, "")
+              .replace(/\n{3,}/g, "\n\n")
+              .trim();
+          }
+          if (finalMd) {
+            renderMarkdown(answer, finalMd);
+            answer.hidden = false;
+          } else {
+            answer.hidden = true;
+          }
+          part(run, ".activity").open = false;
           break;
         }
         case "error":
-          eventLine(run, "orchestrator", "Error", event.message, "bad-text");
+          eventLine(run, "orchestrator", "Issue", event.message, "bad-text");
           message("form-message", event.message, "bad");
           break;
       }
@@ -1560,7 +3431,6 @@
       }
     }
 
-    // Streams one run (live or recorded) into a bubble. Returns false if it was stopped.
     async function streamInto(run, url, options) {
       let ended = false;
       let failed = false;
@@ -1571,10 +3441,10 @@
           if (event.type === "error") failed = true;
           renderEvent(event, run);
         });
-        if (!ended && !failed) throw new Error("The event stream ended before the run completed.");
-        if (failed) setRunStatus(run, "Failed", "bad");
-        else if (run.rows.length) setRunStatus(run, "Done", "good");
-        else setRunStatus(run, "No rankings", "warn");
+        if (!ended && !failed) throw new Error("The stream ended before the screening finished.");
+        if (failed) setRunStatus(run, "Needs attention", "bad");
+        else if (run.rows.length) setRunStatus(run, "Complete", "good");
+        else setRunStatus(run, "No candidates ranked", "warn");
         part(run, ".activity").open = failed || !run.rows.length;
         return true;
       } catch (error) {
@@ -1582,7 +3452,7 @@
           setRunStatus(run, "Stopped", "warn");
           return false;
         }
-        setRunStatus(run, "Failed", "bad");
+        setRunStatus(run, "Needs attention", "bad");
         message("form-message", error.message, "bad");
         return true;
       }
@@ -1607,6 +3477,7 @@
       replaySelect.value = "";
       addUserBubble(text);
       task.value = "";
+      autoGrowTask();
       const run = addAssistantBubble({sessionId: session.session_id});
       withStream(() => streamInto(run, "/api/run", jsonPost(body))).then(() => {
         showSetupState();
@@ -1623,7 +3494,6 @@
       }
     };
 
-    // A recorded run from the sidebar plays at real speed into the current conversation.
     replaySelect.onfocus = loadReplays;
     replaySelect.onchange = () => {
       const id = replaySelect.value;
@@ -1633,7 +3503,6 @@
       withStream(() => streamInto(run, "/api/replay/" + encodeURIComponent(id))).then(() => { replaySelect.value = ""; });
     };
 
-    // Reopening a screening replays each of its runs instantly (speed=0) to rebuild the conversation.
     async function openSession(id) {
       if (controller || sourceLoading) return;
       let data;
@@ -1646,8 +3515,10 @@
       session = data;
       jd.value = data.jd || "";
       task.value = screenTask;
+      autoGrowTask();
       clearConversation();
-      message("resume-status", (data.resumes?.length || 0) + " resumes loaded");
+      const count = data.resumes?.length || 0;
+      message("resume-status", count + " " + (count === 1 ? "resume" : "resumes") + " loaded");
       showSetupState();
       loadSessions();
       const history = data.history || [];
@@ -1665,7 +3536,6 @@
           renderCandidates(last, data.rows);
           setRunStatus(last, "Saved shortlist", "good");
         }
-        // Reports saved with the session fill any gaps left by the recorded events.
         if (last) {
           for (const [candidateId, markdown] of Object.entries(data.reports || {})) {
             if (!last.reports.has(candidateId)) last.reports.set(candidateId, markdown);
@@ -1688,6 +3558,7 @@
     });
     showModel();
     showSetupState();
+    autoGrowTask();
     syncControls();
     loadSessions();
     loadReplays();
