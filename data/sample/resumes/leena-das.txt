@@ -1,0 +1,14 @@
+Leena Das
+Denver, CO
+leena.das@example.com
++1 720-555-0104
+
+BACKEND EXPERIENCE — 6 years
+
+Nov 2022 to Dec 2026, Turnstone Supply
+Owned a forecasting service written in Python with FastAPI. Maintained RESTful APIs for inventory and used PostgreSQL for snapshots and reconciliation. Built Docker images for an AWS ECS deployment. Added Redis caching and a CI/CD pipeline that runs API compatibility tests.
+
+Jan 2021 to Oct 2022, Ternwood Software
+Maintained an inventory backend and handled production incidents with the operations team.
+
+Education: B.S. in Computer Science

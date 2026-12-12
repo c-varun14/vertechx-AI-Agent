@@ -1,0 +1,8 @@
+Isha Banerjee | Associate Backend Engineer
+New York, NY | +1 212-555-0110 | isha.banerjee@example.com
+
+EDUCATION
+B.S. in Computer Science
+
+EXPERIENCE
+Two years of backend engineering at Maple Parcel (2025–2026). I used Python and FastAPI to extend REST APIs for refunds. I implemented a PostgreSQL migration for a new refund state and added Docker development images. I paired with a senior engineer during the rollout and configured CI/CD smoke tests for refunds.

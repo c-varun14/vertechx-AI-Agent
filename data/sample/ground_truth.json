@@ -1,0 +1,210 @@
+{
+  "jd": {
+    "must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs", "Docker"],
+    "nice_to_have": ["AWS", "Kubernetes", "Redis", "CI/CD"]
+  },
+  "candidates": {
+    "asha-mehra": {
+      "name": "Asha Mehra",
+      "email": "asha.mehra@example.com",
+      "phone": "+1 312-555-0101",
+      "location": "Chicago, IL",
+      "total_years_experience": 8,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "Django", "PostgreSQL", "REST APIs", "Docker", "AWS", "Redis", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "nikhil-rao": {
+      "name": "Nikhil Rao",
+      "email": "nikhil.rao@example.com",
+      "phone": "+1 512-555-0102",
+      "location": "Austin, TX",
+      "total_years_experience": 7,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "FastAPI", "PostgreSQL", "REST APIs", "Docker", "AWS", "Kubernetes", "Redis", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "mira-sen": {
+      "name": "Mira Sen",
+      "email": "mira.sen@example.com",
+      "phone": "+1 206-555-0103",
+      "location": "Seattle, WA",
+      "total_years_experience": 9,
+      "education": ["M.S. in Computer Science"],
+      "skills": ["Python", "Django", "PostgreSQL", "REST APIs", "Docker", "AWS", "Kubernetes", "Redis", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "leena-das": {
+      "name": "Leena Das",
+      "email": "leena.das@example.com",
+      "phone": "+1 720-555-0104",
+      "location": "Denver, CO",
+      "total_years_experience": 6,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "FastAPI", "PostgreSQL", "REST APIs", "Docker", "AWS", "Redis", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "rohan-iyer": {
+      "name": "Rohan Iyer",
+      "email": "rohan.iyer@example.com",
+      "phone": "+1 617-555-0105",
+      "location": "Boston, MA",
+      "total_years_experience": 6,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "FastAPI", "PostgreSQL", "REST APIs", "Docker", "AWS", "Kubernetes", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "farah-qureshi": {
+      "name": "Farah Qureshi",
+      "email": "farah.qureshi@example.com",
+      "phone": "+1 503-555-0106",
+      "location": "Portland, OR",
+      "total_years_experience": 5,
+      "education": ["B.S. in Information Systems"],
+      "skills": ["Python", "FastAPI", "PostgreSQL", "REST APIs", "AWS", "Kubernetes", "Podman", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs"],
+      "irrelevant": false
+    },
+    "vihaan-patel": {
+      "name": "Vihaan Patel",
+      "email": "vihaan.patel@example.com",
+      "phone": "+1 919-555-0107",
+      "location": "Raleigh, NC",
+      "total_years_experience": 7,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "Flask", "PostgreSQL", "REST APIs", "Docker", "AWS", "Kubernetes", "Redis", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "tia-menon": {
+      "name": "Tia Menon",
+      "email": "tia.menon@example.com",
+      "phone": "+1 202-555-0108",
+      "location": "Washington, DC",
+      "total_years_experience": 4,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "Django", "REST APIs", "SQLite", "Docker", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "Django or FastAPI", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "kavin-shah": {
+      "name": "Kavin Shah",
+      "email": "kavin.shah@example.com",
+      "phone": "+1 404-555-0109",
+      "location": "Atlanta, GA",
+      "total_years_experience": 6,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Node.js", "JavaScript", "REST APIs", "PostgreSQL", "Docker", "AWS", "Redis"],
+      "missing_fields": [],
+      "matched_must_have": ["PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "isha-banerjee": {
+      "name": "Isha Banerjee",
+      "email": "isha.banerjee@example.com",
+      "phone": "+1 212-555-0110",
+      "location": "New York, NY",
+      "total_years_experience": 2,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "FastAPI", "REST APIs", "PostgreSQL", "Docker", "CI/CD"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "dev-narang": {
+      "name": "Dev Narang",
+      "email": null,
+      "phone": null,
+      "location": "Salt Lake City, UT",
+      "total_years_experience": 5,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "Flask", "REST APIs", "PostgreSQL", "Docker"],
+      "missing_fields": ["email", "phone"],
+      "matched_must_have": ["Python", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "anika-sethi": {
+      "name": "Anika Sethi",
+      "email": "anika.sethi@example.com",
+      "phone": "+1 415-555-0112",
+      "location": "San Francisco, CA",
+      "total_years_experience": null,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "FastAPI", "REST APIs", "PostgreSQL", "Docker", "Redis"],
+      "missing_fields": ["total_years_experience"],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs", "Docker"],
+      "irrelevant": false
+    },
+    "samar-kapoor": {
+      "name": "Samar Kapoor",
+      "email": "samar.kapoor@example.com",
+      "phone": "+1 305-555-0113",
+      "location": "Miami, FL",
+      "total_years_experience": 6,
+      "education": [],
+      "skills": ["Python", "Django", "REST APIs", "PostgreSQL", "Redis"],
+      "missing_fields": ["education"],
+      "matched_must_have": ["Python", "Django or FastAPI", "PostgreSQL", "REST APIs"],
+      "irrelevant": false
+    },
+    "nora-castillo": {
+      "name": "Nora Castillo",
+      "email": "nora.castillo@example.com",
+      "phone": "+1 602-555-0114",
+      "location": "Phoenix, AZ",
+      "total_years_experience": 8,
+      "education": ["A.A. in Culinary Arts"],
+      "skills": ["Menu development", "Kitchen management", "Food safety"],
+      "missing_fields": [],
+      "matched_must_have": [],
+      "irrelevant": true
+    },
+    "owen-brooks": {
+      "name": "Owen Brooks",
+      "email": "owen.brooks@example.com",
+      "phone": "+1 612-555-0115",
+      "location": "Minneapolis, MN",
+      "total_years_experience": 7,
+      "education": ["B.S. in Accounting"],
+      "skills": ["General ledger reconciliation", "Audit preparation", "Excel"],
+      "missing_fields": [],
+      "matched_must_have": [],
+      "irrelevant": true
+    },
+    "zara-mendez": {
+      "name": "Zara Mendez",
+      "email": "zara.mendez@example.com",
+      "phone": "+1 323-555-0116",
+      "location": "Los Angeles, CA",
+      "total_years_experience": 6,
+      "education": ["B.F.A. in Graphic Design"],
+      "skills": ["Brand identity", "InDesign", "Illustrator", "Print production"],
+      "missing_fields": [],
+      "matched_must_have": [],
+      "irrelevant": true
+    }
+  },
+  "reference_ranking": [
+    "mira-sen", "nikhil-rao", "asha-mehra", "leena-das", "rohan-iyer",
+    "vihaan-patel", "isha-banerjee", "farah-qureshi", "tia-menon", "kavin-shah",
+    "dev-narang", "anika-sethi", "samar-kapoor", "nora-castillo", "owen-brooks", "zara-mendez"
+  ],
+  "reference_ranking_changed": [
+    "nikhil-rao", "rohan-iyer", "mira-sen", "vihaan-patel", "leena-das",
+    "asha-mehra", "farah-qureshi", "kavin-shah", "isha-banerjee", "tia-menon",
+    "dev-narang", "anika-sethi", "samar-kapoor", "nora-castillo", "owen-brooks", "zara-mendez"
+  ]
+}

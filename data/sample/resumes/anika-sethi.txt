@@ -1,0 +1,12 @@
+Anika Sethi — Backend Engineer
+San Francisco, CA | anika.sethi@example.com | +1 415-555-0112
+
+What I built at Alder Row Health
+* A Python/FastAPI scheduling service with REST APIs for partner clinics.
+* PostgreSQL migrations for availability and booking data.
+* Docker images reproducible between development and staging.
+* Redis-based throttling for appointment reminders.
+
+Earlier project: implemented reconciliation workers and added dashboard metrics for queue depth.
+
+Education: B.S. in Computer Science

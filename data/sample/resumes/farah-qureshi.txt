@@ -1,0 +1,6 @@
+Farah Qureshi  |  Portland, OR  |  +1 503-555-0106
+farah.qureshi@example.com
+
+I spent the last five years (2022–2026) as a backend engineer at Stone Harbor Media. I wrote Python services in FastAPI and maintained REST APIs for digital distribution. I added Postgres migrations to split editions and kept application latency visible with dashboards. I operated production Kubernetes on AWS, with Podman-built images. CI/CD promoted release candidates from staging after integration tests passed.
+
+Education — B.S. in Information Systems

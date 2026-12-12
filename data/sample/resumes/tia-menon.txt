@@ -1,0 +1,7 @@
+TIA MENON | BACKEND DEVELOPER
+Washington, DC • +1 202-555-0108 • tia.menon@example.com
+
+GLASS WILLOW STUDIO  /  2023–2026
+Four years building backend services. Wrote Python tools and maintained a Django backend for a booking product. Built REST endpoints for scheduling partners and used SQLite for customer records. Shipped Docker images to a single host and configured CI/CD to run tests before release.
+
+EDUCATION  /  B.S. in Computer Science

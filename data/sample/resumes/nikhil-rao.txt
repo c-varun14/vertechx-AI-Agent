@@ -1,0 +1,12 @@
+NIKHIL RAO — SENIOR BACKEND ENGINEER
+Austin, TX | nikhil.rao@example.com | +1 512-555-0102
+
+7 years building and operating backend services.
+
+2021–2026 / FERNLINE COMMERCE / Senior Backend Engineer
+Built a Python and FastAPI order service and owned its REST APIs, including pagination and a partner webhook. Tuned PostgreSQL indexes and used Redis to handle bursts of duplicate events. Built Docker images and deployed them to Kubernetes (Amazon EKS) on AWS. Added CI/CD gates for backward-compatible schema changes and documented failed rollout recovery.
+
+2020–2021 / NORTH ORCHARD / Backend Engineer
+Maintained Python reconciliation jobs and added replay controls for failed imports.
+
+EDUCATION: B.S. in Computer Science
