@@ -1,0 +1,19 @@
+Marcus Lee
+Oakland, CA
+marcus.lee@example.com | (415) 555-0156
+
+SUMMARY
+Self-taught cloud infrastructure engineer. I learned to code by automating my own home lab and have been
+building AWS infrastructure professionally since 2020.
+
+EXPERIENCE
+Cloud Infrastructure Engineer, Bayline Commerce, Oakland CA
+Jan 2020 - Present
+- Manage all AWS infrastructure (EC2, ECS Fargate, Lambda, RDS, VPC) with Terraform.
+- Built GitHub Actions CI/CD pipelines for 25 services, including blue/green deploys on ECS.
+- Administer a fleet of 200 Amazon Linux 2023 EC2 instances: patching, systemd services, hardening.
+- Wrote Ansible playbooks for instance configuration and a Go CLI that audits IAM policies.
+- Monitoring and alerting with Amazon CloudWatch.
+
+SKILLS
+Terraform, AWS, ECS, Lambda, GitHub Actions, Linux, Ansible, Go, CloudWatch, Bash

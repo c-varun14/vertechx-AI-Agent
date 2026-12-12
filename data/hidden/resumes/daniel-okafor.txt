@@ -1,0 +1,20 @@
+DANIEL OKAFOR
+Austin, TX | daniel.okafor@example.com | (512) 555-0147
+
+PROFILE
+Infra engineer. I keep the lights on for a healthcare SaaS and automate everything I touch twice.
+
+EXPERIENCE
+
+Infrastructure Engineer -- Bluebonnet Health, Austin TX
+Feb 2021 - present
+* Run 14 GKE clusters (k8s 1.27+) hosting ~120 microservices on GCP.
+* All infra is IaC in TF (HCL): wrote reusable modules for VPCs, Cloud SQL (Postgres) and GKE node pools.
+* Built GH Actions pipelines (build, test, image scan, deploy) for every service; median deploy time 7 min.
+* Prom + Alertmanager for metrics and paging; Grafana dashboards per team; cut noisy alerts by 60%.
+* Hardened and patched the RHEL / Ubuntu boxes that run our VPN and CI runners (systemd, iptables, SELinux).
+* Package services as Helm charts and keep a shared chart repo.
+* Primary on-call one week in four; led incident calls and wrote the blameless postmortems.
+
+EDUCATION
+B.S. Information Technology, Texas Hill Country State University, 2020

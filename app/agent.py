@@ -201,7 +201,8 @@ class Run:
             return
         verdict = await self.review(list(reports))
         flagged = [item for item in verdict["revise"] if item["candidate_id"] in rows][:MAX_REVISIONS]
-        await self.emit({"type": "critique", "verdict": verdict["verdict"] if flagged else "pass", "notes": verdict["notes"]})
+        shown = verdict["verdict"] if verdict["verdict"] == "skipped" or flagged else "pass"
+        await self.emit({"type": "critique", "verdict": shown, "notes": verdict["notes"]})
         if flagged:
             for item in flagged:
                 await self.emit({"type": "thought", "agent": "report",
@@ -223,7 +224,7 @@ class Run:
         try:
             reply = await llm.chat_json(self.cfg, CRITIC_PROMPT, "\n\n".join(cases))
         except Exception as error:
-            return {"verdict": "pass", "notes": f"Critic unavailable ({error}); reports use data-filled headers.", "revise": []}
+            return {"verdict": "skipped", "notes": f"Critic unavailable ({llm.describe_error(error)[:120]}); report headers are still filled from data.", "revise": []}
         revise = [item for item in reply.get("revise") or []
                   if isinstance(item, dict) and item.get("candidate_id") in rows and item.get("problem")]
         return {"verdict": reply.get("verdict", "pass"), "notes": str(reply.get("notes", "")), "revise": revise}
