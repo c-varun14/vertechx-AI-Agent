@@ -17,7 +17,7 @@ from openai import AsyncOpenAI, BadRequestError, RateLimitError
 load_dotenv()
 
 # Limits parallel calls so a 20-resume batch doesn't hit free-tier rate limits.
-LLM_CONCURRENCY = asyncio.Semaphore(int(os.getenv("LLM_CONCURRENCY", "6")))
+LLM_CONCURRENCY = asyncio.Semaphore(int(os.getenv("LLM_CONCURRENCY", "12")))
 
 # Optional parameters a provider has rejected, remembered per (base_url, model).
 _REJECTED_PARAMS: dict[tuple, set] = {}

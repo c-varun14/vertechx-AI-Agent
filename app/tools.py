@@ -289,11 +289,19 @@ def normalise_entry(entry, keys: dict) -> dict:
     return out
 
 
+def tidy_name(name) -> str | None:
+    """'NIKHIL RAO' → 'Nikhil Rao' (resume headers are often all caps); otherwise keep as written."""
+    if not isinstance(name, str) or not name.strip():
+        return None
+    name = name.strip().strip("#").strip()
+    return name.title() if name.isupper() else name
+
+
 def clean_profile(raw: dict, resume: dict) -> dict:
     text = resume["text"]
     profile = {
         "id": resume["id"],
-        "name": raw.get("name") or None,
+        "name": tidy_name(raw.get("name")),
         "email": raw.get("email") or None,
         "phone": raw.get("phone") or None,
         "location": raw.get("location") or None,
