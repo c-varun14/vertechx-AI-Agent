@@ -16,7 +16,7 @@ from datetime import date
 
 from app import llm
 
-ITEM_TIMEOUT_S = 75        # per LLM call for one resume (slow models need more than 20 s)
+ITEM_TIMEOUT_S = 240       # per resume; long enough to sit out a rate-limit wait or two
 RESUME_CHARS = 12000       # resume text sent to the model
 TOOL_OUTPUT_CHARS = 4000   # what goes back to the orchestrator
 
@@ -103,7 +103,7 @@ SKILL_ALIASES = {
     "Redis": ["redis"],
     "REST APIs": ["rest api", "rest apis", "restful", "rest services", "rest endpoints", "rest-based"],
     "GraphQL": ["graphql"],
-    "Docker": ["docker", "containerization", "containerisation", "docker compose"],
+    "Docker": ["docker", "docker compose", "dockerfile", "dockerized", "dockerised"],
     "Kubernetes": ["kubernetes", "k8s", "eks", "gke", "aks"],
     "AWS": ["aws", "amazon web services", "ec2", "s3", "lambda"],
     "GCP": ["gcp", "google cloud"],
@@ -261,9 +261,9 @@ def find_missing_fields(profile: dict) -> list[str]:
     if not profile.get("education"):
         missing.append("education")
     if not profile.get("experience"):
-        missing.append("work experience")
+        missing.append("experience")
     elif profile.get("total_years_experience") is None:
-        missing.append("employment dates")
+        missing.append("total_years_experience")  # no dates to compute years from
     if not profile.get("skills"):
         missing.append("skills")
     return missing
