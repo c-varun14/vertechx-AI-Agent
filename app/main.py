@@ -126,6 +126,12 @@ def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/alt")
+def alternative_design():
+    """A second UI design, to compare side by side before choosing one."""
+    return FileResponse(STATIC_DIR / "alt.html")
+
+
 @app.get("/healthz")
 def healthz():
     return {"ok": True, "model": llm.default_config()["model"] or "(not set)"}
