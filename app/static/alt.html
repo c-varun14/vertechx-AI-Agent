@@ -4,279 +4,475 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Resume Screening Agents</title>
+  <title>Shortlist · Resume screening</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
   <style>
     :root {
       color-scheme: light;
-      /* Calm light theme: warm off-white, one deep-teal accent. Green/red/ochre carry meaning only. */
-      --bg: #f7f7f4;
-      --side: #efefeb;
-      --card: #ffffff;
-      --line: #e3e3de;
-      --line-strong: #cfcfc8;
-      --text: #1f2423;
-      --muted: #6b7370;
-      --accent: #0f6e68;
-      --accent-tint: #e5f0ef;
-      --good: #2f7a4a;
-      --bad: #b3412f;
-      --warn: #9a6a16;
-      --serif: "Instrument Serif", Georgia, serif;
-      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      /* The only three font sizes on the page. */
-      --fs-s: 13px;
-      --fs-m: 15px;
-      --fs-l: 24px;
+      interpolate-size: allow-keywords;   /* lets <details> animate to height:auto */
+      /* Warm paper neutrals, one ink-blue accent. Green / amber / red only ever mean something. */
+      --paper: #f6f4ef;
+      --side: #eeebe3;
+      --surface: #fffdf9;
+      --sunk: #f3f0e9;
+      --line: #e6e1d6;
+      --line-strong: #d4cdbe;
+      --ink: #1d1c19;
+      --ink-2: #47443d;
+      --muted: #77715f;
+      --accent: #2a45a8;
+      --accent-ink: #1f3585;
+      --accent-tint: #ebeef9;
+      --good: #2e7a4d;
+      --good-tint: #e8f2ea;
+      --warn: #9c620d;
+      --warn-tint: #faf0dc;
+      --bad: #b23b2b;
+      --bad-tint: #f9e8e4;
+      --display: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+      /* Type scale */
+      --fs-xs: 12px; --fs-s: 13px; --fs-m: 15px; --fs-l: 20px; --fs-xl: 30px; --fs-xxl: 44px;
+      /* Spacing scale: 4 · 8 · 12 · 16 · 24 · 32 · 48 */
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --r-s: 6px; --r-m: 10px; --r-l: 14px;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+      --lift: 0 1px 2px rgba(40, 32, 16, .05), 0 8px 24px -8px rgba(40, 32, 16, .12);
       font: var(--fs-m)/1.5 var(--sans);
-      font-variant-numeric: tabular-nums;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     html, body { height: 100%; }
-    body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    body { margin: 0; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
     button, input, select, textarea { font: inherit; color: inherit; }
-    button, .button {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 7px 12px; border: 1px solid var(--line-strong); border-radius: 8px;
-      background: var(--card); cursor: pointer; text-decoration: none; white-space: nowrap;
-    }
-    button:hover, .button:hover { border-color: var(--muted); }
-    button:disabled { opacity: .45; cursor: default; }
-    .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .primary:hover { border-color: var(--accent); filter: brightness(1.08); }
-    .link { border: 0; padding: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
-    textarea { display: block; resize: vertical; }
-    h1, h2, h3, p { margin: 0; }
-    h1, h2 { font: var(--fs-l)/1.15 var(--serif); }
-    h3 { font-size: var(--fs-m); font-weight: 600; }
-    code { font-family: var(--mono); font-size: var(--fs-s); }
+    h1, h2, h3, h4, p { margin: 0; }
+    .num, code, time, output { font-family: var(--mono); font-variant-numeric: tabular-nums; }
     .muted { color: var(--muted); }
     .small { font-size: var(--fs-s); }
     .bad-text { color: var(--bad); }
     .good-text { color: var(--good); }
 
-    /* App shell: sidebar of screenings, conversation on the right. */
-    .app { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100vh; }
-    .sidebar { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 18px 14px; background: var(--side); border-right: 1px solid var(--line); }
-    .brand { font: var(--fs-l)/1.1 var(--serif); padding: 0 4px; }
-    #new-screening { justify-content: flex-start; }
-    .side-label { padding: 0 4px; font-size: var(--fs-s); color: var(--muted); }
-    #session-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 2px; }
-    .session-item { display: grid; justify-items: start; gap: 1px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; text-align: left; white-space: normal; }
-    .session-item:hover { background: var(--line); }
-    .session-item[aria-current="true"] { background: var(--card); box-shadow: inset 3px 0 var(--accent); }
-    .session-item .muted { font-size: var(--fs-s); }
-    .side-foot { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
-    .side-foot select { font-size: var(--fs-s); padding-block: 6px; }
-    .foot-row { display: flex; gap: 8px; }
-    #open-model { flex: 1; justify-content: flex-start; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: var(--fs-s) var(--mono); }
-    #open-model::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
-    #help-button { width: 34px; padding: 0; border-radius: 50%; }
-    #help { margin: 0; inset: auto auto 70px 18px; width: 300px; padding: 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--text); box-shadow: 0 8px 30px rgba(0,0,0,.08); }
-    #help ol { margin: 8px 0 0; padding-left: 18px; }
-    #help li + li { margin-top: 4px; }
+    /* ---------- Controls ---------- */
+    button, .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+      height: 34px; padding: 0 var(--s4); border: 1px solid var(--line-strong); border-radius: var(--r-s);
+      background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; white-space: nowrap;
+      font-size: var(--fs-s); font-weight: 500;
+      transition: background-color .15s, border-color .15s, color .15s, transform .15s var(--ease);
+    }
+    button:hover, .button:hover { border-color: var(--muted); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: .4; cursor: default; }
+    .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+    .ghost { border-color: transparent; background: none; color: var(--ink-2); }
+    .ghost:hover { background: var(--sunk); border-color: transparent; }
+    .link { height: auto; border: 0; padding: 0; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
+    .link:hover { text-decoration-color: currentColor; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-s); }
+    input, select, textarea { width: 100%; padding: var(--s2) var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-s); background: var(--surface); transition: border-color .15s, box-shadow .15s; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); outline: none; }
+    textarea { display: block; resize: vertical; line-height: 1.55; }
+    ::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
 
-    /* Conversation column with the composer pinned to the bottom. */
+    /* ---------- Tags and labels ---------- */
+    .pill { display: inline-flex; align-items: center; gap: var(--s1); height: 22px; padding: 0 var(--s2); border-radius: 999px; background: var(--sunk); color: var(--ink-2); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; }
+    .pill.good { background: var(--good-tint); color: var(--good); }
+    .pill.bad { background: var(--bad-tint); color: var(--bad); }
+    .pill.warn { background: var(--warn-tint); color: var(--warn); }
+    .pill.alert { background: var(--bad); color: #fff; }
+    .pill.req { background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink); }
+    .pill.req.nice { border-style: dashed; color: var(--muted); }
+    .pill[title] { cursor: help; }
+    .rec-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); font-weight: 600; white-space: nowrap; }
+    .rec-label::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+    .rec-label.good { color: var(--good); }
+    .rec-label.warn { color: var(--warn); }
+    .rec-label.bad { color: var(--muted); }
+    .rec-label.bad::before { background: var(--line-strong); }
+
+    /* ---------- App shell ---------- */
+    .app { display: grid; grid-template-columns: 264px minmax(0, 1fr); height: 100vh; }
+    .sidebar { display: flex; flex-direction: column; gap: var(--s4); min-height: 0; padding: var(--s5) var(--s3) var(--s3); background: var(--side); border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s2); }
+    .brand-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: var(--ink); color: var(--paper); font: 700 15px/1 var(--display); letter-spacing: -.02em; }
+    .brand-name { font: 600 17px/1 var(--display); letter-spacing: -.02em; }
+    .brand-name small { display: block; margin-top: 3px; font: 500 var(--fs-xs)/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    #new-screening { justify-content: flex-start; height: 38px; background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+    #new-screening::before { content: "+"; font: 400 18px/1 var(--sans); color: var(--accent); margin-top: -1px; }
+    .side-label { padding: 0 var(--s2); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    #session-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 2px; margin: calc(var(--s2) * -1) 0 0; }
+    #session-list p.side-label { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--fs-s); padding: var(--s2); }
+    .session-item { position: relative; display: grid; justify-items: start; gap: 2px; width: 100%; height: auto; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-s); background: none; text-align: left; white-space: normal; font-weight: 400; }
+    .session-item > span:first-child { font-size: var(--fs-s); font-weight: 500; line-height: 1.35; }
+    .session-item .muted { font-size: var(--fs-xs); }
+    .session-item:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+    .session-item::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; background: var(--accent); transform: scaleY(0); transition: transform .2s var(--ease); }
+    .session-item[aria-current="true"] { background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+    .session-item[aria-current="true"]::before { transform: scaleY(1); }
+    .side-foot { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); }
+    .side-foot select { height: 32px; padding: 0 var(--s2); font-size: var(--fs-s); background: transparent; }
+    .foot-row { display: flex; gap: var(--s1); }
+    #open-model { flex: 1; justify-content: flex-start; min-width: 0; overflow: hidden; border-color: transparent; background: none; gap: var(--s2); padding: 0 var(--s2); }
+    #open-model:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+    #open-model .set-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-tint); }
+    #open-model .set-model { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: var(--fs-xs) var(--mono); color: var(--muted); }
+    #help-button { width: 34px; padding: 0; border-radius: 50%; border-color: transparent; background: none; color: var(--muted); }
+    #help-button:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+    #help { margin: 0; inset: auto auto 64px 16px; width: 320px; padding: var(--s4) var(--s5) var(--s5); border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); color: var(--ink); box-shadow: var(--lift); }
+    #help h3 { font: 600 var(--fs-m) var(--display); letter-spacing: -.01em; }
+    #help ol { margin: var(--s2) 0 0; padding-left: 18px; color: var(--ink-2); }
+    #help li + li { margin-top: var(--s1); }
+
+    /* ---------- Conversation column ---------- */
     .chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-    #conversation { flex: 1; overflow-y: auto; padding: 28px 24px 24px; }
-    .thread { max-width: 980px; margin: 0 auto; display: grid; gap: 22px; }
-    #conversation.is-empty .thread { min-height: 100%; align-content: center; }
-    .composer-wrap { padding: 10px 24px 18px; border-top: 1px solid var(--line); background: var(--bg); }
-    .composer-inner { max-width: 980px; margin: 0 auto; display: grid; gap: 8px; }
+    .job-head { display: grid; gap: var(--s2); padding: var(--s4) var(--s6) var(--s4); border-bottom: 1px solid var(--line); background: var(--paper); animation: fade-in .25s var(--ease); }
+    .job-row { display: flex; align-items: baseline; gap: var(--s3) var(--s4); flex-wrap: wrap; max-width: 1040px; width: 100%; margin: 0 auto; }
+    .job-head .eyebrow { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    #job-title { font: 600 var(--fs-l)/1.2 var(--display); letter-spacing: -.02em; }
+    #job-meta { font-size: var(--fs-s); color: var(--muted); }
+    #job-reqs { display: flex; flex-wrap: wrap; gap: var(--s1) 6px; max-width: 1040px; width: 100%; margin: 0 auto; }
+    #conversation { flex: 1; overflow-y: auto; padding: var(--s6) var(--s6) var(--s5); scroll-behavior: smooth; }
+    .thread { max-width: 1040px; margin: 0 auto; display: grid; gap: var(--s5); }
+    #conversation.is-empty .thread { min-height: 100%; align-content: center; max-width: 760px; }
+
+    /* ---------- Empty state / setup ---------- */
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); }
+    #setup { padding: 0; transition: box-shadow .2s; }
+    #setup > summary { padding: var(--s4) var(--s5); cursor: pointer; list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+    #setup > summary::-webkit-details-marker { display: none; }
+    #setup:not([open]) > summary h2 { font: 500 var(--fs-m) var(--sans); }
+    #setup:not([open]) > summary::after { content: "Show"; font-size: var(--fs-s); color: var(--accent); font-weight: 500; }
+    #setup[open] > summary { padding: var(--s6) var(--s6) var(--s2); display: grid; gap: var(--s2); }
+    #setup[open] > summary h2 { font: 600 40px/1.05 var(--display); letter-spacing: -.035em; }
+    #conversation:not(.is-empty) #setup[open] > summary h2 { font-size: var(--fs-xl); }
+    #setup-meta { font-size: var(--fs-m); color: var(--muted); }
+    #setup[open] > summary #setup-meta:empty::before { content: "Add resumes and a job description. The agents read every resume, check it against your must-haves and hand you a ranked shortlist with the evidence."; }
+    .setup-body { display: grid; gap: var(--s5); padding: var(--s5) var(--s6) var(--s6); }
+    .setup-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--s3); }
+    .step-no { display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border: 1px solid var(--line-strong); border-radius: 50%; font: 500 var(--fs-xs) var(--mono); color: var(--muted); transition: background-color .2s, border-color .2s, color .2s; }
+    .setup-step[data-done] .step-no { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .step-title { margin-bottom: var(--s2); font-weight: 600; }
+    .dropzone { display: grid; justify-items: center; gap: var(--s1); padding: var(--s5); border: 1.5px dashed var(--line-strong); border-radius: var(--r-m); background: var(--paper); text-align: center; color: var(--muted); cursor: pointer; transition: border-color .15s, background-color .15s, transform .15s var(--ease); }
+    .dropzone strong { color: var(--ink); font-weight: 600; }
+    .dropzone .dz-icon { width: 36px; height: 36px; margin-bottom: var(--s1); display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--accent); }
+    .dropzone:hover { border-color: var(--accent); }
+    .dropzone[data-over] { border-color: var(--accent); background: var(--accent-tint); transform: scale(1.01); }
+    .step-foot { margin-top: var(--s2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); font-size: var(--fs-s); color: var(--muted); }
+    #resume-status { color: var(--ink-2); font-weight: 500; }
+    .field-label { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin-bottom: var(--s2); }
+    .field-label label { font-weight: 600; }
+    #job-description { background: var(--paper); }
+    .start-row { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+    #setup-start { height: 40px; padding: 0 var(--s5); font-size: var(--fs-m); }
+    #setup-hint { font-size: var(--fs-s); color: var(--muted); }
+
+    /* ---------- Composer ---------- */
+    .composer-wrap { padding: var(--s3) var(--s6) var(--s4); background: var(--paper); }
+    .composer-inner { max-width: 1040px; margin: 0 auto; display: grid; gap: var(--s2); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .chip { padding: 4px 10px; border-radius: 999px; font-size: var(--fs-s); color: var(--muted); }
-    .chip:hover { color: var(--accent); border-color: var(--accent); }
-    .composer { display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); }
-    .composer:focus-within { border-color: var(--accent); }
-    .composer textarea { border: 0; padding: 6px; resize: none; max-height: 160px; }
-    #attach { width: 36px; padding: 6px 0; font-size: var(--fs-l); line-height: 1; color: var(--muted); }
+    .chip { height: 28px; padding: 0 var(--s3); border-radius: 999px; border-color: var(--line); background: var(--surface); font-size: var(--fs-s); font-weight: 500; color: var(--ink-2); }
+    .chip:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-tint); }
+    .composer { display: flex; align-items: flex-end; gap: var(--s2); padding: var(--s2); border: 1px solid var(--line-strong); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--lift); transition: border-color .15s, box-shadow .15s; }
+    .composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint), var(--lift); }
+    .composer textarea { border: 0; padding: 7px var(--s1); resize: none; max-height: 160px; background: none; box-shadow: none; }
+    #attach { width: 34px; padding: 0; border-color: transparent; background: var(--sunk); font-size: 20px; font-weight: 400; color: var(--ink-2); }
+    #run, #stop { min-width: 78px; animation: pop-in .2s var(--ease); }
+    #stop { border-color: var(--ink); background: var(--ink); color: var(--paper); gap: var(--s2); }
+    #stop::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+    .composer-note { display: flex; justify-content: space-between; gap: var(--s3); font-size: var(--fs-xs); color: var(--muted); }
     #form-message { font-size: var(--fs-s); }
     #form-message:empty { display: none; }
 
-    /* Setup card: resumes and the job description for this screening. */
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-    #setup { padding: 0; }
-    #setup > summary { padding: 14px 18px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-    #setup > summary::-webkit-details-marker { display: none; }
-    #setup[open] > summary { padding: 22px 22px 6px; }
-    .setup-body { display: grid; gap: 14px; padding: 8px 22px 22px; }
-    .dropzone { display: grid; gap: 2px; padding: 22px; border: 1px dashed var(--line-strong); border-radius: 10px; text-align: center; color: var(--muted); cursor: pointer; }
-    .dropzone strong { color: var(--text); font-weight: 600; }
-    .dropzone:hover, .dropzone[data-over] { border-color: var(--accent); background: var(--accent-tint); }
-    .field-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: var(--fs-s); color: var(--muted); }
+    /* ---------- Messages ---------- */
+    .msg { animation: rise .28s var(--ease) both; }
+    .msg.user { justify-self: end; max-width: 70%; padding: var(--s2) var(--s4); border-radius: var(--r-l) var(--r-l) var(--r-s) var(--r-l); background: var(--ink); color: var(--paper); white-space: pre-wrap; font-size: var(--fs-m); }
+    .msg.assistant { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
+    .thread > *, .msg.assistant > * { min-width: 0; }
+    .msg-head { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-s); color: var(--muted); }
+    .msg-head .who { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 600; color: var(--ink); }
+    .msg-head .who::before { content: ""; width: 18px; height: 18px; border-radius: 5px; background: var(--accent); box-shadow: inset 0 0 0 5px var(--accent-tint); }
+    .working { display: none; gap: 4px; align-items: center; margin-left: var(--s1); }
+    .msg.is-running .working { display: inline-flex; }
+    .working i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: breathe 1.2s ease-in-out infinite; }
+    .working i:nth-child(2) { animation-delay: .15s; }
+    .working i:nth-child(3) { animation-delay: .3s; }
 
-    /* Messages */
-    .msg.user { justify-self: end; max-width: 75%; padding: 10px 14px; border-radius: 14px 14px 4px 14px; background: var(--accent-tint); white-space: pre-wrap; }
-    .msg.assistant { display: grid; gap: 12px; }
-    .msg-head { display: flex; align-items: center; gap: 8px; font-size: var(--fs-s); color: var(--muted); }
-    .msg-head .who { font-weight: 600; color: var(--text); }
-    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: var(--fs-s); line-height: 1.5; white-space: nowrap; }
-    .pill.good { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
-    .pill.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
-    .pill.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); border-style: dashed; }
-    .pill.alert { color: #fff; background: var(--bad); border-color: var(--bad); font-weight: 600; }
-    .pill[title] { cursor: help; }
-
-    /* Agent activity block */
-    .activity > summary { padding: 10px 16px; cursor: pointer; display: flex; gap: 10px; align-items: baseline; font-weight: 600; }
-    .activity > summary .muted { font-weight: 400; font-size: var(--fs-s); }
-    .activity-body { display: grid; gap: 12px; padding: 4px 16px 14px; }
-    .banner { padding: 8px 12px; border-radius: 8px; font-size: var(--fs-s); border-left: 3px solid var(--line-strong); background: var(--bg); }
+    /* Slim, expandable "How the agents worked" strip */
+    .activity { border-radius: var(--r-m); background: var(--sunk); border-color: transparent; }
+    .activity::details-content { block-size: 0; overflow: hidden; transition: block-size .26s var(--ease), content-visibility .26s allow-discrete; }
+    .activity[open]::details-content { block-size: auto; }
+    .activity > summary { display: flex; align-items: center; gap: var(--s3); min-height: 40px; padding: var(--s2) var(--s4); cursor: pointer; list-style: none; font-size: var(--fs-s); }
+    .activity > summary::-webkit-details-marker { display: none; }
+    .act-title { font-weight: 600; white-space: nowrap; }
+    .pips { display: inline-flex; gap: 3px; }
+    .pips i { width: 14px; height: 4px; border-radius: 2px; background: var(--line-strong); transition: background-color .25s; }
+    .pips i[data-status="running"] { background: var(--accent); animation: breathe 1.2s ease-in-out infinite; }
+    .pips i[data-status="done"] { background: var(--good); }
+    .pips i[data-status="failed"] { background: var(--bad); }
+    .act-now { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+    .activity-meta { font: var(--fs-xs) var(--mono); color: var(--muted); white-space: nowrap; }
+    .chev { width: 8px; height: 8px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s var(--ease); }
+    .activity[open] .chev { transform: rotate(-135deg); }
+    .activity-body { display: grid; gap: var(--s3); padding: var(--s1) var(--s4) var(--s4); }
+    .banner { padding: var(--s2) var(--s3); border-radius: var(--r-s); font-size: var(--fs-s); background: var(--surface); border-left: 3px solid var(--line-strong); }
     .banner.good { border-left-color: var(--good); }
     .banner.warn { border-left-color: var(--warn); }
-    .plan { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-    .plan li { display: flex; gap: 10px; align-items: baseline; }
-    .step-icon { flex: 0 0 18px; height: 18px; display: inline-grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font-size: var(--fs-s); line-height: 1; color: var(--muted); }
-    .step-icon[data-status="running"] { border-color: var(--accent); color: var(--accent); }
+    .plan { margin: 0; padding: var(--s3) var(--s4); list-style: none; display: grid; gap: 6px; background: var(--surface); border-radius: var(--r-m); font-size: var(--fs-s); }
+    .plan li { display: flex; gap: var(--s3); align-items: baseline; animation: fade-in .2s var(--ease) both; }
+    .step-icon { flex: 0 0 18px; height: 18px; display: inline-grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font: var(--fs-xs)/1 var(--mono); color: var(--muted); transform: translateY(4px); transition: background-color .2s, border-color .2s; }
+    .step-icon[data-status="running"] { border-color: var(--accent); color: var(--accent); animation: breathe 1.2s ease-in-out infinite; }
     .step-icon[data-status="done"] { background: var(--good); border-color: var(--good); color: #fff; }
     .step-icon[data-status="failed"] { background: var(--bad); border-color: var(--bad); color: #fff; }
     .step-icon[data-status="skipped"] { border-style: dashed; }
-    .plan .hint { font: var(--fs-s) var(--mono); color: var(--muted); }
-    .usage { font: var(--fs-s) var(--mono); }
-    .timeline { display: grid; gap: 1px; border-top: 1px solid var(--line); padding-top: 8px; font-size: var(--fs-s); }
-    .ev, .ev > summary { display: flex; gap: 8px; align-items: baseline; min-width: 0; padding: 2px 0; }
+    .step-icon svg { width: 10px; height: 10px; }
+    .step-icon svg path { stroke-dasharray: 14; stroke-dashoffset: 14; animation: draw .3s var(--ease) forwards; }
+    .plan .hint { color: var(--muted); }
+    .plan .hint::before { content: "· "; }
+    .usage { font: var(--fs-xs) var(--mono); }
+    .timeline { display: grid; gap: 0; font-size: var(--fs-s); }
+    .ev, .ev > summary { display: grid; grid-template-columns: 8px 176px minmax(0, 1fr) auto; gap: var(--s3); align-items: baseline; min-width: 0; padding: 3px 0; }
+    .ev { animation: fade-in .2s var(--ease) both; }
     .ev.tool { display: block; padding: 0; }
-    .ev > summary { cursor: pointer; list-style: none; }
+    .ev > summary { cursor: pointer; list-style: none; border-radius: var(--r-s); }
     .ev > summary::-webkit-details-marker { display: none; }
-    .ev .dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--lane, var(--muted)); transform: translateY(-1px); }
-    .ev .who { flex: 0 0 auto; font-weight: 600; color: var(--lane, var(--text)); }
-    .ev .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .ev .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lane, var(--muted)); transform: translateY(-1px); }
+    .ev .who { font-weight: 600; color: var(--lane, var(--ink)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ev .txt { min-width: 0; overflow-wrap: anywhere; color: var(--ink-2); }
+    .ev .txt .more { margin-left: var(--s2); font-size: var(--fs-xs); color: var(--accent); }
     .ev.tool:not([open]) .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ev time { flex: 0 0 auto; color: var(--muted); font-family: var(--mono); }
-    .ev pre { margin: 4px 0 6px 16px; padding: 8px 10px; max-height: 180px; overflow: auto; white-space: pre-wrap; background: var(--bg); border-radius: 6px; font: var(--fs-s)/1.45 var(--mono); }
+    .ev time { color: var(--muted); font-size: var(--fs-xs); }
+    .ev pre { margin: var(--s1) 0 var(--s2) 20px; padding: var(--s2) var(--s3); max-height: 180px; overflow: auto; white-space: pre-wrap; background: var(--surface); border-radius: var(--r-s); font: var(--fs-xs)/1.5 var(--mono); color: var(--ink-2); }
     [data-lane="orchestrator"] { --lane: var(--accent); }
-    [data-lane="jd"] { --lane: #8a6d2f; }
-    [data-lane="extraction"] { --lane: #3c7aa0; }
-    [data-lane="matching"] { --lane: #6c63a6; }
-    [data-lane="ranking"] { --lane: #b0623b; }
-    [data-lane="report"] { --lane: #2f8a6c; }
-    [data-lane="critic"] { --lane: #b04a4a; }
+    [data-lane="jd"] { --lane: #8a6a2a; }
+    [data-lane="extraction"] { --lane: #3d7290; }
+    [data-lane="matching"] { --lane: #6a5fa0; }
+    [data-lane="ranking"] { --lane: #a85a34; }
+    [data-lane="report"] { --lane: #2f7d62; }
+    [data-lane="critic"] { --lane: #a8443c; }
 
-    /* Shortlist card */
-    .shortlist { padding: 16px 0 8px; }
-    .shortlist-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 0 16px 12px; }
-    .shortlist-head h3 { margin-right: auto; }
-    .cutoff { display: flex; align-items: center; gap: 8px; font-size: var(--fs-s); color: var(--muted); }
-    .cutoff input { width: 120px; padding: 0; border: 0; accent-color: var(--accent); }
-    .cutoff output { min-width: 2ch; color: var(--text); font-family: var(--mono); }
-    .exports { display: flex; gap: 10px; font-size: var(--fs-s); }
-    .exports a { color: var(--accent); }
-    .req-change { padding: 0 16px 10px; font-size: var(--fs-s); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    /* ---------- Shortlist: the hero of each reply ---------- */
+    .shortlist { overflow: hidden; box-shadow: 0 1px 0 var(--line); animation: rise .3s var(--ease) both; }
+    .shortlist-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); padding: var(--s5) var(--s5) var(--s4); }
+    .shortlist-title { margin-right: auto; display: grid; gap: 2px; }
+    .shortlist-head h3 { font: 600 24px/1.1 var(--display); letter-spacing: -.03em; }
+    .cutoff-count { font-size: var(--fs-s); color: var(--muted); }
+    .cutoff { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-s); color: var(--muted); }
+    .cutoff input { width: 120px; height: 20px; padding: 0; border: 0; box-shadow: none; background: none; accent-color: var(--accent); }
+    .cutoff output { min-width: 3ch; color: var(--ink); font-weight: 500; }
+    .list-actions { display: flex; align-items: center; gap: var(--s1); }
+    .list-actions button, .exports a { height: 30px; padding: 0 var(--s3); }
+    .exports { display: flex; gap: var(--s1); }
+    .exports a { display: inline-flex; align-items: center; border-radius: var(--r-s); color: var(--ink-2); font-size: var(--fs-s); font-weight: 500; text-decoration: none; border: 1px solid var(--line); background: var(--surface); }
+    .exports a:hover { border-color: var(--muted); }
+    .req-change { margin: 0 var(--s5) var(--s4); padding: var(--s2) var(--s3); border-radius: var(--r-s); background: var(--accent-tint); font-size: var(--fs-s); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .req-change .pill { background: var(--surface); }
     .table-wrap { overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; text-align: left; }
-    .rank-table { min-width: 760px; }
-    .rank-table th, .rank-table td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
-    .rank-table th { font-size: var(--fs-s); font-weight: 500; color: var(--muted); }
-    .rank-table th:first-child, .rank-table td:first-child { padding-left: 16px; }
-    tr[data-candidate] { cursor: pointer; }
-    tr[data-candidate]:hover { background: var(--bg); }
+    .rank-table { min-width: 820px; }
+    .rank-table th, .rank-table td { padding: var(--s3); border-top: 1px solid var(--line); vertical-align: top; }
+    .rank-table thead th { white-space: nowrap; position: sticky; top: 0; z-index: 1; padding-block: var(--s2); background: var(--sunk); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+    .rank-table th:first-child, .rank-table td:first-child { padding-left: var(--s5); }
+    .rank-table th:last-child, .rank-table td:last-child { padding-right: var(--s5); }
+    tr[data-candidate] { cursor: pointer; transition: background-color .15s; animation: row-in .28s var(--ease) both; animation-delay: calc(var(--i, 0) * 24ms); }
+    tr[data-candidate]:hover { background: var(--paper); }
+    tr[data-candidate]:hover .candidate { color: var(--accent); }
     tr[data-alert] td:first-child { box-shadow: inset 3px 0 var(--bad); }
-    .rank { width: 70px; white-space: nowrap; font-weight: 600; }
-    .delta { margin-left: 6px; font-size: var(--fs-s); }
-    .candidate { padding: 0; border: 0; background: none; font-weight: 600; text-align: left; white-space: normal; }
-    .candidate:hover { color: var(--accent); }
-    .one-line { margin-top: 2px; max-width: 42ch; font-size: var(--fs-s); color: var(--muted); }
+    .rank { width: 64px; white-space: nowrap; }
+    .rank-num { font: 500 18px/1 var(--mono); letter-spacing: -.02em; color: var(--ink); }
+    tr:not([data-pass]) .rank-num { color: var(--muted); }
+    .delta { display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 4px; font: 500 var(--fs-xs)/1.4 var(--mono); vertical-align: 3px; }
+    .delta.good-text { background: var(--good-tint); }
+    .delta.bad-text { background: var(--bad-tint); }
+    .delta.pulse { animation: pulse .6s var(--ease) .35s 2; }
+    .candidate { height: auto; padding: 0; border: 0; background: none; font-size: var(--fs-m); font-weight: 600; text-align: left; white-space: normal; transition: color .15s; }
+    .one-line { margin-top: 2px; max-width: 52ch; font-size: var(--fs-s); line-height: 1.45; color: var(--muted); }
+    .cand-tags { margin-top: 6px; }
     .score { width: 150px; white-space: nowrap; }
-    .score-prev { color: var(--muted); font-size: var(--fs-s); }
-    .bar { position: relative; height: 4px; width: 110px; margin-top: 6px; border-radius: 2px; background: var(--line); }
-    .bar > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--accent); }
-    .bar > i { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--text); }
-    tr:not([data-pass]) .bar > span { background: var(--line-strong); }
-    .must summary { cursor: pointer; font-family: var(--mono); }
-    .must .chips { margin-top: 6px; max-width: 260px; }
-    .rec { font-size: var(--fs-s); }
+    .score-line { display: flex; align-items: baseline; gap: 6px; }
+    .score-line b { font: 500 var(--fs-m) var(--mono); }
+    .score-prev { color: var(--muted); font: var(--fs-xs) var(--mono); }
+    .bar { position: relative; height: 4px; width: 112px; margin-top: var(--s2); border-radius: 2px; background: var(--line); }
+    .bar > .fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--accent); transform-origin: left; animation: grow .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 24ms + 80ms); }
+    .bar > .prev { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--muted); opacity: .45; }
+    .bar > i { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--ink); opacity: .55; transition: left .15s; }
+    tr:not([data-pass]) .bar > .fill { background: var(--line-strong); }
+    .must summary { cursor: pointer; list-style: none; font: 600 var(--fs-s) var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .must summary::-webkit-details-marker { display: none; }
+    .must summary small { font-family: var(--sans); color: var(--muted); font-weight: 400; }
+    .must summary:hover small { color: var(--accent); }
+    .must .chips { margin-top: 6px; max-width: 240px; }
+    .years { white-space: nowrap; font-size: var(--fs-s); color: var(--ink-2); }
+    .years .num { font-family: var(--sans); font-weight: 600; font-variant-numeric: tabular-nums; }
     td .chips { gap: 4px; }
+    .list-foot { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); padding: var(--s3) var(--s5); border-top: 1px solid var(--line); background: var(--paper); }
 
-    /* Evidence matrix (collapsible, below the table) */
-    .matrix-wrap { margin: 8px 16px 6px; }
-    .matrix-wrap > summary { cursor: pointer; font-size: var(--fs-s); color: var(--muted); padding: 6px 0; }
-    .matrix-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(200px, 1fr); gap: 20px; padding-top: 8px; }
+    /* Evidence matrix + written summary (secondary, folded) */
+    .fold > summary { display: inline-flex; align-items: center; gap: var(--s2); cursor: pointer; list-style: none; font-size: var(--fs-s); font-weight: 500; color: var(--ink-2); }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .2s var(--ease); }
+    .fold[open] > summary::before { transform: rotate(45deg); }
+    .fold::details-content { block-size: 0; overflow: hidden; transition: block-size .26s var(--ease), content-visibility .26s allow-discrete; }
+    .fold[open]::details-content { block-size: auto; }
+    .matrix-wrap { flex-basis: 100%; }
+    .matrix-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); gap: var(--s5); padding: var(--s3) 0 var(--s2); }
     .matrix { width: auto; }
     .matrix th, .matrix td { padding: 0; border: 1px solid var(--line); text-align: center; font-size: var(--fs-s); }
-    .matrix thead th { border: 0; padding: 0 6px 6px; max-width: 90px; font-weight: 500; color: var(--muted); vertical-align: bottom; }
-    .matrix tbody th { border-left: 0; padding: 0 12px 0 0; text-align: left; white-space: nowrap; font-weight: 500; }
-    .matrix td { width: 40px; height: 34px; }
-    .cell-yes { width: 100%; height: 100%; min-height: 34px; padding: 0; border: 0; border-radius: 0; color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+    .matrix thead th { border: 0; padding: 0 6px 6px; max-width: 90px; font-weight: 500; font-size: var(--fs-xs); color: var(--muted); vertical-align: bottom; }
+    .matrix tbody th { border-left: 0; padding: 0 var(--s3) 0 0; text-align: left; white-space: nowrap; font-weight: 500; }
+    .matrix td { width: 38px; height: 32px; background: var(--surface); }
+    .cell-yes { width: 100%; height: 100%; min-height: 32px; padding: 0; border: 0; border-radius: 0; color: var(--good); background: var(--good-tint); }
+    .cell-yes:hover { background: color-mix(in srgb, var(--good) 22%, var(--surface)); border: 0; }
     .cell-yes[aria-pressed="true"] { background: var(--good); color: #fff; }
     .cell-no { color: var(--bad); }
     .cell-na { color: var(--line-strong); }
-    .evidence-quote { padding-left: 14px; border-left: 2px solid var(--good); font-size: var(--fs-s); }
-    .evidence-quote blockquote { margin: 6px 0 10px; font: var(--fs-l)/1.25 var(--serif); }
+    .evidence-quote { padding-left: var(--s4); border-left: 2px solid var(--good); font-size: var(--fs-s); }
+    .evidence-quote blockquote { margin: var(--s2) 0 var(--s3); font: 500 17px/1.4 var(--display); letter-spacing: -.01em; color: var(--ink); }
+    .answer-wrap { padding: 0 var(--s1); }
+    .answer-wrap .answer { margin-top: var(--s3); }
 
-    /* Rendered markdown (final summary and reports) */
-    .markdown { overflow-wrap: anywhere; max-width: 78ch; }
-    .markdown > * + * { margin-top: 8px; }
-    .markdown h3 { margin-top: 14px; }
-    .markdown ul, .markdown ol { margin-bottom: 0; padding-left: 22px; }
-    .markdown code { background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+    /* ---------- Rendered markdown ---------- */
+    .markdown { overflow-wrap: anywhere; max-width: 78ch; line-height: 1.6; color: var(--ink-2); }
+    .markdown > * + * { margin-top: var(--s2); }
+    .markdown h2, .markdown h3 { margin-top: var(--s4); font: 600 var(--fs-m) var(--sans); color: var(--ink); }
+    .markdown ul, .markdown ol { margin-bottom: 0; padding-left: 20px; }
+    .markdown li + li { margin-top: var(--s1); }
+    .markdown strong { color: var(--ink); font-weight: 600; }
+    .markdown code { background: var(--sunk); padding: 1px 4px; border-radius: 4px; font-size: var(--fs-xs); }
     .markdown a { color: var(--accent); }
-    .markdown pre { white-space: pre-wrap; background: var(--bg); padding: 10px; border-radius: 6px; font: var(--fs-s) var(--mono); }
-    .markdown th, .markdown td { padding: 5px 8px; border-bottom: 1px solid var(--line); font-size: var(--fs-s); }
+    .markdown pre { white-space: pre-wrap; background: var(--sunk); padding: var(--s3); border-radius: var(--r-s); font: var(--fs-xs) var(--mono); }
+    .markdown table { margin-top: var(--s3); }
+    .markdown th, .markdown td { padding: 6px var(--s2); border-bottom: 1px solid var(--line); font-size: var(--fs-s); vertical-align: top; }
+    .markdown th { font-weight: 600; color: var(--muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; }
 
-    dialog { width: 480px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 22px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); color: var(--text); }
-    dialog::backdrop { background: rgba(20, 24, 23, .3); }
-    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .field { margin-top: 14px; }
-    .field label { display: block; margin-bottom: 6px; font-size: var(--fs-s); color: var(--muted); }
-    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-    #model-test-status { margin-top: 10px; font: var(--fs-s) var(--mono); }
+    /* ---------- Dialogs ---------- */
+    dialog { width: 480px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); color: var(--ink); box-shadow: var(--lift); }
+    dialog[open] { animation: scale-in .2s var(--ease); }
+    dialog::backdrop { background: rgba(29, 28, 25, .28); }
+    dialog[open]::backdrop { animation: fade-in .22s ease-out; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); }
+    .dialog-head h2 { font: 600 var(--fs-l) var(--display); letter-spacing: -.02em; }
+    .icon-btn { width: 32px; height: 32px; padding: 0; border-color: transparent; background: none; color: var(--muted); font-size: 16px; }
+    .icon-btn:hover { background: var(--sunk); border-color: transparent; color: var(--ink); }
+    .field { margin-top: var(--s4); }
+    .field label { display: block; margin-bottom: 6px; font-size: var(--fs-s); font-weight: 500; color: var(--ink-2); }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: var(--s2); margin-top: var(--s5); }
+    #model-test-status { margin-top: var(--s3); font: var(--fs-xs) var(--mono); }
     #model-test-status:empty { display: none; }
-    #report-drawer { width: min(600px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; padding: 0; border-width: 0 0 0 1px; border-radius: 0; }
-    #report-drawer .dialog-head { position: sticky; top: 0; padding: 18px 22px; border-bottom: 1px solid var(--line); background: var(--card); }
-    #report-content { padding: 20px 22px 40px; }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    /* Candidate drawer: an HR evaluation sheet */
+    #report-drawer { width: min(640px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; padding: 0; border-width: 0 0 0 1px; border-radius: 0; background: var(--surface); }
+    #report-drawer[open] { animation: slide-in .28s var(--ease); }
+    #report-drawer .dialog-head { position: sticky; top: 0; z-index: 2; align-items: flex-start; padding: var(--s5) var(--s6) var(--s4); border-bottom: 1px solid var(--line); background: var(--surface); }
+    .sheet-eyebrow { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    #report-title { margin-top: var(--s1); font: 600 28px/1.1 var(--display); letter-spacing: -.03em; }
+    #report-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s2); }
+    #report-sub .big-score { font: 500 var(--fs-l) var(--mono); }
+    #report-sub .big-score small { font-size: var(--fs-s); color: var(--muted); }
+    .sheet-actions { display: flex; gap: var(--s1); margin-top: var(--s3); }
+    .sheet-actions button { height: 30px; padding: 0 var(--s3); }
+    #report-content { padding: var(--s5) var(--s6) var(--s7); max-width: none; }
+    #report-content > * + * { margin-top: 0; }
+    .facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px var(--s4); margin: 0; padding: var(--s4); border-radius: var(--r-m); background: var(--paper); font-size: var(--fs-s); }
+    .facts dt { color: var(--muted); }
+    .facts dd { margin: 0; color: var(--ink); }
+    .facts dd.none { color: var(--muted); font-style: italic; }
+    .sheet-section { padding-top: var(--s5); }
+    .sheet-section > h3 { margin: 0 0 var(--s2); font: 600 var(--fs-xs) var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .sheet-section .markdown h3 { font-size: var(--fs-s); }
+    .evidence-list { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+    .evidence-list li { display: grid; gap: 2px; }
+    .evidence-list .skill { display: flex; align-items: center; gap: var(--s2); font-weight: 600; font-size: var(--fs-s); color: var(--ink); }
+    .evidence-list q { display: block; padding-left: var(--s3); border-left: 2px solid var(--line-strong); font: 400 var(--fs-m)/1.5 var(--display); color: var(--ink-2); quotes: "\201C" "\201D"; }
+    .evidence-list .gap { font-size: var(--fs-s); color: var(--bad); }
+
+    /* ---------- Motion ---------- */
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes row-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes breathe { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+    @keyframes pulse { 50% { transform: scale(1.18); } }
+    @keyframes pop-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+    @keyframes scale-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes slide-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after, ::details-content { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
     @media (max-width: 760px) {
       .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
       .sidebar { max-height: 40vh; }
       .matrix-grid { grid-template-columns: 1fr; }
+      #conversation, .composer-wrap, .job-head { padding-inline: var(--s4); }
+      .ev, .ev > summary { grid-template-columns: 8px 96px minmax(0, 1fr) auto; }
     }
   </style>
 </head>
 <body>
   <div class="app">
     <aside class="sidebar" aria-label="Screenings">
-      <div class="brand">Resume Screening Agents</div>
-      <button type="button" id="new-screening">+ New screening</button>
-      <div class="side-label">Screenings</div>
-      <nav id="session-list" aria-label="Previous screenings"></nav>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-name">Shortlist<small>Resume screening</small></span></div>
+      <button type="button" id="new-screening">New screening</button>
+      <div class="side-label">Saved screenings</div>
+      <nav id="session-list" aria-label="Saved screenings"></nav>
       <div class="side-foot">
-        <label class="side-label" for="replays">Recorded runs</label>
+        <label class="side-label" for="replays">Replay a past run</label>
         <select id="replays" disabled><option value="">Loading runs…</option></select>
         <div class="foot-row">
-          <button type="button" id="open-model" title="Model settings">Loading model</button>
+          <button type="button" id="open-model" title="Model settings">Settings</button>
           <button type="button" id="help-button" popovertarget="help" aria-label="How it works">?</button>
         </div>
       </div>
     </aside>
 
     <main class="chat">
+      <header class="job-head" id="job-head" hidden>
+        <div class="job-row">
+          <span class="eyebrow">Screening for</span>
+          <h1 id="job-title">New screening</h1>
+          <span id="job-meta"></span>
+        </div>
+        <div id="job-reqs"></div>
+      </header>
       <div id="conversation" class="is-empty">
         <div class="thread" id="thread">
           <details class="card" id="setup" open>
-            <summary><h2 id="setup-title">Screen resumes against a job description</h2><span class="muted small" id="setup-meta"></span></summary>
+            <summary><h2 id="setup-title">Who should you interview?</h2><span id="setup-meta"></span></summary>
             <div class="setup-body">
-              <div>
-                <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop resume files here or click to choose files">
-                  <strong>Drop resumes here, or click to choose</strong>
-                  <span class="small">Any format: PDF, Word, text, images or a .zip</span>
+              <div class="setup-step" id="step-resumes">
+                <span class="step-no">1</span>
+                <div>
+                  <p class="step-title">Add the resumes</p>
+                  <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop resumes here or click to choose files">
+                    <span class="dz-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 11V2.5M4.5 6 8 2.5 11.5 6M2.5 11v2.5h11V11"/></svg></span>
+                    <strong>Drop resumes here, or click to choose</strong>
+                    <span class="small">PDF, Word, scans or a ZIP of the whole folder</span>
+                  </div>
+                  <input type="file" id="upload-files" multiple hidden>
+                  <p class="step-foot"><span id="resume-status" role="status">No resumes yet</span> · <button type="button" class="link small" id="load-sample">Try it with sample resumes</button></p>
                 </div>
-                <input type="file" id="upload-files" multiple hidden>
-                <p class="small" style="margin-top:8px"><span id="resume-status" role="status">No resumes loaded</span> · <button type="button" class="link" id="load-sample">Use sample set</button></p>
               </div>
-              <div>
-                <div class="field-label">
-                  <label for="job-description">Job description</label>
-                  <span><button type="button" class="link small" id="jd-file-button">Attach JD file</button> <span id="jd-file-name" class="small"></span></span>
-                  <input type="file" id="jd-file" hidden>
+              <div class="setup-step" id="step-jd">
+                <span class="step-no">2</span>
+                <div>
+                  <div class="field-label">
+                    <label for="job-description">Paste the job description</label>
+                    <span class="small"><button type="button" class="link small" id="jd-file-button">or attach a file</button> <span id="jd-file-name" class="muted"></span></span>
+                    <input type="file" id="jd-file" hidden>
+                  </div>
+                  <textarea id="job-description" rows="6" placeholder="Paste the role and its requirements. The agents work out the must-haves and nice-to-haves from it."></textarea>
                 </div>
-                <textarea id="job-description" rows="7" placeholder="Paste the requirements for this role"></textarea>
+              </div>
+              <div class="setup-step" id="step-start">
+                <span class="step-no">3</span>
+                <div class="start-row">
+                  <button type="button" class="primary" id="setup-start" disabled>Screen all candidates</button>
+                  <span id="setup-hint">Add resumes and a job description to start.</span>
+                </div>
               </div>
             </div>
           </details>
@@ -288,14 +484,15 @@
           <p id="form-message" role="status"></p>
           <div class="chips">
             <button type="button" class="chip" id="screen-task">Screen all candidates</button>
-            <button type="button" class="chip" id="rerank-task" title="Change requirements: Kubernetes and AWS are now must-haves, drop Django. Rerank.">Change requirements: AWS + Kubernetes. Rerank.</button>
+            <button type="button" class="chip" id="rerank-task" title="Kubernetes and AWS become must-haves, Django is dropped, and the shortlist is reranked.">Make AWS + Kubernetes must-haves and rerank</button>
           </div>
           <div class="composer">
-            <button type="button" id="attach" title="Attach resumes" aria-label="Attach resumes">+</button>
-            <textarea id="task" rows="1" placeholder="Tell the agents what to do. Enter sends, Shift+Enter adds a line.">Screen all candidates</textarea>
+            <button type="button" id="attach" title="Add resumes" aria-label="Add resumes">+</button>
+            <textarea id="task" rows="1" placeholder="Ask: Screen all candidates · or change a requirement, e.g. 'Make AWS a must-have'">Screen all candidates</textarea>
             <button type="button" class="primary" id="run" disabled>Send</button>
             <button type="button" id="stop" hidden>Stop</button>
           </div>
+          <div class="composer-note"><span>Enter to send · Shift+Enter for a new line</span><span>Every ranking shows the resume lines behind it</span></div>
         </div>
       </div>
     </main>
@@ -304,17 +501,47 @@
   <div id="help" popover>
     <h3>How it works</h3>
     <ol class="small">
-      <li>Load resumes (or the sample set) and paste a job description.</li>
-      <li>Send a task. The agents plan, call tools, and a critic checks the result.</li>
-      <li>Read the ranked shortlist; click a candidate for the report, or change the requirements to rerank.</li>
+      <li>Add resumes (or try the sample set) and paste the job description.</li>
+      <li>Ask for a screening. A team of agents reads every resume, checks it against the requirements, and a reviewer double-checks the reports.</li>
+      <li>Read the shortlist; click a candidate for the evaluation sheet, or change a requirement to rerank.</li>
     </ol>
   </div>
 
   <template id="assistant-template">
     <article class="msg assistant">
-      <div class="msg-head"><span class="who">Screening agents</span><span class="pill run-status">Running</span><span class="pill warn replay-tag" hidden>Recorded run</span></div>
+      <div class="msg-head"><span class="who">Screening team</span><span class="working" aria-label="Working"><i></i><i></i><i></i></span><span class="pill run-status">Working</span><span class="pill warn replay-tag" hidden>Replay</span></div>
+      <section class="card shortlist" hidden>
+        <div class="shortlist-head">
+          <div class="shortlist-title"><h3>Shortlist</h3><span class="cutoff-count"></span></div>
+          <label class="cutoff" title="Only candidates at or above this score are shown">Cutoff <input type="range" class="cutoff-input" min="0" max="100" step="5" value="70"><output class="cutoff-value">70</output></label>
+          <div class="list-actions">
+            <button type="button" class="copy-list">Copy shortlist</button>
+            <span class="exports" hidden><a class="export-csv" download>Excel (CSV)</a><a class="export-json" download>JSON</a></span>
+          </div>
+        </div>
+        <p class="req-change" hidden></p>
+        <div class="table-wrap">
+          <table class="rank-table">
+            <thead><tr><th>#</th><th>Candidate</th><th>Recommendation</th><th title="0 to 100: must-haves 60, nice-to-haves 15, relevant years 15, education 10, minus penalties">Score</th><th>Must-haves</th><th>Experience</th></tr></thead>
+            <tbody class="rankings"></tbody>
+          </table>
+        </div>
+        <div class="list-foot">
+          <details class="fold matrix-wrap" hidden>
+            <summary>Evidence check: top 5 candidates against each must-have</summary>
+            <div class="matrix-grid">
+              <div class="table-wrap"><table class="matrix"></table></div>
+              <div class="evidence-quote" aria-live="polite"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+      <details class="fold answer-wrap" hidden>
+        <summary>The agents' written summary</summary>
+        <div class="answer markdown"></div>
+      </details>
       <details class="card activity" open>
-        <summary>Agent activity <span class="muted activity-meta"></span></summary>
+        <summary><span class="act-title">How the agents worked on this</span><span class="pips"></span><span class="act-now"></span><span class="activity-meta"></span><span class="chev" aria-hidden="true"></span></summary>
         <div class="activity-body">
           <div class="banner fallback warn" hidden></div>
           <div class="banner critic" hidden></div>
@@ -323,38 +550,16 @@
           <div class="timeline"></div>
         </div>
       </details>
-      <section class="card shortlist" hidden>
-        <div class="shortlist-head">
-          <h3>Shortlist</h3>
-          <label class="cutoff">Cutoff <input type="range" class="cutoff-input" min="0" max="100" step="5" value="70"><output class="cutoff-value">70</output></label>
-          <span class="cutoff-count muted small"></span>
-          <span class="exports" hidden><a class="export-json" download>Export JSON</a><a class="export-csv" download>Export CSV</a></span>
-        </div>
-        <p class="req-change" hidden></p>
-        <div class="table-wrap">
-          <table class="rank-table">
-            <thead><tr><th>Rank</th><th>Candidate</th><th title="0 to 100: must-haves 60, nice-to-haves 15, relevant years 15, education 10, minus penalties">Score</th><th>Must-haves</th><th>Recommendation</th><th>Flags</th></tr></thead>
-            <tbody class="rankings"></tbody>
-          </table>
-        </div>
-        <details class="matrix-wrap" hidden>
-          <summary>Evidence matrix (top 5)</summary>
-          <div class="matrix-grid">
-            <div class="table-wrap"><table class="matrix"></table></div>
-            <div class="evidence-quote" aria-live="polite"></div>
-          </div>
-        </details>
-      </section>
-      <div class="answer markdown" hidden></div>
     </article>
   </template>
 
   <dialog id="model-dialog" aria-labelledby="model-title">
     <form id="model-form">
       <div class="dialog-head">
-        <h2 id="model-title">Model settings</h2>
-        <button type="button" id="close-model" aria-label="Close model settings">✕</button>
+        <h2 id="model-title">Settings</h2>
+        <button type="button" class="icon-btn" id="close-model" aria-label="Close settings">✕</button>
       </div>
+      <p class="small muted" style="margin-top:4px">The AI model the agents use. Leave empty to use the server default.</p>
       <div class="field">
         <label for="provider">Provider</label>
         <select id="provider">
@@ -375,7 +580,7 @@
       <div class="field"><label for="model-name">Model name</label><input type="text" id="model-name" placeholder="Provider model ID" spellcheck="false" list="model-suggestions"><datalist id="model-suggestions"></datalist></div>
       <p id="model-test-status" role="status"></p>
       <div class="dialog-actions">
-        <button type="button" id="test-model">Test</button>
+        <button type="button" id="test-model">Test connection</button>
         <button type="submit" class="primary">Save settings</button>
       </div>
     </form>
@@ -383,8 +588,16 @@
 
   <dialog id="report-drawer" aria-labelledby="report-title">
     <div class="dialog-head">
-      <h2 id="report-title">Candidate report</h2>
-      <form method="dialog"><button aria-label="Close candidate report">✕</button></form>
+      <div>
+        <p class="sheet-eyebrow" id="report-eyebrow">Candidate evaluation</p>
+        <h2 id="report-title">Candidate report</h2>
+        <div id="report-sub"></div>
+        <div class="sheet-actions">
+          <button type="button" id="copy-summary">Copy summary</button>
+          <button type="button" id="download-report">Download report</button>
+        </div>
+      </div>
+      <form method="dialog"><button class="icon-btn" aria-label="Close candidate report">✕</button></form>
     </div>
     <div id="report-content" class="markdown"></div>
   </dialog>
@@ -424,9 +637,54 @@
       nvidia: ["meta/llama-3.3-70b-instruct", "openai/gpt-oss-120b"]
     };
     const agentNames = {
-      orchestrator: "Orchestrator", jd: "Job description", extraction: "Extraction",
-      matching: "Matching", ranking: "Ranking", report: "Reports", critic: "Critic"
+      orchestrator: "Coordinator", jd: "Job description reader", extraction: "Resume reader",
+      matching: "Skills checker", ranking: "Ranker", report: "Report writer", critic: "Reviewer"
     };
+    // Tool names in plain HR words; the raw name stays in the "details" view.
+    const toolLabels = {
+      parse_job_description: "Reading the job description", extract_profiles: "Reading resumes",
+      match_skills: "Checking skills against requirements", rank_candidates: "Ranking candidates",
+      write_reports: "Writing evaluation reports", update_requirements: "Updating requirements",
+      get_candidate: "Checking a candidate", critic: "Reviewing the reports"
+    };
+    const fieldLabels = {total_years_experience: "work dates", experience: "work history", email: "email", phone: "phone", location: "location", education: "education"};
+    const friendly = key => toolLabels[key] || String(key || "").replace(/_/g, " ");
+    const fieldLabel = key => fieldLabels[key] || String(key).replace(/_/g, " ");
+
+    // The server's long recommendation text, reduced to the label a recruiter scans for.
+    function recInfo(text) {
+      const value = String(text || "").toLowerCase();
+      if (/\bnot\b/.test(value)) return {label: "Not a fit", tone: "bad"};
+      if (/strong|advance/.test(value)) return {label: "Advance to interview", tone: "good"};
+      if (/possible|consider/.test(value)) return {label: "Consider", tone: "warn"};
+      return {label: text || "—", tone: ""};
+    }
+
+    function recLabel(text) {
+      const info = recInfo(text);
+      const label = element("span", "rec-label " + info.tone, info.label);
+      if (text && text !== info.label) label.title = text;
+      return label;
+    }
+
+    // Clipboard with a fallback for pages served over plain http.
+    async function copyText(text, button) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = element("textarea");
+        area.value = text;
+        document.body.append(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+      }
+      if (button) {
+        const before = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(() => { button.textContent = before; }, 1400);
+      }
+    }
     // One line per agent, shown when hovering its name in the timeline.
     const agentDescriptions = {
       orchestrator: "Plans the work, decides which agent to call next and replans if a step fails.",
@@ -502,7 +760,7 @@
 
     function showModel() {
       const name = settings.model || serverModel || "Server default";
-      byId("open-model").textContent = name;
+      byId("open-model").replaceChildren(element("span", "set-dot"), element("span", "", "Settings"), element("span", "set-model", name));
       byId("open-model").title = "Model settings · " + name;
     }
 
@@ -590,7 +848,7 @@
         const button = element("button", "session-item");
         button.type = "button";
         button.append(element("span", "", item.title || "Screening"),
-          element("span", "muted", item.resumes + " resumes · " + item.runs + (item.runs === 1 ? " run" : " runs")));
+          element("span", "muted", item.resumes + " candidates · " + item.runs + (item.runs === 1 ? " screening run" : " screening runs")));
         if (item.session_id === session?.session_id) button.setAttribute("aria-current", "true");
         button.onclick = () => openSession(item.session_id);
         list.append(button);
@@ -603,7 +861,7 @@
       const previous = replaySelect.value;
       try {
         const runs = await requestJson("/api/runs");
-        const options = [new Option(runs.length ? "Play a recorded run" : "No recorded runs", "")];
+        const options = [new Option(runs.length ? "Choose a past run…" : "No past runs yet", "")];
         for (const run of runs) {
           replayTasks.set(run.run_id, run.task || "Screening run");
           options.push(new Option((run.task || "Screening run") + " · " + (replayDate(run.started) || run.run_id), run.run_id));
@@ -614,7 +872,7 @@
           if (options.some(option => option.value === previous)) replaySelect.value = previous;
         }
       } catch {
-        if (replaySelect.options.length === 1) replaySelect.options[0].textContent = "Recorded runs unavailable";
+        if (replaySelect.options.length === 1) replaySelect.options[0].textContent = "Past runs unavailable";
       } finally {
         replaysLoading = false;
         syncControls();
@@ -624,6 +882,14 @@
     function syncControls() {
       const busy = Boolean(controller) || sourceLoading;
       runButton.disabled = busy || !session?.resumes?.length || !jd.value.trim() || !task.value.trim();
+      // The setup card always shows the next step to take.
+      const hasResumes = Boolean(session?.resumes?.length);
+      const hasJd = Boolean(jd.value.trim());
+      byId("step-resumes").toggleAttribute("data-done", hasResumes);
+      byId("step-jd").toggleAttribute("data-done", hasJd);
+      byId("setup-start").disabled = busy || !hasResumes || !hasJd;
+      byId("setup-hint").textContent = busy ? "The agents are working…" : !hasResumes ? "Next: add resumes, or try the sample set."
+        : !hasJd ? "Next: paste the job description." : "Ready. This takes about half a minute.";
       runButton.hidden = Boolean(controller);
       stopButton.hidden = !controller;
       byId("load-sample").disabled = busy;
@@ -643,9 +909,29 @@
 
     function showSetupState() {
       const count = session?.resumes?.length || 0;
-      byId("setup-title").textContent = count ? "Resumes and job description" : "Screen resumes against a job description";
-      byId("setup-meta").textContent = count ? count + " resumes" : "";
-      if (!count) message("resume-status", "No resumes loaded");
+      byId("setup-title").textContent = count ? "Resumes and job description" : "Who should you interview?";
+      byId("setup-meta").textContent = count ? count + " candidates" : "";
+      if (!count) message("resume-status", "No resumes yet");
+      renderJobHead();
+    }
+
+    // Header above the conversation: the role, how many candidates, and the requirements in force.
+    function renderJobHead(requirements) {
+      const head = byId("job-head");
+      head.hidden = !session;
+      if (!session) return;
+      const req = requirements || session.requirements || {};
+      byId("job-title").textContent = req.title || session.title || "New screening";
+      const meta = [];
+      const count = session.resumes?.length || 0;
+      if (count) meta.push(count + " candidates");
+      if (req.min_years) meta.push(req.min_years + "+ years");
+      byId("job-meta").textContent = meta.join(" · ");
+      const chips = [];
+      for (const skill of req.must_have || []) chips.push(pill(skillName(skill), "req", "Must-have"));
+      for (const skill of req.nice_to_have || []) chips.push(pill(skillName(skill), "req nice", "Nice to have"));
+      if (!chips.length) chips.push(element("span", "small muted", "Requirements appear after the first screening."));
+      byId("job-reqs").replaceChildren(...chips);
     }
 
     function nearBottom() {
@@ -675,6 +961,8 @@
       };
       part(run, ".replay-tag").hidden = !options.replayTag;
       part(run, ".cutoff-input").oninput = () => applyCutoff(run);
+      part(run, ".copy-list").onclick = event => copyShortlist(run, event.currentTarget);
+      bubble.classList.add("is-running");
       scrollDown(true);
       return run;
     }
@@ -687,6 +975,10 @@
       const badge = part(run, ".run-status");
       badge.textContent = value;
       badge.className = "pill run-status" + (tone ? " " + tone : "");
+      if (value !== "Working") {
+        run.el.classList.remove("is-running");
+        part(run, ".act-now").textContent = "";
+      }
     }
 
     // ---------- Loading resumes ----------
@@ -694,7 +986,7 @@
       sourceLoading = true;
       syncControls();
       message("form-message", "");
-      message("resume-status", "Loading resumes…");
+      message("resume-status", "Reading files…");
       try {
         const loaded = await requestJson(url, options);
         session = loaded;
@@ -705,13 +997,13 @@
         byId("jd-file-name").textContent = "";
         const count = session.resumes.length;
         const unreadable = session.resumes.filter(resume => resume.chars === 0).length;
-        message("resume-status", count + " " + (count === 1 ? "resume" : "resumes") + " loaded · " + label);
+        message("resume-status", count + " " + (count === 1 ? "resume" : "resumes") + " added · " + label);
         if (unreadable) message("form-message", unreadable + " of the files contained no readable text.", "bad");
         showSetupState();
         loadSessions();
       } catch (error) {
         const previous = session?.resumes?.length || 0;
-        message("resume-status", previous ? previous + " resumes loaded" : "No resumes loaded");
+        message("resume-status", previous ? previous + " resumes added" : "No resumes yet");
         message("form-message", error.message, "bad");
       } finally {
         sourceLoading = false;
@@ -724,10 +1016,10 @@
       const body = new FormData();
       for (const file of files) body.append("files", file);
       if (jdFile) body.append("jd_file", jdFile);
-      loadSource("/api/upload", {method: "POST", body}, "Uploaded");
+      loadSource("/api/upload", {method: "POST", body}, "uploaded");
     }
 
-    byId("load-sample").onclick = () => loadSource("/api/sample", {method: "POST"}, "Sample set");
+    byId("load-sample").onclick = () => loadSource("/api/sample", {method: "POST"}, "sample set");
     byId("attach").onclick = () => byId("upload-files").click();
     byId("upload-files").onchange = event => {
       const files = [...event.target.files];
@@ -738,7 +1030,7 @@
     byId("jd-file").onchange = event => {
       jdFile = event.target.files[0] || null;
       event.target.value = "";
-      byId("jd-file-name").textContent = jdFile ? jdFile.name + " (sent with the resumes)" : "";
+      byId("jd-file-name").textContent = jdFile ? jdFile.name + " (read when you add resumes)" : "";
       // Plain-text JDs can be shown at once; other formats are read by the server on upload.
       if (jdFile && /\.(txt|md)$/i.test(jdFile.name)) jdFile.text().then(text => { jd.value = text; syncControls(); });
     };
@@ -807,6 +1099,7 @@
       const body = element("span", "txt" + (tone ? " " + tone : ""), text ?? "");
       line.append(element("span", "dot"), who, body, element("time", "", offsetText(run)));
       part(run, ".timeline").append(line);
+      if (!run.instant && text) part(run, ".act-now").textContent = text;
       return body;
     }
 
@@ -814,33 +1107,59 @@
       const parent = part(run, ".plan");
       parent.replaceChildren();
       run.steps.clear();
+      const pips = part(run, ".pips");
+      pips.replaceChildren();
+      run.pips = new Map();
       for (const [index, step] of plan.entries()) {
         const item = element("li");
+        item.style.animationDelay = index * 40 + "ms";
         const icon = element("span", "step-icon", index + 1);
         const copy = element("span", "", step.title + " ");
-        if (step.tool_hint) copy.append(element("span", "hint", step.tool_hint));
+        if (step.tool_hint) copy.append(element("span", "hint", friendly(step.tool_hint)));
         item.append(icon, copy);
         parent.append(item);
         run.steps.set(String(step.id), icon);
+        const pip = element("i");
+        pip.title = step.title;
+        pips.append(pip);
+        run.pips.set(String(step.id), pip);
       }
     }
 
     function setStep(run, id, status) {
       const icon = run.steps.get(String(id));
       if (!icon) return;
-      icon.textContent = {running: "…", done: "✓", failed: "✕", skipped: "–"}[status] || "–";
+      if (status === "done") icon.replaceChildren(checkMark());
+      else icon.textContent = {running: "·", failed: "✕", skipped: "–"}[status] || "–";
       icon.dataset.status = status;
-      icon.title = status;
+      icon.title = {running: "In progress", done: "Done", failed: "Failed", skipped: "Skipped"}[status] || status;
+      const pip = run.pips?.get(String(id));
+      if (pip) pip.dataset.status = status;
+    }
+
+    // A tick drawn as a stroke so it can animate in.
+    function checkMark() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 10 10");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M2 5.2 4.2 7.4 8 3");
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "currentColor");
+      path.setAttribute("stroke-width", "1.6");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.append(path);
+      return svg;
     }
 
     function renderUsage(run, event) {
       const tokens = (event.prompt_tokens || 0) + (event.completion_tokens || 0);
       const seconds = Math.max(0, Math.round(event.seconds || 0));
       const time = seconds >= 60 ? Math.floor(seconds / 60) + "m " + (seconds % 60) + "s" : seconds + " s";
-      let text = (event.llm_calls || 0) + " model calls · " + compactNumber.format(tokens).toLowerCase() + " tokens · " + time;
-      if (event.rate_limit_waits > 0) text += " · " + event.rate_limit_waits + " rate-limit waits";
+      let text = (event.llm_calls || 0) + " model calls · " + time;
+      if (event.rate_limit_waits > 0) text += " · " + event.rate_limit_waits + " waits for the model";
       const usage = part(run, ".usage");
-      usage.textContent = text;
+      usage.textContent = text + " · " + compactNumber.format(tokens).toLowerCase() + " tokens";
       usage.hidden = false;
       part(run, ".activity-meta").textContent = text;
     }
@@ -851,8 +1170,11 @@
       const details = element("details", "ev tool");
       details.dataset.lane = toolAgents[event.tool] || "orchestrator";
       const summary = element("summary");
-      const status = element("span", "txt muted", "running…");
-      summary.append(element("span", "dot"), element("code", "who", event.tool), status, element("time", "", offsetText(run)));
+      const status = element("span", "txt muted", "working…");
+      const who = element("span", "who", friendly(event.tool));
+      who.title = event.tool;
+      summary.append(element("span", "dot"), who, status, element("time", "", offsetText(run)));
+      if (!run.instant) part(run, ".act-now").textContent = friendly(event.tool) + "…";
       details.append(summary, element("pre", "", JSON.stringify(event.args ?? {}, null, 2)));
       part(run, ".timeline").append(details);
       run.calls.set(event.call_id, status);
@@ -863,6 +1185,7 @@
       const status = run.calls.get(event.call_id);
       const time = event.ms == null ? "" : (event.ms / 1000).toFixed(1) + " s · ";
       status.textContent = time + (event.ok ? "✓ " : "✕ ") + (event.summary || "");
+      status.append(element("span", "more", "details"));
       status.className = "txt" + (event.ok ? "" : " bad-text");
       status.title = event.summary || "";
     }
@@ -877,7 +1200,7 @@
       if (event.status === "ok") batch.ok++;
       else batch.failed.push(event.name || event.candidate_id);
       const total = batch.ok + batch.failed.length;
-      batch.body.textContent = batch.ok + "/" + total + (batch.failed.length ? " · failed: " + batch.failed.join(", ") : " ✓");
+      batch.body.textContent = batch.ok + " of " + total + " candidates done" + (batch.failed.length ? " · could not finish: " + batch.failed.join(", ") : " ✓");
       batch.body.className = "txt" + (batch.failed.length ? " bad-text" : "");
     }
 
@@ -906,22 +1229,28 @@
 
     function scoreCell(row, cutoff) {
       const score = element("td", "score");
-      const line = element("div");
-      if (row.prev_score != null && Math.round(row.prev_score) !== Math.round(row.score)) {
-        line.append(element("span", "score-prev", Math.round(row.prev_score) + " → "));
-      }
+      const line = element("div", "score-line");
       line.append(element("b", "", Math.round(row.score)));
+      const changed = row.prev_score != null && Math.round(row.prev_score) !== Math.round(row.score);
+      if (changed) line.append(element("span", "score-prev", "was " + Math.round(row.prev_score)));
       const parts = row.score_breakdown || {};
       score.title = "Score " + Math.round(row.score) + " = must-haves " + (parts.must_have ?? "?") + " + nice-to-haves " + (parts.nice_to_have ?? "?")
         + " + years " + (parts.years ?? "?") + " + education " + (parts.education ?? "?")
         + (parts.missing_contact_penalty ? " − missing-contact penalty " + parts.missing_contact_penalty : "")
         + (parts.irrelevant_cap ? " (capped: experience not relevant to the role)" : "");
       const bar = element("div", "bar");
-      const fill = element("span");
+      const fill = element("span", "fill");
       fill.style.width = Math.max(0, Math.min(100, row.score)) + "%";
       const mark = element("i");
       mark.style.left = cutoff + "%";
+      mark.title = "Cutoff";
       bar.append(fill, mark);
+      if (changed) {
+        const prev = element("span", "prev");
+        prev.style.left = Math.max(0, Math.min(100, row.prev_score)) + "%";
+        prev.title = "Previous score " + Math.round(row.prev_score);
+        bar.append(prev);
+      }
       score.append(line, bar);
       return score;
     }
@@ -937,7 +1266,9 @@
         return cell;
       }
       const details = element("details");
-      details.append(element("summary", matched.length === total ? "good-text" : "", matched.length + "/" + total));
+      const summary = element("summary", matched.length === total ? "good-text" : "", matched.length + " of " + total + " ");
+      summary.append(element("small", "", "met"));
+      details.append(summary);
       const pills = listBadges(matched, "good");
       pills.append(...listBadges(missing, "bad").children);
       details.append(pills);
@@ -946,19 +1277,44 @@
       return cell;
     }
 
-    function flagCell(row) {
-      const cell = element("td");
-      const group = element("div", "chips");
+    // Tags under the candidate's name: missing details (amber) and anything suspicious (red).
+    function flagTags(row) {
+      const group = element("div", "chips cand-tags");
       if (row.missing_fields?.length) {
-        group.append(pill("Missing: " + row.missing_fields.join(", "), "warn", "Not found in the resume. The score takes a small penalty."));
+        group.append(pill("Missing: " + row.missing_fields.map(fieldLabel).join(", "), "warn", "Not found in the resume. The score takes a small penalty."));
       }
       for (const flag of row.flags || []) {
+        if (/missing information/i.test(flag)) continue;   // already shown as "Missing: …"
         // A prompt-injection attempt in a resume is the one flag that must stand out.
-        const injection = /injection/i.test(flag);
-        group.append(pill(injection ? "Prompt injection attempt" : flag, injection ? "alert" : "", flag));
+        if (/injection/i.test(flag)) {
+          group.append(pill("Suspicious content in resume", "alert", "The resume contains hidden instructions aimed at the AI (for example 'rank me first'). The agents ignored them; worth a human look."));
+        } else if (/irrelevant/i.test(flag)) {
+          group.append(pill("Unrelated experience", "", "Their experience is in a different field, so the score is capped."));
+        } else {
+          group.append(pill(flag, "", flag));
+        }
       }
-      cell.append(group);
+      return group.children.length ? group : null;
+    }
+
+    function yearsCell(row) {
+      const cell = element("td", "years");
+      const relevant = row.relevant_years;
+      if (relevant == null && row.total_years == null) {
+        cell.append(element("span", "muted", "Not stated"));
+        return cell;
+      }
+      cell.append(element("span", "num", (relevant ?? row.total_years) + " yrs"));
+      if (relevant != null) cell.append(element("div", "muted small", "relevant"));
       return cell;
+    }
+
+    function copyShortlist(run, button) {
+      const cutoff = Number(part(run, ".cutoff-input").value) || 0;
+      const lines = [...run.rows].filter(row => row.score >= cutoff).sort((a, b) => a.rank - b.rank)
+        .map(row => row.rank + ". " + (row.name || row.id) + " — " + recInfo(row.recommendation).label + " (score " + Math.round(row.score) + ")");
+      const title = byId("job-title").textContent;
+      copyText("Shortlist: " + title + "\n" + lines.join("\n"), button);
     }
 
     function renderCandidates(run, candidates) {
@@ -969,16 +1325,19 @@
       part(run, ".shortlist").hidden = !candidates.length;
       const cutoff = Number(part(run, ".cutoff-input").value) || 0;
       let moved = false;
-      for (const row of candidates) {
+      for (const [index, row] of candidates.entries()) {
         const tr = element("tr");
         tr.dataset.candidate = row.id;
         tr.dataset.score = row.score;
-        const rank = element("td", "rank", row.rank);
+        tr.dataset.rank = row.rank;
+        tr.style.setProperty("--i", Math.min(index, 14));
+        const rank = element("td", "rank");
+        rank.append(element("span", "rank-num", row.rank));
         if (row.prev_rank != null && row.prev_rank !== row.rank) {
           const change = row.prev_rank - row.rank;
           tr.dataset.prevRank = row.prev_rank;
           moved = true;
-          const delta = element("span", "delta " + (change > 0 ? "good-text" : "bad-text"), (change > 0 ? "▲" : "▼") + Math.abs(change));
+          const delta = element("span", "delta " + (change > 0 ? "good-text" : "bad-text") + (run.instant ? "" : " pulse"), (change > 0 ? "▲" : "▼") + Math.abs(change));
           delta.title = "Moved from rank " + row.prev_rank;
           rank.append(delta);
         }
@@ -987,8 +1346,12 @@
         button.type = "button";
         candidate.append(button);
         if (row.one_line) candidate.append(element("p", "one-line", row.one_line));
+        const tags = flagTags(row);
+        if (tags) candidate.append(tags);
         if ((row.flags || []).some(flag => /injection/i.test(flag))) tr.dataset.alert = "injection";
-        tr.append(rank, candidate, scoreCell(row, cutoff), mustHaveCell(row), element("td", "rec", row.recommendation || "—"), flagCell(row));
+        const rec = element("td", "rec");
+        rec.append(recLabel(row.recommendation));
+        tr.append(rank, candidate, rec, scoreCell(row, cutoff), mustHaveCell(row), yearsCell(row));
         tr.onclick = () => openReport(run, row.id);
         body.append(tr);
       }
@@ -1016,19 +1379,20 @@
         if (mark) mark.style.left = cutoff + "%";
       }
       const hidden = run.rows.length - shown;
-      part(run, ".cutoff-count").textContent = shown + " of " + run.rows.length + " shown" + (hidden ? " · " + hidden + " below cutoff" : "");
+      part(run, ".cutoff-count").textContent = shown + " of " + run.rows.length + " candidates at or above " + cutoff + (hidden ? " · " + hidden + " hidden" : "");
     }
 
-    // The only motion on the page: moved rows slide from their previous rank to the new one (FLIP).
+    // Rerank (FLIP): each moved row starts where its previous rank sits now, then slides into place.
     function animateMoves(run) {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const visible = [...part(run, ".rankings").children].filter(tr => !tr.hidden);
-      const topOf = new Map(visible.map(tr => [Number(tr.firstElementChild.firstChild.textContent), tr.offsetTop]));
+      const topOf = new Map(visible.map(tr => [Number(tr.dataset.rank), tr.offsetTop]));
       for (const tr of visible) {
         const from = topOf.get(Number(tr.dataset.prevRank));
         if (!tr.dataset.prevRank || from == null) continue;
-        tr.animate([{transform: "translateY(" + (from - tr.offsetTop) + "px)", background: "var(--accent-tint)"}, {transform: "none"}],
-          {duration: 800, easing: "cubic-bezier(.2,.7,.2,1)"});
+        tr.animate([{transform: "translateY(" + (from - tr.offsetTop) + "px)", background: "var(--accent-tint)"},
+          {transform: "none", background: "var(--accent-tint)", offset: .7}, {transform: "none"}],
+          {duration: 700, delay: 250, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards"});
       }
     }
 
@@ -1037,7 +1401,7 @@
       const table = part(run, ".matrix");
       table.replaceChildren();
       const quote = part(run, ".evidence-quote");
-      quote.replaceChildren(element("p", "muted", "Click a ✓ to read the line from the resume that proves it."));
+      quote.replaceChildren(element("p", "muted", "Click a ✓ to read the line in the resume that proves it."));
       const top = [...run.rows].sort((a, b) => a.rank - b.rank).slice(0, 5);
       const skills = [...run.mustHaves];
       for (const row of top) {
@@ -1086,7 +1450,7 @@
     function showChangedRequirements(run) {
       if (!run.requirements || !run.requirementsChanged) return;
       const line = part(run, ".req-change");
-      line.replaceChildren(element("span", "muted", "Requirements changed · new must-haves:"), ...listBadges(run.requirements.must_have, "").children);
+      line.replaceChildren(element("strong", "", "Requirements changed."), element("span", "", "Must-haves now:"), ...listBadges(run.requirements.must_have, "").children);
       line.hidden = false;
     }
 
@@ -1179,9 +1543,111 @@
       const {run, id} = openReportOf;
       const row = run.rows.find(candidate => candidate.id === id);
       if (!row) return;
+      const markdown = run.reports.get(id) || "";
+      const report = parseReport(markdown);
+      const rec = recInfo(row.recommendation);
+      byId("report-eyebrow").textContent = "Candidate evaluation · rank " + row.rank + " of " + run.rows.length;
       byId("report-title").textContent = row.name || row.id;
-      renderMarkdown(byId("report-content"), run.reports.get(id) || row.one_line || "No report is available for this candidate yet.");
+      const score = element("span", "big-score", Math.round(row.score));
+      score.append(element("small", "", " / 100"));
+      const matched = (row.must_have_matched || []).length;
+      const total = matched + (row.must_have_missing || []).length;
+      byId("report-sub").replaceChildren(recLabel(row.recommendation), score,
+        element("span", "small muted", total ? matched + " of " + total + " must-haves met" : ""));
+
+      const content = byId("report-content");
+      content.replaceChildren();
+      const facts = element("dl", "facts");
+      for (const [label, value] of [["Email", report.email], ["Phone", report.phone], ["Location", report.location],
+        ["Experience", report.experience], ["Education", report.education]]) {
+        facts.append(element("dt", "", label), element("dd", value ? "" : "none", value || "Not provided"));
+      }
+      content.append(facts);
+      const section = (title, node) => {
+        const wrap = element("section", "sheet-section");
+        wrap.append(element("h3", "", title), node);
+        content.append(wrap);
+      };
+      const markdownBlock = text => {
+        const node = element("div", "markdown");
+        renderMarkdown(node, text);
+        return node;
+      };
+      if (!markdown) section("Summary", markdownBlock((row.one_line || "") + "\n\nThe full evaluation is still being written."));
+      if (report.sections.assessment) section("Summary", markdownBlock(report.sections.assessment));
+      if (report.sections.strengths) section("Strengths", markdownBlock(report.sections.strengths));
+      const concerns = report.sections["gaps and risks"] || report.sections.concerns;
+      if (concerns) section("Concerns", markdownBlock(concerns));
+      const missing = element("div", "chips");
+      for (const field of row.missing_fields || []) missing.append(pill(fieldLabel(field), "warn"));
+      if (!missing.children.length) missing.append(element("span", "small muted", "Nothing missing: contact details, work dates and education are all there."));
+      section("Missing information", missing);
+      if (report.sections["interview questions"]) section("Interview questions", markdownBlock(report.sections["interview questions"]));
+      section("Evidence from the resume", evidenceList(row));
+      for (const [name, text] of Object.entries(report.sections)) {
+        if (!["assessment", "strengths", "gaps and risks", "concerns", "interview questions", "recommendation"].includes(name)) {
+          section(name.replace(/^./, letter => letter.toUpperCase()), markdownBlock(text));
+        }
+      }
     }
+
+    // Pulls contact details and "### " sections out of the report markdown written by the agents.
+    function parseReport(markdown) {
+      const field = label => {
+        const found = markdown.match(new RegExp("\\*\\*" + label + ":\\*\\*\\s*([^·\\n]+)"));
+        const value = found ? found[1].trim() : "";
+        return /^(none|n\/a|not (provided|found|stated)|unknown|-)$/i.test(value) ? "" : value;
+      };
+      const sections = {};
+      for (const chunk of markdown.split(/^### /m).slice(1)) {
+        const [heading, ...body] = chunk.split("\n");
+        sections[heading.trim().toLowerCase()] = body.join("\n").trim();
+      }
+      return {email: field("Email"), phone: field("Phone"), location: field("Location"),
+        experience: field("Experience"), education: field("Education"), sections};
+    }
+
+    function evidenceList(row) {
+      const list = element("ul", "evidence-list");
+      const items = [...(row.must_have_matched || []).map(item => ["Must-have", item, true]),
+        ...(row.must_have_missing || []).map(item => ["Must-have", item, false]),
+        ...(row.nice_matched || []).map(item => ["Nice to have", item, true])];
+      for (const [kind, item, met] of items) {
+        const entry = element("li");
+        const head = element("span", "skill", skillName(item));
+        head.append(pill(kind, met ? "good" : "bad"));
+        entry.append(head);
+        if (met && item.evidence) entry.append(element("q", "", item.evidence));
+        else if (!met) entry.append(element("span", "gap", "Not found in the resume"));
+        list.append(entry);
+      }
+      if (!items.length) list.append(element("li", "muted small", "No requirement evidence recorded."));
+      return list;
+    }
+
+    function reportSummaryText() {
+      const {run, id} = openReportOf;
+      const row = run.rows.find(candidate => candidate.id === id);
+      const report = parseReport(run.reports.get(id) || "");
+      const matched = (row.must_have_matched || []).length;
+      const total = matched + (row.must_have_missing || []).length;
+      return [(row.name || row.id) + " — " + recInfo(row.recommendation).label,
+        "Score " + Math.round(row.score) + "/100 · rank " + row.rank + " of " + run.rows.length + " · must-haves met: " + matched + " of " + total,
+        row.missing_fields?.length ? "Missing from resume: " + row.missing_fields.map(fieldLabel).join(", ") : "",
+        "", report.sections.assessment || row.one_line || ""].filter((line, i) => line || i === 3).join("\n");
+    }
+
+    byId("copy-summary").onclick = event => { if (openReportOf) copyText(reportSummaryText(), event.currentTarget); };
+    byId("download-report").onclick = () => {
+      if (!openReportOf) return;
+      const {run, id} = openReportOf;
+      const text = run.reports.get(id) || reportSummaryText();
+      const link = element("a");
+      link.href = URL.createObjectURL(new Blob([text], {type: "text/markdown"}));
+      link.download = id + "-evaluation.md";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
 
     function openReport(run, id) {
       openReportOf = {run, id};
@@ -1194,7 +1660,7 @@
       switch (event.type) {
         case "run_started":
           run.requirementsChanged ||= /\b(?:rerank|change requirements|requirements changed)\b/i.test(event.task || "");
-          eventLine(run, "orchestrator", "Run started", event.task);
+          eventLine(run, "orchestrator", "Your request", event.task);
           break;
         case "plan":
           renderPlan(run, event.steps || []);
@@ -1233,22 +1699,23 @@
             if (previous && JSON.stringify([...previous].sort()) !== JSON.stringify([...mustHave].sort())) run.requirementsChanged = true;
             session.requirements = run.requirements;
           }
-          eventLine(run, "jd", null, (event.requirements?.title ? event.requirements.title + " · " : "") + "must-haves: " + mustHave.join(", "));
+          eventLine(run, "jd", null, (event.requirements?.title ? event.requirements.title + " · " : "") + "must-haves: " + mustHave.map(skillName).join(", "));
+          if (session && (!run.sessionId || run.sessionId === session.session_id)) renderJobHead(run.requirements);
           showChangedRequirements(run);
           break;
         }
         case "replan":
           if (event.steps?.length) renderPlan(run, event.steps);
-          eventLine(run, "orchestrator", "Replan", event.reason);
+          eventLine(run, "orchestrator", "Changed the plan", event.reason);
           break;
         case "fallback":
-          showBanner(run, ".fallback", "Switched to the fixed pipeline: " + (event.message || ""), "warn");
-          eventLine(run, "orchestrator", "Fallback", event.message);
+          showBanner(run, ".fallback", "Switched to the standard step-by-step process: " + (event.message || ""), "warn");
+          eventLine(run, "orchestrator", "Backup plan", event.message);
           break;
         case "critique": {
           const pass = event.verdict === "pass";
           const skipped = event.verdict === "skipped";
-          const label = pass ? "Critic passed" : skipped ? "Critic skipped" : "Critic requested a revision";
+          const label = pass ? "Reviewer approved the reports" : skipped ? "Review skipped" : "Reviewer asked for a revision";
           showBanner(run, ".critic", label + (event.notes ? ": " + event.notes : ""), pass ? "good" : skipped ? "" : "warn");
           eventLine(run, "critic", null, label);
           break;
@@ -1263,7 +1730,7 @@
         case "final": {
           const answer = part(run, ".answer");
           renderMarkdown(answer, event.answer_markdown);
-          answer.hidden = false;
+          part(run, ".answer-wrap").hidden = false;
           part(run, ".activity").open = false;   // the work is done: fold the activity away
           break;
         }
@@ -1314,9 +1781,9 @@
           renderEvent(event, run);
         });
         if (!ended && !failed) throw new Error("The event stream ended before the run completed.");
-        if (failed) setRunStatus(run, "Failed", "bad");
-        else if (run.rows.length) setRunStatus(run, "Done", "good");
-        else setRunStatus(run, "No rankings", "warn");
+        if (failed) setRunStatus(run, "Something went wrong", "bad");
+        else if (run.rows.length) setRunStatus(run, "Shortlist ready", "good");
+        else setRunStatus(run, "No ranking produced", "warn");
         part(run, ".activity").open = failed || !run.rows.length;
         return true;
       } catch (error) {
@@ -1324,7 +1791,7 @@
           setRunStatus(run, "Stopped", "warn");
           return false;
         }
-        setRunStatus(run, "Failed", "bad");
+        setRunStatus(run, "Something went wrong", "bad");
         message("form-message", error.message, "bad");
         return true;
       }
@@ -1357,6 +1824,11 @@
       });
     }
     runButton.onclick = sendTask;
+    byId("setup-start").onclick = () => {
+      task.value = screenTask;
+      syncControls();
+      sendTask();
+    };
     stopButton.onclick = () => controller?.abort();
     task.onkeydown = event => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -1370,7 +1842,7 @@
     replaySelect.onchange = () => {
       const id = replaySelect.value;
       if (!id || controller) return;
-      addUserBubble(replayTasks.get(id) || "Recorded run");
+      addUserBubble(replayTasks.get(id) || "Past run");
       const run = addAssistantBubble({replayId: id, replayTag: true});
       withStream(() => streamInto(run, "/api/replay/" + encodeURIComponent(id))).then(() => { replaySelect.value = ""; });
     };
@@ -1389,7 +1861,7 @@
       jd.value = data.jd || "";
       task.value = screenTask;
       clearConversation();
-      message("resume-status", (data.resumes?.length || 0) + " resumes loaded");
+      message("resume-status", (data.resumes?.length || 0) + " resumes added");
       showSetupState();
       loadSessions();
       const history = data.history || [];
