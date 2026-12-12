@@ -3,283 +3,469 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <title>Resume screening</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #101414;
-      --panel: #181d1d;
-      --inset: #131818;
-      --line: #333e3c;
-      --text: #eff4ef;
-      --muted: #a3b0ab;
-      --accent: #a8efbc;
-      --good: #ace9bc;
-      --bad: #ffafaa;
-      --warn: #f2cb81;
-      font: 16px/1.5 system-ui, sans-serif;
+      color-scheme: light dark;
+      /* Light: cool graphite on near-white. One signal accent (yellow); green/red/ochre carry meaning only. */
+      --bg: #f3f4f5;
+      --panel: #fbfbfc;
+      --inset: #eceef0;
+      --raise: #e4e7ea;
+      --line: #d9dde1;
+      --line-strong: #b9c0c7;
+      --text: #1c2127;
+      --muted: #5b646e;
+      --faint: #8a939c;
+      --accent: #f2d21b;
+      --accent-text: #6f5d00;
+      --accent-ink: #1a1700;
+      --accent-tint: rgba(242, 210, 27, .22);
+      --good: #3f7d4e;
+      --bad: #b8433a;
+      --warn: #a06a17;
+      --alert: #c0392b;
+      --serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+      font: 17px/1.5 var(--sans);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* Dark: deep slate for the projector. */
+        --bg: #14181d;
+        --panel: #191e24;
+        --inset: #0f1317;
+        --raise: #232930;
+        --line: #2a3139;
+        --line-strong: #414b55;
+        --text: #e6eaee;
+        --muted: #98a3ae;
+        --faint: #66717c;
+        --accent: #f5d90a;
+        --accent-text: #f5d90a;
+        --accent-ink: #15140a;
+        --accent-tint: rgba(245, 217, 10, .13);
+        --good: #84bf8f;
+        --bad: #ec7d70;
+        --warn: #d9a250;
+        --alert: #e0503f;
+      }
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    button, input, select, textarea { font: inherit; }
-    button, .button, input, select, textarea {
-      border: 1px solid var(--line);
-      border-radius: 9px;
-    }
+    body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button, .button, input, select, textarea { border: 1px solid var(--line-strong); border-radius: 4px; }
     button, .button {
       display: inline-flex;
       justify-content: center;
       align-items: center;
-      gap: 7px;
-      padding: 8px 13px;
-      background: #252d2b;
+      gap: 8px;
+      padding: 7px 13px;
+      background: transparent;
       color: var(--text);
+      font: 500 .9rem/1.3 var(--sans);
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
+      transition: border-color .15s, background .15s, color .15s;
     }
-    button:hover, .button:hover { border-color: var(--muted); }
-    button:disabled { opacity: .5; cursor: default; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button:hover, .button:hover { border-color: var(--text); background: var(--raise); }
+    button:disabled { opacity: .4; cursor: default; }
+    button:disabled:hover { border-color: var(--line-strong); background: transparent; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       background: var(--inset);
       color: var(--text);
     }
-    textarea { display: block; resize: vertical; }
-    textarea::placeholder { color: var(--muted); }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-text); outline: none; }
+    textarea { display: block; resize: vertical; line-height: 1.45; font-size: .92rem; }
+    textarea::placeholder { color: var(--faint); }
     h1, h2, h3, p { margin: 0; }
-    h1 { font-size: clamp(1.35rem, 2.4vw, 1.95rem); letter-spacing: -.04em; }
-    h2 { font-size: 1.16rem; letter-spacing: -.02em; }
-    h3 { font-size: 1rem; }
-    .masthead {
-      min-height: 74px;
-      border-bottom: 1px solid var(--line);
-      background: #151a19;
-    }
-    .head-inner, main { max-width: 1760px; margin: auto; padding-inline: clamp(16px, 3vw, 48px); }
-    .head-inner { min-height: inherit; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 12px; }
-    .brand, .actions, .section-head, .chips { display: flex; align-items: center; gap: 10px; }
+    h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
+    h1 { font-size: clamp(2rem, 3.2vw, 2.7rem); line-height: 1; }
+    h1 em { color: var(--text); background: linear-gradient(transparent 62%, var(--accent) 62%, var(--accent) 88%, transparent 88%); padding: 0 .08em; }
+    h2 { font-size: 1.75rem; line-height: 1.1; }
+    h3 { font: 600 .72rem/1.3 var(--sans); letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
+    code { font-family: var(--mono); font-size: .9em; }
+    .kicker { font: 600 .7rem/1.3 var(--sans); letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
+    .kicker .num, .setup .num { color: var(--accent-text); margin-right: 8px; }
+
+    /* Masthead: newspaper-style rule on top, title left, instruments right. */
+    .masthead { border-top: 4px solid var(--accent); border-bottom: 1px solid var(--line-strong); background: var(--bg); }
+    .head-inner, main { max-width: 1800px; margin: auto; padding-inline: clamp(16px, 2.6vw, 44px); }
+    .head-inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; padding-block: 18px 16px; }
+    .brand { display: grid; gap: 6px; }
+    .actions, .section-head, .chips { display: flex; align-items: center; gap: 10px; }
     .actions, .chips { flex-wrap: wrap; }
-    .brand-mark {
-      display: grid;
-      place-items: center;
-      width: 39px;
-      aspect-ratio: 1;
-      border-radius: 11px;
-      background: var(--accent);
-      color: #17291e;
-      font-weight: 750;
-      font-size: 1.55rem;
-    }
+    .head-inner > .actions { gap: 22px; }
     .model {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      max-width: min(42vw, 370px);
-      color: var(--muted);
-      font: .83rem ui-monospace, monospace;
+      gap: 9px;
+      max-width: min(40vw, 360px);
+      color: var(--text);
+      font: .82rem var(--mono);
       overflow-wrap: anywhere;
     }
-    .model::before, .dot {
-      content: "";
-      display: inline-block;
-      flex: 0 0 auto;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-    .replays {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: .87rem;
-    }
-    .replays select { width: clamp(130px, 18vw, 235px); padding-block: 7px; }
-    main { display: grid; grid-template-columns: minmax(280px, 325px) minmax(0, 1fr); gap: 24px; align-items: start; padding-block: 29px 45px; }
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; min-width: 0; }
-    .setup > section, .workspace-head, .view { padding: 19px; }
+    .model::before { content: ""; flex: 0 0 auto; width: 7px; height: 7px; background: var(--good); }
+    .replays { display: flex; align-items: center; gap: 10px; }
+    .replays select { width: clamp(150px, 19vw, 260px); padding-block: 6px; font: .8rem var(--mono); }
+
+    main { display: grid; grid-template-columns: minmax(290px, 340px) minmax(0, 1fr); gap: 0; align-items: start; padding-block: 0 56px; }
+    .panel { min-width: 0; }
+    .setup { border-right: 1px solid var(--line); padding-right: clamp(16px, 2vw, 30px); position: sticky; top: 0; }
+    .workspace { padding-left: clamp(16px, 2.4vw, 40px); }
+    .setup > section { padding-block: 22px; }
     .setup > section + section { border-top: 1px solid var(--line); }
-    .setup h2 { margin-bottom: 12px; }
+    .setup h2 { font: 600 .72rem/1.3 var(--sans); letter-spacing: .11em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
     .setup .actions { margin-top: 12px; }
     .setup .source-actions { margin-top: 0; }
     .section-head { justify-content: space-between; flex-wrap: wrap; }
-    .label, .field label { display: block; font-weight: 650; margin-bottom: 6px; }
+    .label, .field label { display: block; margin-bottom: 10px; font: 600 .72rem/1.3 var(--sans); letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
     .muted, .status { color: var(--muted); }
-    .status { font-size: .88rem; overflow-wrap: anywhere; }
+    .status { font-size: .86rem; overflow-wrap: anywhere; }
     .status:empty { display: none; }
-    .source-state { margin-top: 11px; }
-    .source-state strong { color: var(--text); }
+    .source-state { margin-top: 12px; font: .82rem var(--mono); }
     .bad-text { color: var(--bad); }
     .good-text { color: var(--good); }
-    .setup .chips { margin-top: 10px; }
+    .setup .chips { margin-top: 10px; gap: 6px; }
     .chip {
-      font-size: .82rem;
-      border-radius: 999px;
-      padding: 4px 10px;
-      background: var(--inset);
-    }
-    .primary { background: var(--accent); border-color: var(--accent); color: #15211a; font-weight: 720; }
-    .primary:hover { background: #c7f8d4; color: #15211a; }
-    #run { flex: 1; }
-    #form-message { margin-top: 10px; }
-    .workspace-head { padding-bottom: 0; }
-    .tabs { display: flex; gap: 18px; margin-top: 12px; border-bottom: 1px solid var(--line); }
-    .tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); padding: 9px 1px; }
-    .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 650; }
-    .empty { display: grid; min-height: 285px; text-align: center; place-content: center; gap: 6px; }
-    .empty-mark { color: var(--accent); font-size: 1.6rem; }
-    .trace-layout { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(250px, 1.8fr); gap: 18px; align-items: start; }
-    .inset { padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: var(--inset); min-width: 0; }
-    .inset h3 { margin-bottom: 9px; }
-    .plan { margin: 0; padding: 0; list-style: none; }
-    .plan li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 9px; padding: 8px 0; }
-    .plan li + li { border-top: 1px solid var(--line); }
-    .step-icon { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 50%; }
-    .step-icon[data-status="running"] { color: var(--accent); border-color: var(--accent); }
-    .step-icon[data-status="done"] { color: var(--good); }
-    .step-icon[data-status="failed"] { color: var(--bad); }
-    .step-hint { font: .78rem/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
-    .run-usage {
-      display: flex;
-      align-items: baseline;
-      gap: 7px;
+      border: 0;
+      border-bottom: 1px dashed var(--line-strong);
+      padding: 2px 0;
+      margin-right: 12px;
+      text-transform: none;
+      letter-spacing: 0;
+      font: .82rem var(--sans);
       color: var(--muted);
-      font-size: .82rem;
-      font-variant-numeric: tabular-nums;
     }
-    .run-usage span:first-child { color: var(--accent); }
-    #trace-usage { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
-    #results-usage { margin-top: 10px; }
-    #timeline { display: grid; gap: 9px; overflow-wrap: anywhere; }
-    .event { border-left: 3px solid var(--lane, var(--line)); padding: 8px 10px; border-radius: 5px; background: #202725; }
-    .event p { margin-top: 3px; white-space: pre-wrap; }
-    .lane { color: var(--lane, var(--muted)); font-size: .78rem; font-weight: 700; }
-    [data-lane="orchestrator"] { --lane: #b4e4b2; }
-    [data-lane="jd"] { --lane: #eac17e; }
-    [data-lane="extraction"] { --lane: #97d8ff; }
-    [data-lane="matching"] { --lane: #c4b8ff; }
-    [data-lane="ranking"] { --lane: #ffb5a4; }
-    [data-lane="report"] { --lane: #8be0d2; }
-    [data-lane="critic"] { --lane: #eda9d2; }
-    .tool { font-size: .86rem; }
-    .tool summary { cursor: pointer; }
+    .chip:hover { background: none; color: var(--accent-text); border-color: var(--accent-text); }
+    .primary { background: var(--accent); border-color: var(--accent-text); color: var(--accent-ink); font-weight: 600; }
+    .primary:hover { filter: brightness(1.06); color: var(--accent-ink); }
+    .primary:disabled:hover { background: var(--accent); border-color: var(--accent-text); }
+    #run { flex: 1; padding-block: 11px; }
+    #stop { padding-block: 11px; }
+    #form-message { margin-top: 10px; }
+
+    /* Workspace head and tabs */
+    .workspace-head { padding-top: 22px; }
+    .workspace-head .kicker { margin-bottom: 4px; }
+    .tabs { display: flex; gap: 28px; margin-top: 16px; border-bottom: 1px solid var(--line-strong); }
+    .tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); padding: 10px 0 9px; margin-bottom: -1px; }
+    .tab:hover { background: none; color: var(--text); }
+    .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent-text); }
+    #result-count { color: var(--accent-text); }
+    .view { padding-top: 24px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font: 500 .74rem/1.4 var(--mono);
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .pill.good { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+    .pill.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+    .pill.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); border-style: dashed; }
+    .pill.accent { color: var(--accent-ink); background: var(--accent); border-color: var(--accent-text); }
+    .pill.alert { color: #fff; background: var(--alert); border-color: var(--alert); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .pill.alert::before { content: "!"; display: inline-grid; place-items: center; width: 14px; height: 14px; background: #fff; color: var(--alert); font-weight: 700; }
+    .pill[title] { cursor: help; }
+    #run-badges { gap: 8px; }
+    #run-badges .pill { text-transform: uppercase; letter-spacing: .06em; padding: 4px 9px; }
+    #run-status.pill:not(.good):not(.bad):not(.warn) { color: var(--accent-text); border-color: var(--accent-text); }
+
+    .empty { display: grid; min-height: 300px; align-content: center; justify-items: start; gap: 10px; max-width: 560px; }
+    .empty h3 { font: 400 2rem/1.1 var(--serif); letter-spacing: 0; text-transform: none; color: var(--text); }
+    .empty-mark { font: 500 .72rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+
+    /* Trace */
+    .trace-layout { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.9fr); gap: 36px; align-items: start; }
+    .inset { min-width: 0; border-top: 1px solid var(--line-strong); padding-top: 12px; }
+    .inset > h3 { margin-bottom: 12px; }
+    .plan { margin: 0; padding: 0; list-style: none; }
+    .plan li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 11px 0; align-items: start; }
+    .plan li + li { border-top: 1px solid var(--line); }
+    .step-icon { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line-strong); font: 500 .8rem var(--mono); color: var(--muted); }
+    .step-icon[data-status="running"] { color: var(--accent-text); border-color: var(--accent-text); animation: blink 1.2s ease-in-out infinite; }
+    .step-icon[data-status="done"] { color: var(--accent-ink); background: var(--good); border-color: var(--good); animation: tick .35s ease-out; }
+    .step-icon[data-status="failed"] { color: #fff; background: var(--bad); border-color: var(--bad); }
+    .step-icon[data-status="skipped"] { color: var(--faint); border-style: dashed; }
+    .step-hint { margin-top: 3px; font: .76rem/1.4 var(--mono); overflow-wrap: anywhere; color: var(--faint); }
+    @keyframes blink { 50% { border-color: var(--line-strong); } }
+    @keyframes tick { from { transform: scale(.6); } 70% { transform: scale(1.12); } to { transform: none; } }
+
+    .run-usage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; font: .8rem var(--mono); color: var(--muted); }
+    .run-usage b { display: block; font: 500 1.15rem/1.2 var(--mono); color: var(--text); }
+    .run-usage .stat { display: grid; gap: 1px; }
+    .run-usage .stat > span { font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; }
+    .run-usage .stat.wait b { color: var(--warn); }
+    #trace-usage { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+    #results-usage { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+
+    #timeline { display: grid; gap: 4px; overflow-wrap: anywhere; }
+    .event { border-left: 2px solid var(--lane, var(--line-strong)); padding: 5px 0 7px 14px; animation: enter .3s ease-out; }
+    .event p { margin-top: 2px; white-space: pre-wrap; font-size: .93rem; }
+    .lane { display: flex; justify-content: space-between; gap: 12px; color: var(--lane, var(--muted)); font: 600 .7rem/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .lane time { color: var(--faint); font-weight: 400; letter-spacing: 0; }
+    @keyframes enter { from { opacity: 0; transform: translateY(4px); } }
+    [data-lane="orchestrator"] { --lane: var(--accent-text); }
+    [data-lane="jd"] { --lane: #a68a4c; }
+    [data-lane="extraction"] { --lane: #4f8db0; }
+    [data-lane="matching"] { --lane: #8a80b8; }
+    [data-lane="ranking"] { --lane: #c8744c; }
+    [data-lane="report"] { --lane: #3f9a7c; }
+    [data-lane="critic"] { --lane: #c95c5c; }
+    .tool { margin-top: 3px; font-size: .86rem; }
+    .tool summary { cursor: pointer; display: flex; align-items: center; gap: 10px; list-style: none; }
+    .tool summary::-webkit-details-marker { display: none; }
+    .tool summary::before { content: "+"; font: .8rem var(--mono); color: var(--faint); width: 10px; }
+    .tool[open] summary::before { content: "−"; }
+    .tool summary code { color: var(--text); font-weight: 500; }
+    .tool summary .muted { font: .74rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
     .tool pre {
-      max-height: 125px;
+      max-height: 160px;
       overflow: auto;
       white-space: pre-wrap;
       background: var(--inset);
-      padding: 7px;
+      border: 1px solid var(--line);
+      font: .76rem/1.5 var(--mono);
+      padding: 8px 10px;
       margin: 8px 0 0;
     }
-    .pill { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 7px; background: #303a37; color: var(--text); font-size: .78rem; overflow-wrap: anywhere; }
-    .pill.good { color: var(--good); background: #243c30; }
-    .pill.bad { color: var(--bad); background: #482c2d; }
-    .pill.warn { color: var(--warn); background: #443725; }
-    .pill[title] { cursor: help; }
-    .subtasks { gap: 5px; margin-top: 6px; }
-    .table-wrap { overflow-x: auto; margin-top: 13px; border: 1px solid var(--line); border-radius: 10px; }
-    table { border-collapse: collapse; width: 100%; min-width: 775px; text-align: left; }
-    th, td { padding: 10px; vertical-align: top; border-bottom: 1px solid var(--line); }
-    th { background: var(--inset); color: var(--muted); font-size: .82rem; }
-    tr:last-child td { border-bottom: 0; }
-    tr[data-candidate] { cursor: pointer; }
-    tr[data-candidate]:hover, tr[data-candidate]:focus-within { background: #232c29; }
-    .candidate { display: inline; padding: 0; border: 0; background: transparent; color: var(--text); font-weight: 700; text-align: left; white-space: normal; }
-    .candidate:hover { text-decoration: underline; }
-    .rank { white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .delta { margin-left: 5px; font-size: .8rem; }
-    tr[data-move="up"] { background: #203029; }
-    tr[data-move="down"] { background: #322629; }
-    tr[data-move="up"] .rank { box-shadow: inset 3px 0 var(--good); }
-    tr[data-move="down"] .rank { box-shadow: inset 3px 0 var(--bad); }
-    .requirements-change { margin-top: 13px; border-color: #5e513a; }
-    .score { min-width: 72px; font-variant-numeric: tabular-nums; }
-    progress { display: block; width: 65px; height: 7px; accent-color: var(--accent); margin-top: 4px; }
+    .event > .status { font: .8rem var(--mono); margin-top: 4px; }
+    .subtasks { gap: 4px; margin-top: 6px; }
+    .subtasks .pill { font-size: .7rem; padding: 1px 6px; }
+
+    /* Results */
+    .results-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 14px; }
+    .results-head h2 { font-size: 2rem; }
+    .cutoff { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .cutoff input[type="range"] { width: 170px; padding: 0; border: 0; background: none; accent-color: var(--accent-text); }
+    .cutoff output { font: 600 1.05rem var(--mono); color: var(--accent-text); min-width: 2.2ch; }
+    #cutoff-count { font: .82rem var(--mono); color: var(--text); }
+    #cutoff-count .muted { color: var(--faint); }
+    .table-wrap { overflow-x: auto; border-top: 1px solid var(--line-strong); }
+    table { border-collapse: collapse; width: 100%; min-width: 900px; text-align: left; }
+    th, td { padding: 12px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { font: 500 .68rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-bottom-color: var(--line-strong); padding-block: 10px; }
+    th:first-child, td:first-child { padding-left: 4px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tr[data-candidate] { cursor: pointer; transition: background .15s; }
+    tr[data-candidate]:hover, tr[data-candidate]:focus-within { background: var(--panel); }
+    tr[data-alert] td:first-child { box-shadow: inset 3px 0 var(--alert); }
+    .rank { width: 92px; white-space: nowrap; }
+    .rank-num { display: block; font: 400 2.5rem/0.95 var(--serif); color: var(--text); padding-left: 10px; }
+    tr[data-top] .rank-num { color: var(--accent-text); }
+    .delta { font: 600 .74rem var(--mono); }
+    .candidate { display: inline; padding: 0; border: 0; background: transparent; color: var(--text); font: 600 1.06rem/1.3 var(--sans); letter-spacing: 0; text-transform: none; text-align: left; white-space: normal; }
+    .candidate:hover { background: none; text-decoration: underline; text-decoration-color: var(--accent-text); text-underline-offset: 3px; }
+    .one-line { margin-top: 3px; font-size: .84rem; color: var(--muted); max-width: 46ch; }
+    .rec { margin-top: 5px; font: .72rem var(--mono); letter-spacing: .04em; color: var(--faint); text-transform: uppercase; }
+    .score { width: 180px; white-space: nowrap; }
+    .score-num { font: 500 1.4rem/1 var(--mono); }
+    .score-prev { font: .9rem var(--mono); color: var(--faint); margin-right: 2px; }
+    .score-prev + .score-num { margin-left: 2px; }
+    .bar { position: relative; height: 4px; width: 150px; margin-top: 9px; background: var(--line); }
+    .bar > span { position: absolute; inset: 0 auto 0 0; background: var(--text); transition: width .6s ease; }
+    .bar > i { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--accent); }
+    tr[data-top] .bar > span { background: var(--accent); }
+    tr:not([data-pass]) .bar > span { background: var(--faint); }
+    .count { display: block; margin-bottom: 6px; font: 500 .8rem var(--mono); color: var(--muted); }
     td .chips { gap: 4px; }
-    .answer { margin-top: 17px; }
-    .markdown { overflow-wrap: anywhere; }
-    .markdown > * + * { margin-block-start: 9px; }
-    .markdown ul, .markdown ol { margin-block-end: 0; padding-left: 24px; }
-    .markdown pre { white-space: pre-wrap; background: var(--inset); padding: 10px; }
+    td .pill { font-size: .7rem; padding: 1px 6px; }
+
+    .requirements-change { margin-bottom: 22px; border-top: 0; border-left: 2px solid var(--accent); padding: 4px 0 4px 14px; }
+    .requirements-change h3 { color: var(--accent-text); margin-bottom: 8px; }
+
+    /* Evidence matrix */
+    .matrix-section { margin-top: 36px; }
+    .matrix-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .matrix-head h2 { font-size: 1.6rem; }
+    .matrix-grid { display: grid; grid-template-columns: minmax(360px, 1.6fr) minmax(260px, 1fr); gap: 28px; align-items: start; }
+    table.matrix { min-width: 0; width: auto; }
+    .matrix th, .matrix td { padding: 0; border: 1px solid var(--line); text-align: center; vertical-align: middle; }
+    .matrix thead th { border-top: 0; padding: 0 6px 8px; vertical-align: bottom; max-width: 92px; letter-spacing: .04em; text-transform: none; font-size: .72rem; color: var(--muted); border-color: transparent transparent var(--line-strong); }
+    .matrix tbody th { text-align: left; padding: 0 14px 0 0; border-left: 0; white-space: nowrap; letter-spacing: 0; text-transform: none; font: 500 .9rem var(--sans); color: var(--text); }
+    .matrix tbody th .num { display: inline-block; width: 2ch; margin-right: 8px; font: .8rem var(--mono); color: var(--faint); }
+    .matrix td { width: 48px; height: 40px; }
+    .cell-yes { width: 100%; height: 100%; min-height: 40px; padding: 0; border: 0; border-radius: 0; color: var(--good); font: 600 1rem var(--mono); background: color-mix(in srgb, var(--good) 12%, transparent); }
+    .cell-yes:hover { background: color-mix(in srgb, var(--good) 24%, transparent); border: 0; }
+    .cell-yes[aria-pressed="true"] { background: var(--good); color: var(--accent-ink); }
+    .cell-no { color: var(--bad); font: 1rem var(--mono); opacity: .8; }
+    .cell-na { color: var(--faint); font: 1rem var(--mono); }
+    .evidence-quote { border-left: 2px solid var(--good); padding: 4px 0 6px 16px; min-height: 120px; }
+    .evidence-quote blockquote { margin: 8px 0 0; font: italic 400 1.45rem/1.3 var(--serif); color: var(--text); }
+    .evidence-quote blockquote::before { content: "\201C"; color: var(--good); }
+    .evidence-quote blockquote::after { content: "\201D"; color: var(--good); }
+    .evidence-quote .who { font: 500 .74rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .evidence-quote .who b { color: var(--good); font-weight: 600; }
+
+    .answer { margin-top: 40px; }
+    .answer > h3 { margin-bottom: 12px; }
+    .markdown { overflow-wrap: anywhere; max-width: 78ch; }
+    .markdown > * + * { margin-block-start: 10px; }
+    .markdown h3 { margin-top: 18px; color: var(--accent-text); }
+    .markdown ul, .markdown ol { margin-block-end: 0; padding-left: 22px; }
+    .markdown li + li { margin-top: 4px; }
+    .markdown li::marker { color: var(--faint); }
+    .markdown strong { color: var(--text); font-weight: 600; }
+    .markdown code { background: var(--inset); padding: 1px 4px; }
+    .markdown a { color: var(--accent-text); }
+    .markdown pre { white-space: pre-wrap; background: var(--inset); border: 1px solid var(--line); padding: 10px; font: .8rem var(--mono); }
     .markdown table { min-width: 0; font-size: .88rem; }
-    .markdown th, .markdown td { padding: 6px; }
+    .markdown th, .markdown td { padding: 6px 8px; }
+
     dialog {
       max-width: calc(100vw - 24px);
-      width: 480px;
+      width: 500px;
       max-height: calc(100dvh - 24px);
-      padding: 20px;
+      padding: 24px;
       background: var(--panel);
       color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: 0;
     }
-    dialog::backdrop { background: #080b0bc9; }
-    .field { margin-top: 12px; }
-    .dialog-actions { justify-content: flex-end; margin-top: 17px; }
-    #model-test-status { margin-top: 10px; }
+    dialog::backdrop { background: rgba(10, 13, 16, .6); }
+    .field { margin-top: 16px; }
+    .dialog-actions { justify-content: flex-end; margin-top: 20px; }
+    #model-test-status { margin-top: 12px; font: .82rem var(--mono); }
     #report-drawer {
-      width: min(590px, 100vw);
+      width: min(620px, 100vw);
       max-width: 100vw;
       max-height: 100dvh;
       height: 100dvh;
       margin: 0 0 0 auto;
-      border-radius: 0;
       border-width: 0 0 0 1px;
+      border-top: 0;
       padding: 0;
     }
-    #report-drawer .section-head { padding: 17px 20px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
-    #report-content { padding: 20px; }
+    #report-drawer[open] { animation: drawer .25s ease-out; }
+    @keyframes drawer { from { transform: translateX(24px); opacity: 0; } }
+    #report-drawer .section-head { padding: 20px 24px 16px; border-bottom: 1px solid var(--line-strong); border-top: 3px solid var(--accent); position: sticky; top: 0; background: var(--panel); }
+    #report-drawer h2 { font-size: 2rem; }
+    #report-content { padding: 22px 24px 40px; }
+    /* Explainers: a small "i" with a plain-words tooltip. */
+    .info { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; border: 1px solid currentColor; border-radius: 50%; font: italic 600 .62rem/1 var(--serif); text-transform: none; letter-spacing: 0; cursor: help; opacity: .7; vertical-align: 1px; }
+    .info:hover { opacity: 1; }
+    .hint { color: var(--muted); font-size: .84rem; margin-top: 6px; }
+    #tour-button { width: 32px; height: 32px; padding: 0; border-radius: 50%; font: 600 .95rem var(--serif); }
+
+    /* Empty state: how it works, in three steps. */
+    .howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 10px 0 18px; padding: 0; list-style: none; border-top: 1px solid var(--line-strong); max-width: 980px; }
+    .howto li { padding: 16px 20px 6px 0; }
+    .howto li + li { padding-left: 20px; border-left: 1px solid var(--line); }
+    .howto b { display: block; font: 400 2.4rem/1 var(--serif); color: var(--accent-text); margin-bottom: 8px; }
+    .howto strong { display: block; margin-bottom: 4px; }
+    .howto p { color: var(--muted); font-size: .92rem; }
+    .empty .actions { margin-top: 4px; }
+    .empty { max-width: 980px; }
+
+    /* Drag-and-drop zone for resumes. */
+    .dropzone { display: grid; gap: 2px; margin-top: 12px; padding: 14px; border: 1px dashed var(--line-strong); border-radius: 4px; text-align: center; color: var(--muted); font-size: .86rem; cursor: pointer; transition: border-color .15s, background .15s; }
+    .dropzone strong { color: var(--text); font-weight: 600; }
+    .dropzone:hover, .dropzone[data-over] { border-color: var(--accent-text); background: var(--accent-tint); }
+
+    /* Thin progress rail across the top while a run streams. */
+    #progress-rail { position: fixed; inset: 0 0 auto; height: 3px; z-index: 50; background: transparent; pointer-events: none; }
+    #progress-rail > span { display: block; height: 100%; width: 4%; background: var(--accent); transition: width .5s ease; }
+    #progress-rail::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); background-size: 30% 100%; background-repeat: no-repeat; animation: rail 1.4s linear infinite; mix-blend-mode: overlay; }
+    @keyframes rail { from { background-position: -30% 0; } to { background-position: 130% 0; } }
+
+    /* Skeleton rows while the agents work and no ranking exists yet. */
+    .skeleton { display: grid; gap: 14px; margin-top: 18px; }
+    .skeleton span { display: block; height: 34px; border-radius: 4px; background: linear-gradient(90deg, var(--inset) 30%, var(--raise) 50%, var(--inset) 70%); background-size: 300% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+    .skeleton span:nth-child(2) { width: 92%; } .skeleton span:nth-child(3) { width: 84%; } .skeleton span:nth-child(4) { width: 76%; }
+    @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+    /* Rank movement chip and shortlist stamp. */
+    .delta { display: inline-block; margin-left: 10px; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, currentColor 14%, transparent); animation: pop .45s cubic-bezier(.3,1.6,.5,1) .9s backwards; }
+    @keyframes pop { from { transform: scale(0); opacity: 0; } }
+    .stamp { display: inline-block; margin-left: 10px; padding: 1px 7px; border: 1.5px solid var(--accent-text); border-radius: 3px; color: var(--accent-text); font: 700 .66rem/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; transform: rotate(-4deg); vertical-align: 3px; animation: stamp .4s ease-out .6s backwards; }
+    @keyframes stamp { from { transform: rotate(-4deg) scale(1.8); opacity: 0; } }
+    tr[data-top] { background: var(--accent-tint); }
+
+    /* Guided tour */
+    .tour-target { position: relative; z-index: 61; outline: 2px solid var(--accent) !important; outline-offset: 4px; animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { outline-offset: 8px; outline-color: transparent; } }
+    #tour { position: fixed; z-index: 62; width: min(340px, calc(100vw - 24px)); padding: 16px 18px; background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); border-top: 3px solid var(--accent); border-radius: 4px; }
+    #tour h3 { margin: 4px 0 6px; font: 400 1.4rem/1.15 var(--serif); letter-spacing: 0; text-transform: none; color: var(--text); }
+    #tour p { color: var(--muted); font-size: .92rem; }
+    #tour .actions { justify-content: space-between; margin-top: 14px; }
+    #tour .kicker { color: var(--accent-text); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    @media (max-width: 1200px) { .matrix-grid { grid-template-columns: 1fr; } }
     @media (max-width: 1000px) { .trace-layout { grid-template-columns: 1fr; } }
-    @media (max-width: 750px) { main { grid-template-columns: 1fr; gap: 16px; padding-block-start: 16px; } }
+    @media (max-width: 760px) {
+      main { grid-template-columns: 1fr; }
+      .setup { position: static; border-right: 0; border-bottom: 1px solid var(--line-strong); padding-right: 0; }
+      .workspace { padding-left: 0; }
+    }
   </style>
 </head>
 <body>
+  <div id="progress-rail" hidden><span></span></div>
   <header class="masthead">
     <div class="head-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">≡</span>
-        <h1>Resume screening</h1>
+        <p class="kicker">Hiring desk <span aria-hidden="true">/</span> seven agents, one shortlist</p>
+        <h1>Resume <em>screening</em></h1>
       </div>
       <div class="actions">
         <div class="replays">
-          <label for="replays">Replays</label>
+          <label for="replays" class="kicker">Replays</label>
           <select id="replays" disabled><option value="">Loading runs…</option></select>
         </div>
         <span class="model" id="model-badge">Loading model</span>
-        <button type="button" id="open-model">⚙ Model settings</button>
+        <button type="button" id="open-model">Model settings</button>
+        <button type="button" id="tour-button" aria-label="Show the guided tour" title="Show the guided tour">?</button>
       </div>
     </div>
   </header>
   <main>
     <aside class="panel setup" aria-label="Screening setup">
       <section>
-        <h2>Resumes</h2>
+        <h2><span class="num">01</span>Resumes</h2>
         <div class="actions source-actions">
           <button type="button" id="load-sample">Load sample set</button>
           <button type="button" id="upload-button">Upload files</button>
           <input type="file" id="upload-files" accept=".pdf,.doc,.docx,.rtf,.odt,.txt,.md,.html,.htm,.png,.jpg,.jpeg,.webp,.zip" multiple hidden>
         </div>
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop resume files here or click to choose files">
+          <strong>Drop resumes here</strong>
+          <span>PDF, Word, text, images or a .zip</span>
+        </div>
         <p class="source-state status" id="resume-status" role="status">No resumes loaded</p>
       </section>
       <section>
-        <label class="label" for="job-description">Job description</label>
-        <textarea id="job-description" rows="7" placeholder="Paste the requirements for this role"></textarea>
+        <label class="label" for="job-description"><span class="num">02</span>Job description</label>
+        <textarea id="job-description" rows="8" placeholder="Paste the requirements for this role"></textarea>
       </section>
       <section>
-        <label class="label" for="task">Task</label>
+        <label class="label" for="task"><span class="num">03</span>Task</label>
         <textarea id="task" rows="3">Screen all candidates</textarea>
+        <p class="hint">Enter runs it · Shift+Enter adds a line. Try the second preset after a run to change the must-haves and watch the ranking move.</p>
         <div class="chips">
           <button type="button" class="chip" id="screen-task">Screen all candidates</button>
           <button type="button" class="chip" id="rerank-task" title="Change requirements: Kubernetes and AWS are now must-haves, drop Django. Rerank.">Require AWS and Kubernetes</button>
         </div>
         <div class="actions">
-          <button type="button" class="primary" id="run" disabled>▶ Run screening</button>
+          <button type="button" class="primary" id="run" disabled>Run screening</button>
           <button type="button" id="stop" disabled>Stop</button>
         </div>
         <p id="form-message" class="status" role="status"></p>
@@ -288,10 +474,13 @@
     <section class="panel workspace" aria-label="Screening workspace">
       <div class="workspace-head">
         <div class="section-head">
-          <h2>Screening workspace</h2>
+          <div>
+            <p class="kicker">Live console</p>
+            <h2>Screening workspace</h2>
+          </div>
           <div class="chips" id="run-badges">
             <span id="run-status" class="pill" role="status">Ready</span>
-            <span id="replay-status" class="pill warn" hidden>▶ Replay of a recorded run</span>
+            <span id="replay-status" class="pill warn" hidden>Replay of a recorded run</span>
             <span id="fallback-status" class="pill warn" hidden>Fixed pipeline fallback</span>
             <span id="critic-status" class="pill" hidden></span>
           </div>
@@ -303,36 +492,55 @@
       </div>
       <div id="trace-view" class="view" role="tabpanel" aria-labelledby="trace-tab">
         <div class="empty" id="trace-empty">
-          <span class="empty-mark" aria-hidden="true">◇</span>
-          <h3>No screening run yet</h3>
-          <p class="muted">Load resumes and run screening to see the plan and live activity.</p>
+          <span class="empty-mark">How it works</span>
+          <h3>Seven agents read every resume, rank them and show their evidence.</h3>
+          <ol class="howto">
+            <li><b>1</b><strong>Load resumes and a job description</strong><p>Use the sample set, or drop your own files on the left.</p></li>
+            <li><b>2</b><strong>The agents plan and screen</strong><p>Watch the plan tick off here while each agent calls its tools and a critic checks the result.</p></li>
+            <li><b>3</b><strong>Get a ranked shortlist</strong><p>Scores, quoted evidence and a report per candidate. Change the requirements to rerank.</p></li>
+          </ol>
+          <div class="actions">
+            <button type="button" class="primary" id="empty-start">Load the sample set</button>
+            <span class="muted">or pick a recorded run under Replays.</span>
+          </div>
         </div>
         <div class="trace-layout" id="trace-layout" hidden>
           <section class="inset">
-            <h3>Plan</h3>
+            <h3>Plan<span class="info" title="The orchestrator's plan for this task. Each step ticks off as the agent responsible finishes it.">i</span></h3>
             <p id="plan-empty" class="muted">Waiting for the plan…</p>
             <ol id="plan" class="plan"></ol>
-            <p id="trace-usage" class="run-usage" role="status" hidden><span aria-hidden="true">⚡</span><span></span></p>
+            <div id="trace-usage" class="run-usage" role="status" title="What this run cost: calls to the language model, tokens read and written, and seconds elapsed." hidden><span hidden></span><span></span></div>
           </section>
           <section class="inset">
-            <h3>Timeline</h3>
+            <h3>Timeline<span class="info" title="Everything the agents do, in order. The coloured rule shows which agent acted; hover a lane name to see what that agent does. Tool calls open to show their inputs.">i</span></h3>
             <div id="timeline"></div>
           </section>
         </div>
       </div>
       <div id="results-view" class="view" role="tabpanel" aria-labelledby="results-tab" hidden>
-        <p id="results-usage" class="run-usage" role="status" hidden><span aria-hidden="true">⚡</span><span></span></p>
+        <div id="results-usage" class="run-usage" role="status" title="What this run cost: calls to the language model, tokens read and written, and seconds elapsed." hidden><span hidden></span><span></span></div>
         <section class="inset requirements-change" id="requirements-change" hidden>
-          <h3>Requirements changed</h3>
+          <h3>Requirements changed: new must-haves</h3>
           <div id="new-requirements" aria-label="New must-haves"></div>
         </section>
         <div id="results-empty" class="empty">
+          <span class="empty-mark">Awaiting ranking</span>
           <h3>No candidates ranked yet</h3>
           <p class="muted">Rankings appear here when the ranking agent finishes.</p>
+          <div class="skeleton" id="results-skeleton" hidden aria-hidden="true"><span></span><span></span><span></span><span></span></div>
         </div>
         <div id="results-content" hidden>
-          <div class="section-head">
-            <h3>Ranked candidates</h3>
+          <div class="results-head">
+            <div>
+              <p class="kicker">Ranking agent output</p>
+              <h2>Ranked candidates</h2>
+            </div>
+            <div class="cutoff">
+              <label for="cutoff" class="kicker">Shortlist cutoff<span class="info" title="Hide candidates scoring below this. The tick on each score bar marks the cutoff.">i</span></label>
+              <input type="range" id="cutoff" min="0" max="100" step="5" value="70">
+              <output id="cutoff-value" for="cutoff">70</output>
+              <span id="cutoff-count" role="status"></span>
+            </div>
             <div class="actions" id="export-links" hidden>
               <a class="button" id="export-json" download>Export JSON</a>
               <a class="button" id="export-csv" download>Export CSV</a>
@@ -341,11 +549,21 @@
           <div class="table-wrap" tabindex="0" aria-label="Candidate rankings">
             <table>
               <thead>
-                <tr><th scope="col">Rank</th><th scope="col">Candidate</th><th scope="col">Score</th><th scope="col">Matched must-haves</th><th scope="col">Missing must-haves</th><th scope="col">Missing data and flags</th></tr>
+                <tr><th scope="col">Rank</th><th scope="col">Candidate</th><th scope="col">Score<span class="info" title="0 to 100: must-haves 60, nice-to-haves 15, relevant years 15, education 10, minus penalties. Hover a score bar for this candidate's breakdown.">i</span></th><th scope="col">Matched must-haves</th><th scope="col">Missing must-haves</th><th scope="col">Missing data and flags<span class="info" title="Dashed badges: information the resume does not give (for example contact details). Red: a resume that tried to instruct the AI.">i</span></th></tr>
               </thead>
               <tbody id="rankings"></tbody>
             </table>
           </div>
+          <section class="matrix-section" id="evidence-section" hidden>
+            <div class="matrix-head">
+              <h2>Evidence matrix</h2>
+              <span class="kicker">Top 5 × must-haves · click a ✓ to read the line from the resume that proves it</span>
+            </div>
+            <div class="matrix-grid">
+              <div class="table-wrap"><table class="matrix" id="evidence-matrix"></table></div>
+              <div class="evidence-quote" id="evidence-quote" aria-live="polite"><p class="who">No cell selected</p><p class="muted" style="margin-top:8px">Every ✓ is backed by a line quoted from the resume.</p></div>
+            </div>
+          </section>
         </div>
         <section class="inset answer" id="answer-panel" hidden>
           <h3>Final answer</h3>
@@ -354,6 +572,15 @@
       </div>
     </section>
   </main>
+  <div id="tour" role="dialog" aria-modal="false" aria-labelledby="tour-title" hidden>
+    <p class="kicker" id="tour-step"></p>
+    <h3 id="tour-title"></h3>
+    <p id="tour-text"></p>
+    <div class="actions">
+      <button type="button" id="tour-skip">Skip tour</button>
+      <button type="button" class="primary" id="tour-next">Next</button>
+    </div>
+  </div>
   <dialog id="model-dialog" aria-labelledby="model-title">
     <form id="model-form">
       <div class="section-head">
@@ -387,7 +614,10 @@
   </dialog>
   <dialog id="report-drawer" aria-labelledby="report-title">
     <div class="section-head">
-      <h2 id="report-title">Candidate report</h2>
+      <div>
+        <p class="kicker">Report agent</p>
+        <h2 id="report-title">Candidate report</h2>
+      </div>
       <form method="dialog"><button aria-label="Close candidate report">✕</button></form>
     </div>
     <div id="report-content" class="markdown"></div>
@@ -436,6 +666,16 @@
       orchestrator: "Orchestrator", jd: "Job description", extraction: "Extraction",
       matching: "Matching", ranking: "Ranking", report: "Reports", critic: "Critic"
     };
+    // One line per agent, shown when hovering its lane in the timeline.
+    const agentDescriptions = {
+      orchestrator: "Plans the work, decides which agent to call next and replans if a step fails.",
+      jd: "Reads the job description and turns it into must-have and nice-to-have requirements.",
+      extraction: "Reads each resume file and pulls out skills, experience, education and contact details.",
+      matching: "Checks every must-have against each resume and quotes the line that proves it. Names are hidden from it.",
+      ranking: "Scores each candidate from 0 to 100 with a fixed formula and sorts them.",
+      report: "Writes a short report per candidate, citing the resume.",
+      critic: "Double-checks the reports against the evidence and asks for a revision if a claim is unsupported."
+    };
     const toolAgents = {
       parse_job_description: "jd", update_requirements: "jd", extract_profiles: "extraction",
       match_skills: "matching", rank_candidates: "ranking", write_reports: "report"
@@ -454,6 +694,9 @@
     let activeCandidate = null;
     let serverModel = "";
     let settings = readSettings();
+    let mustHaves = [];          // latest must-have list, used for the evidence matrix columns
+    let runStartedAt = 0;        // performance.now() at the start of the current run, for timeline offsets
+    let pendingMoves = false;    // rank changes waiting to be animated once the results view is visible
 
     function element(tag, className, value) {
       const node = document.createElement(tag);
@@ -649,10 +892,7 @@
     byId("upload-files").onchange = event => {
       const files = [...event.target.files];
       event.target.value = "";
-      if (!files.length) return;
-      const body = new FormData();
-      for (const file of files) body.append("files", file);
-      loadSource("/api/upload", {method: "POST", body}, "Uploaded");
+      uploadFiles(files);
     };
     byId("screen-task").onclick = () => {
       if (session?.jd_changed && jd.value === session.jd_changed) jd.value = session.jd;
@@ -675,6 +915,7 @@
         byId(name + "-view").hidden = !active;
         if (active && focus) tab.focus();
       }
+      if (view === "results") animateMoves();
     }
 
     for (const [name, alternate] of [["trace", "results"], ["results", "trace"]]) {
@@ -695,9 +936,12 @@
       rows = [];
       subtaskBatch = null;
       activeCandidate = null;
+      mustHaves = [];
+      pendingMoves = false;
       if (reportDrawer.open) reportDrawer.close();
-      for (const id of ["plan", "timeline", "rankings", "answer", "result-count", "new-requirements"]) byId(id).replaceChildren();
-      for (const id of ["trace-layout", "results-content", "answer-panel", "fallback-status", "critic-status", "export-links", "replay-status", "requirements-change", "trace-usage", "results-usage"]) byId(id).hidden = true;
+      for (const id of ["plan", "timeline", "rankings", "answer", "result-count", "new-requirements", "evidence-matrix"]) byId(id).replaceChildren();
+      resetEvidenceQuote();
+      for (const id of ["trace-layout", "results-content", "answer-panel", "fallback-status", "critic-status", "export-links", "replay-status", "requirements-change", "trace-usage", "results-usage", "evidence-section"]) byId(id).hidden = true;
       for (const id of ["trace-empty", "plan-empty", "results-empty"]) byId(id).hidden = false;
     }
 
@@ -711,13 +955,20 @@
       const tokens = (event.prompt_tokens || 0) + (event.completion_tokens || 0);
       const seconds = Math.max(0, Math.round(event.seconds || 0));
       const time = seconds >= 60 ? Math.floor(seconds / 60) + "m " + (seconds % 60) + "s" : seconds + "s";
-      const stats = [calls + (calls === 1 ? " model call" : " model calls"), compactNumber.format(tokens).toLowerCase() + " tokens", time];
-      if (event.rate_limit_waits > 0) stats.push("waited for rate limit ×" + event.rate_limit_waits);
+      const stats = [["Model calls", calls], ["Tokens", compactNumber.format(tokens).toLowerCase()], ["Elapsed", time]];
+      if (event.rate_limit_waits > 0) stats.push(["Rate-limit waits", event.rate_limit_waits, "wait"]);
       for (const id of ["trace-usage", "results-usage"]) {
         const strip = byId(id);
-        strip.lastElementChild.textContent = stats.join(" · ");
+        strip.lastElementChild.replaceChildren(...stats.map(([label, value, tone]) => usageStat(label, value, tone)));
+        strip.lastElementChild.className = "run-usage";
         strip.hidden = false;
       }
+    }
+
+    function usageStat(label, value, tone) {
+      const stat = element("span", tone ? "stat " + tone : "stat");
+      stat.append(element("span", "", label), element("b", "", value));
+      return stat;
     }
 
     function renderPlan(plan) {
@@ -744,13 +995,33 @@
       icon.textContent = {running: "…", done: "✓", failed: "✕", skipped: "–"}[status] || "–";
       icon.dataset.status = status;
       icon.title = status;
+      updateProgress();
+    }
+
+    // Progress rail: share of plan steps finished, with a small floor so the rail is visible at once.
+    function updateProgress() {
+      const icons = [...steps.values()];
+      const finished = icons.filter(icon => ["done", "failed", "skipped"].includes(icon.dataset.status)).length;
+      const share = icons.length ? finished / icons.length : 0;
+      byId("progress-rail").firstElementChild.style.width = Math.max(4, share * 100) + "%";
     }
 
     function eventCard(agent, title) {
       subtaskBatch = null;
       const card = element("article", "event");
       card.dataset.lane = agent || "orchestrator";
-      card.append(element("div", "lane", title || agentNames[agent] || agent || "Orchestrator"));
+      const lane = element("div", "lane");
+      // Offset from the run start, so judges can see how long each agent took.
+      const offset = runStartedAt ? "+" + ((performance.now() - runStartedAt) / 1000).toFixed(1) + "s" : "";
+      const name = element("span", "", title || agentNames[agent] || agent || "Orchestrator");
+      const about = agentDescriptions[agent || "orchestrator"];
+      if (about) {
+        const info = element("span", "info", "i");
+        info.title = (agentNames[agent || "orchestrator"] || "") + " agent: " + about;
+        name.append(info);
+      }
+      lane.append(name, element("time", "", offset));
+      card.append(lane);
       timeline.append(card);
       return card;
     }
@@ -759,7 +1030,7 @@
       const card = eventCard(toolAgents[event.tool], "Tool call");
       const details = element("details", "tool");
       const title = element("summary");
-      title.append(element("code", "", event.tool), document.createTextNode(" · "), element("span", "muted", "Running"));
+      title.append(element("code", "", event.tool), element("span", "muted", "Running"));
       details.append(title, element("pre", "", JSON.stringify(event.args ?? {}, null, 2)));
       card.append(details);
       calls.set(event.call_id, {card, title});
@@ -768,7 +1039,7 @@
     function renderToolResult(event) {
       const call = calls.get(event.call_id);
       const card = call?.card || eventCard(toolAgents[event.tool], event.tool);
-      const result = (event.ok ? "✓" : "✕") + (event.ms == null ? "" : " " + event.ms + " ms");
+      const result = (event.ok ? "OK" : "ERROR") + (event.ms == null ? "" : " · " + event.ms + " ms");
       const badge = pill(result, event.ok ? "good" : "bad");
       if (call) {
         call.title.lastChild.replaceWith(badge);
@@ -794,10 +1065,54 @@
       const group = element("div", "chips");
       for (const item of items || []) {
         const text = typeof item === "string" ? item : item.skill;
-        group.append(pill(text, tone, item.evidence));
+        const detail = typeof item === "string"
+          ? (tone === "warn" ? "Not found in the resume: " + item + ". The score takes a small penalty." : tone === "bad" ? "No evidence of " + item + " in the resume." : "")
+          : item.evidence ? "Resume says: “" + item.evidence + "”" : "";
+        group.append(pill(text, tone, detail));
       }
       if (!group.childElementCount) group.append(element("span", "muted", "—"));
       return group;
+    }
+
+    function flagBadges(flags) {
+      const group = element("div", "chips");
+      for (const flag of flags || []) {
+        // A prompt-injection attempt in a resume is the one flag that must stand out.
+        const injection = /injection/i.test(flag);
+        group.append(pill(injection ? "Prompt injection attempt" : flag, injection ? "alert" : "", flag));
+      }
+      return group;
+    }
+
+    function skillName(item) {
+      return typeof item === "string" ? item : item?.skill || "";
+    }
+
+    function scoreCell(row) {
+      const score = element("td", "score");
+      const line = element("div");
+      if (row.prev_score != null && Math.round(row.prev_score) !== Math.round(row.score)) {
+        line.append(element("span", "score-prev", Math.round(row.prev_score) + " →"));
+      }
+      const number = element("span", "score-num", Math.round(row.score));
+      number.dataset.from = row.prev_score != null ? Math.round(row.prev_score) : 0;
+      number.dataset.to = Math.round(row.score);
+      line.append(number);
+      const parts = row.score_breakdown || {};
+      score.title = "Score " + Math.round(row.score) + " = must-haves " + (parts.must_have ?? "?") + " + nice-to-haves " + (parts.nice_to_have ?? "?")
+        + " + years " + (parts.years ?? "?") + " + education " + (parts.education ?? "?")
+        + (parts.missing_contact_penalty ? " − missing-contact penalty " + parts.missing_contact_penalty : "")
+        + (parts.irrelevant_cap ? " (capped: experience not relevant to the role)" : "");
+      const bar = element("div", "bar");
+      bar.setAttribute("role", "img");
+      bar.setAttribute("aria-label", "Score " + Math.round(row.score) + " of 100");
+      const fill = element("span");
+      fill.style.width = Math.max(0, Math.min(100, row.score)) + "%";
+      const cutoffMark = element("i");
+      cutoffMark.style.left = cutoffValue() + "%";
+      bar.append(fill, cutoffMark);
+      score.append(line, bar);
+      return score;
     }
 
     function renderCandidates(candidates) {
@@ -813,12 +1128,17 @@
       for (const row of rows) {
         const tr = element("tr");
         tr.dataset.candidate = row.id;
-        const rank = element("td", "rank", row.rank);
+        tr.dataset.score = row.score;
+        if (row.rank === 1) tr.dataset.top = "";
+        const rank = element("td", "rank");
+        rank.append(element("span", "rank-num", row.rank));
         if (row.prev_rank != null && row.prev_rank !== row.rank) {
           const change = row.prev_rank - row.rank;
           const direction = change > 0 ? "up" : "down";
           tr.dataset.move = direction;
-          const delta = element("span", "delta " + (change > 0 ? "good-text" : "bad-text"), (change > 0 ? "▲" : "▼") + Math.abs(change));
+          tr.dataset.prevRank = row.prev_rank;
+          pendingMoves = true;
+          const delta = element("span", "delta " + (change > 0 ? "good-text" : "bad-text"), (change > 0 ? "▲ " : "▼ ") + Math.abs(change));
           delta.title = "Moved " + direction + " from rank " + row.prev_rank;
           rank.append(delta);
         }
@@ -827,25 +1147,159 @@
         button.type = "button";
         if (row.one_line) button.title = row.one_line;
         candidate.append(button);
-        const score = element("td", "score", Math.round(row.score) + "%");
-        const bar = element("progress");
-        bar.max = 100;
-        bar.value = row.score;
-        bar.setAttribute("aria-label", "Candidate score");
-        score.append(bar);
+        if (row.rank === 1) candidate.append(element("span", "stamp", "Shortlist"));
+        if (row.one_line) candidate.append(element("p", "one-line", row.one_line));
+        if (row.recommendation) candidate.append(element("p", "rec", row.recommendation));
+        const matchedCount = (row.must_have_matched || []).length;
+        const totalCount = matchedCount + (row.must_have_missing || []).length;
         const matched = element("td");
+        if (totalCount) matched.append(element("span", "count", matchedCount + "/" + totalCount));
         matched.append(listBadges(row.must_have_matched, "good"));
         const missing = element("td");
         missing.append(listBadges(row.must_have_missing, "bad"));
         const flags = element("td");
         if (row.missing_fields?.length || !row.flags?.length) flags.append(listBadges(row.missing_fields, "warn"));
-        if (row.flags?.length) flags.append(listBadges(row.flags, ""));
-        tr.append(rank, candidate, score, matched, missing, flags);
+        if (row.flags?.length) flags.append(flagBadges(row.flags));
+        if ((row.flags || []).some(flag => /injection/i.test(flag))) tr.dataset.alert = "injection";
+        tr.append(rank, candidate, scoreCell(row), matched, missing, flags);
         tr.onclick = () => openReport(row);
         batch.append(tr);
       }
       byId("rankings").append(batch);
+      pendingMoves = rows.length > 0;
+      applyCutoff();
+      renderMatrix();
       if (activeCandidate) renderOpenReport();
+      animateMoves();
+    }
+
+    function cutoffValue() {
+      return Number(byId("cutoff").value) || 0;
+    }
+
+    // Shortlist cutoff: hide rows below the chosen score and say how many remain.
+    function applyCutoff() {
+      const cutoff = cutoffValue();
+      byId("cutoff-value").textContent = cutoff;
+      let shown = 0;
+      for (const tr of byId("rankings").children) {
+        const pass = Number(tr.dataset.score) >= cutoff;
+        tr.hidden = !pass;
+        if (pass) {
+          tr.dataset.pass = "";
+          shown++;
+        } else {
+          delete tr.dataset.pass;
+        }
+        const mark = tr.querySelector(".bar > i");
+        if (mark) mark.style.left = cutoff + "%";
+      }
+      const count = byId("cutoff-count");
+      count.replaceChildren(document.createTextNode(shown + (shown === 1 ? " candidate" : " candidates") + " at or above " + cutoff));
+      const hidden = rows.length - shown;
+      if (hidden) count.append(element("span", "muted", " · " + hidden + " hidden"));
+    }
+    byId("cutoff").oninput = applyCutoff;
+
+    // Slide each moved row from its previous position to its new one (FLIP),
+    // only once the results table is visible so positions can be measured.
+    function animateMoves() {
+      if (!pendingMoves || byId("results-view").hidden || byId("results-content").hidden) return;
+      pendingMoves = false;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const visible = [...byId("rankings").children].filter(tr => !tr.hidden);
+      for (const number of byId("rankings").querySelectorAll(".score-num")) countUp(number);
+      const topOf = new Map(visible.map(tr => [Number(tr.querySelector(".rank-num").textContent), tr.offsetTop]));
+      for (const tr of visible) {
+        if (!tr.dataset.prevRank) continue;
+        const from = topOf.get(Number(tr.dataset.prevRank));
+        if (from == null) continue;
+        tr.animate([{transform: "translateY(" + (from - tr.offsetTop) + "px)", background: "var(--raise)"}, {transform: "none"}],
+          {duration: 900, delay: 200, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards"});
+      }
+    }
+
+    // Score numbers count up quickly from the previous score (or zero) to the new one.
+    function countUp(number) {
+      const from = Number(number.dataset.from) || 0;
+      const to = Number(number.dataset.to) || 0;
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / 700);
+        number.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function resetEvidenceQuote() {
+      byId("evidence-quote").replaceChildren(element("p", "who", "No cell selected"), element("p", "muted", "Every ✓ is backed by a line quoted from the resume."));
+    }
+
+    // Evidence matrix: top 5 candidates × must-haves; each ✓ reveals the quoted resume line.
+    function renderMatrix() {
+      const table = byId("evidence-matrix");
+      table.replaceChildren();
+      resetEvidenceQuote();
+      const top = [...rows].sort((a, b) => a.rank - b.rank).slice(0, 5);
+      const skills = [...mustHaves];
+      for (const row of top) {
+        for (const item of [...(row.must_have_matched || []), ...(row.must_have_missing || [])]) {
+          const name = skillName(item);
+          if (name && !skills.some(skill => skill.toLowerCase() === name.toLowerCase())) skills.push(name);
+        }
+      }
+      byId("evidence-section").hidden = !top.length || !skills.length;
+      if (!top.length || !skills.length) return;
+
+      const head = table.createTHead().insertRow();
+      head.append(element("th", "", ""));
+      for (const skill of skills) {
+        const th = element("th", "", skill);
+        th.scope = "col";
+        head.append(th);
+      }
+      const body = table.createTBody();
+      for (const row of top) {
+        const tr = body.insertRow();
+        const name = element("th");
+        name.scope = "row";
+        name.append(element("span", "num", row.rank), document.createTextNode(row.name || row.id));
+        tr.append(name);
+        for (const skill of skills) {
+          const td = tr.insertCell();
+          const same = item => skillName(item).toLowerCase() === skill.toLowerCase();
+          const hit = (row.must_have_matched || []).find(same);
+          if (hit) {
+            const cell = element("button", "cell-yes", "✓");
+            cell.type = "button";
+            cell.setAttribute("aria-pressed", "false");
+            cell.setAttribute("aria-label", (row.name || row.id) + " has " + skill + ": show evidence");
+            if (hit.evidence) cell.title = hit.evidence;
+            cell.onclick = () => showEvidence(cell, row, skill, hit.evidence);
+            td.append(cell);
+          } else if ((row.must_have_missing || []).some(same)) {
+            const miss = element("span", "cell-no", "✗");
+            miss.title = (row.name || row.id) + " is missing " + skill;
+            td.append(miss);
+          } else {
+            td.append(element("span", "cell-na", "·"));
+          }
+        }
+      }
+    }
+
+    function showEvidence(cell, row, skill, evidence) {
+      for (const other of byId("evidence-matrix").querySelectorAll('[aria-pressed="true"]')) other.setAttribute("aria-pressed", "false");
+      cell.setAttribute("aria-pressed", "true");
+      const who = element("p", "who");
+      who.append(document.createTextNode((row.name || row.id) + " · "), element("b", "", skill));
+      const quote = element("blockquote", "", evidence || "Matched, but no quote was recorded.");
+      const more = element("button", "", "Open full report");
+      more.type = "button";
+      more.style.marginTop = "14px";
+      more.onclick = () => openReport(row);
+      byId("evidence-quote").replaceChildren(who, quote, more);
     }
 
     function appendInline(node, line) {
@@ -993,6 +1447,7 @@
         case "jd": {
           run.requirements = event.requirements;
           const mustHave = run.requirements?.must_have || [];
+          mustHaves = mustHave;
           if (!run.replayId && session) {
             const previous = session.requirements?.must_have;
             if (previous && JSON.stringify([...previous].sort()) !== JSON.stringify([...mustHave].sort())) {
@@ -1014,10 +1469,12 @@
           break;
         case "critique": {
           const pass = event.verdict === "pass";
-          const label = pass ? "Critic passed" : "Critic requested revision";
+          const skipped = event.verdict === "skipped";
+          const label = pass ? "Critic passed" : skipped ? "Critic skipped" : "Critic requested revision";
           const status = byId("critic-status");
           status.textContent = label;
-          status.className = pass ? "pill good" : "pill warn";
+          status.className = pass ? "pill good" : skipped ? "pill" : "pill warn";
+          status.title = "The critic agent re-reads the reports against the evidence. " + (event.notes || "");
           status.hidden = false;
           eventCard("critic", label).append(element("p", "", event.notes));
           break;
@@ -1080,6 +1537,10 @@
       controller = new AbortController();
       syncControls();
       resetWorkspace();
+      runStartedAt = performance.now();
+      byId("progress-rail").hidden = false;
+      updateProgress();
+      byId("results-skeleton").hidden = false;
       showTrace();
       selectView("trace");
       const run = {replayId, requirements: null, requirementsChanged: false};
@@ -1117,6 +1578,8 @@
         }
       } finally {
         controller = null;
+        byId("progress-rail").hidden = true;
+        byId("results-skeleton").hidden = true;
         syncControls();
         if (body) loadReplays();
       }
@@ -1132,6 +1595,92 @@
       if (replaySelect.value) streamRun({replayId: replaySelect.value});
     };
     stopButton.onclick = () => controller?.abort();
+
+    // Drag-and-drop zone: sends dropped files through the same upload route as the file picker.
+    const dropzone = byId("dropzone");
+    function uploadFiles(files) {
+      if (!files.length || controller || sourceLoading) return;
+      const body = new FormData();
+      for (const file of files) body.append("files", file);
+      loadSource("/api/upload", {method: "POST", body}, "Uploaded");
+    }
+    dropzone.onclick = () => byId("upload-files").click();
+    dropzone.onkeydown = event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        byId("upload-files").click();
+      }
+    };
+    dropzone.ondragover = event => {
+      event.preventDefault();
+      dropzone.dataset.over = "";
+    };
+    dropzone.ondragleave = () => delete dropzone.dataset.over;
+    dropzone.ondrop = event => {
+      event.preventDefault();
+      delete dropzone.dataset.over;
+      uploadFiles([...event.dataTransfer.files]);
+    };
+    // Dropping a file anywhere else would make the browser navigate away from the console.
+    window.addEventListener("dragover", event => event.preventDefault());
+    window.addEventListener("drop", event => event.preventDefault());
+
+    byId("empty-start").onclick = () => byId("load-sample").click();
+
+    // Enter in the task box runs the screening; Shift+Enter still adds a new line.
+    task.onkeydown = event => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (!runButton.disabled) runButton.click();
+      }
+    };
+
+    // First-visit guided tour: highlights one control per step; remembered in localStorage.
+    const tourKey = "screening-tour-seen";
+    const tourSteps = [
+      {target: "load-sample", title: "Start with resumes", text: "Load the sample set of 18 resumes and a job description, or drop your own files just below."},
+      {target: "open-model", title: "Choose the model", text: "Optional. The server already has a model; here you can switch provider, paste a key and test the connection."},
+      {target: "run", title: "Run the screening", text: "The agents plan the work, read every resume and rank the candidates. The live trace shows each step as it happens."},
+      {target: "results-tab", title: "Read the shortlist, then change your mind", text: "Results ranks everyone with quoted evidence. Pick \u201cRequire AWS and Kubernetes\u201d and run again: the agents rerank and rows move."}
+    ];
+    let tourIndex = -1;
+    function showTourStep(index) {
+      document.querySelector(".tour-target")?.classList.remove("tour-target");
+      tourIndex = index;
+      const step = tourSteps[index];
+      const panel = byId("tour");
+      if (!step) {
+        panel.hidden = true;
+        try { localStorage.setItem(tourKey, "1"); } catch {}
+        return;
+      }
+      const target = byId(step.target);
+      target.classList.add("tour-target");
+      target.scrollIntoView({block: "nearest"});
+      byId("tour-step").textContent = "Step " + (index + 1) + " of " + tourSteps.length;
+      byId("tour-title").textContent = step.title;
+      byId("tour-text").textContent = step.text;
+      byId("tour-next").textContent = index === tourSteps.length - 1 ? "Done" : "Next";
+      panel.hidden = false;
+      // Place the card under the target, kept inside the window.
+      const box = target.getBoundingClientRect();
+      const width = panel.offsetWidth;
+      const height = panel.offsetHeight;
+      const below = box.bottom + 14 + height < window.innerHeight;
+      panel.style.top = (below ? box.bottom + 14 : Math.max(12, box.top - height - 14)) + "px";
+      panel.style.left = Math.min(window.innerWidth - width - 12, Math.max(12, box.left)) + "px";
+      byId("tour-next").focus();
+    }
+    byId("tour-next").onclick = () => showTourStep(tourIndex + 1);
+    byId("tour-skip").onclick = () => showTourStep(tourSteps.length);
+    byId("tour-button").onclick = () => showTourStep(0);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !byId("tour").hidden) showTourStep(tourSteps.length);
+    });
+    window.addEventListener("resize", () => { if (!byId("tour").hidden) showTourStep(tourIndex); });
+    let tourSeen = false;
+    try { tourSeen = Boolean(localStorage.getItem(tourKey)); } catch {}
+    if (!tourSeen) setTimeout(() => showTourStep(0), 600);
 
     requestJson("/healthz").then(result => {
       serverModel = result.model;
