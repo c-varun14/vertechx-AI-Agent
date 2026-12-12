@@ -1,3 +1,61 @@
-# vertechx-AI-Agent
+# vertechx-AI-Agent: multi-agent resume screening
 
-Built live at the event.
+A team of AI agents screens 10–20 resumes against a job description. It extracts structured
+information, matches skills to the requirements with evidence, ranks candidates and writes an
+evaluation report for each one. When the requirements change, it reranks without re-reading
+every resume. You can watch every step live: the plan, each agent's tool calls, the critic's verdict.
+
+Works with **any OpenAI-compatible model**: Claude, Gemini, Grok, OpenAI, OpenRouter, Groq or a
+local server. Pick the provider and paste a key in the UI's model settings.
+
+## The agents
+
+| Agent | Job | What the model does vs what code does |
+|---|---|---|
+| Orchestrator | Plans the run and chooses which agent (tool) to call next, stating why | Model plans and calls tools; at most 12 tool calls per run |
+| JD Agent | Job description → must-haves, nice-to-haves, min years, education; applies requirement changes | Model reads; code normalises |
+| Extraction Agent | One parallel job per resume → fixed schema (contacts, education, experience with dates, skills, certifications) | Model reads; **code** verifies email/phone appear in the text, computes years from dates (overlaps merged) and flags **missing fields** |
+| Matching Agent | Requirement-by-requirement match, each with a **verbatim quote** from the resume | Model judges; **code** drops any quote that isn't really in the resume and adds alias hits (k8s → Kubernetes) |
+| Ranking Agent | Orders candidates | **Code**: fixed weighted score (must-haves 50, nice-to-haves 15, relevant years 20, education 10, −2 per missing contact field up to −5, irrelevant careers capped at 15). Model writes the one-line rationale |
+| Report Agent | Evaluation report per candidate | **Code** fills the facts table (rank, score, evidence, missing info); model writes the narrative from that record only |
+| Critic | Checks every report against the candidate's record | Flags unsupported claims; flagged reports are rewritten once and checked again |
+
+Anything the judges can check objectively (missing fields, years, the score and the order) comes from
+code, so it is reproducible and can't be hallucinated.
+
+## Run it
+
+```bash
+uv sync
+cp .env.example .env   # set LLM_BASE_URL, LLM_API_KEY, LLM_MODEL (or set them in the UI)
+uv run uvicorn app.main:app --port 8000
+```
+Open http://localhost:8000, click **Load sample set** (or upload PDF/DOCX/TXT/MD resumes and a JD),
+then **Run**. To rerank, use the "Change requirements…" chip or type a change in plain words.
+
+| Provider | Base URL |
+|---|---|
+| OpenAI | `https://api.openai.com/v1` |
+| Anthropic Claude | `https://api.anthropic.com/v1/` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai/` |
+| xAI Grok | `https://api.x.ai/v1` |
+| OpenRouter | `https://openrouter.ai/api/v1` |
+| Groq | `https://api.groq.com/openai/v1` |
+
+Robustness across providers: if a provider rejects an optional parameter (`response_format`,
+`temperature`…), the call is retried without it. JSON is parsed from fenced or chatty replies, with one repair retry.
+A required `why` argument on every tool makes each model state its reasoning. If a model can't do native tool calling,
+the run switches to the fixed pipeline order and says so in the trace.
+
+## API
+
+- `POST /api/sample`, `POST /api/upload` → a session with the resumes loaded
+- `POST /api/run {session_id, task, jd?, llm?}` → live event stream (plan, thought, tool_call, tool_result, subtask, jd, candidates, report, critique, final)
+- `GET /api/export/{session_id}.json|.csv`: structured results for grading
+- `GET /api/runs`, `GET /api/replay/{run_id}`: replay a recorded run
+- `POST /api/test-model`, `GET /healthz`
+
+## Sample data
+
+`data/sample/` contains 16 resumes (strong, partial, missing information, irrelevant careers), the JD,
+a changed JD and our hand-labelled ground truth. `eval/score.py` scores an export against it.
