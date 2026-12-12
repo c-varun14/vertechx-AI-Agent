@@ -27,6 +27,8 @@ Complete the user's task by calling the tools, following the plan. Rules:
 - If a tool fails, read its message and fix the cause (e.g. run the missing earlier step), or explain.
 - A full screening is: parse_job_description → extract_profiles → match_skills → rank_candidates → write_reports.
 - For changed requirements: update_requirements → match_skills → rank_candidates → write_reports.
+- Don't call get_candidate to spot-check your own results (the Critic reviews every report after you);
+  use it only when the user asks about a specific candidate.
 - When everything is done, reply WITHOUT tool calls with 2-3 sentences summarising the outcome
   (top candidates, notable gaps, missing information). Never invent numbers.
 
@@ -66,6 +68,8 @@ class Run:
         self.steps: list[dict] = []
         self.step_status: dict = {}
         self.tool_calls = 0
+        self.started = time.monotonic()
+        self.usage = llm.start_usage()
 
     # ------------------------------------------------------------ plan
 
@@ -114,7 +118,11 @@ class Run:
         await self.emit({"type": "tool_result", "call_id": call_id, "tool": name, "ok": result["ok"],
                          "summary": result["summary"], "ms": ms})
         await self.finish_step(step_id, result["ok"])
+        await self.emit_usage()
         return result
+
+    async def emit_usage(self) -> None:
+        await self.emit({"type": "usage", **self.usage, "seconds": round(time.monotonic() - self.started, 1)})
 
     # ------------------------------------------------------------ executor loop
 
@@ -263,6 +271,7 @@ class Run:
         for step in self.steps:
             if self.step_status.get(step["id"]) is None:
                 await self.emit({"type": "step_done", "step_id": step["id"], "status": "skipped"})
+        await self.emit_usage()
         await self.emit({"type": "final", "answer_markdown": self.final_answer(summary)})
 
 

@@ -1,0 +1,16 @@
+Tomáš Novák
+Prague, Czech Republic · tomas.novak@example.com · +420 602 123 456
+
+Work Experience
+
+Lead Data Engineer, Vltava FinTech (2022 – 2026)
+- Architected real-time Kafka consumers in Python and Apache Spark Structured Streaming jobs loading into Snowflake.
+- Tuned SQL aggregations and warehouse clustering keys for regulatory risk reporting.
+- Standardized local and CI pipeline builds with Docker and GitHub Actions.
+
+Data Engineer, Bohemia Logistics (2020 – 2022)
+- Built Python ETL scripts and SQL data marts in Snowflake for shipment tracking and fleet analytics.
+- Coordinated batch schedules using custom Jenkins pipelines.
+
+Skills
+Python, SQL, Apache Spark, Snowflake, Kafka, Docker

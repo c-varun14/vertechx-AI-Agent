@@ -7,6 +7,7 @@ provider rejects instead of hard-coding per-provider rules.
 """
 
 import asyncio
+import contextvars
 import json
 import os
 import re
@@ -19,10 +20,28 @@ load_dotenv()
 # Limits parallel calls so a 20-resume batch doesn't hit free-tier rate limits.
 LLM_CONCURRENCY = asyncio.Semaphore(int(os.getenv("LLM_CONCURRENCY", "12")))
 
+# Per-run counters (model calls, tokens, rate-limit waits). A ContextVar follows the run into every
+# parallel task, so concurrent runs never mix their numbers.
+RUN_USAGE: contextvars.ContextVar = contextvars.ContextVar("run_usage", default=None)
+
+
+def start_usage() -> dict:
+    usage = {"llm_calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "rate_limit_waits": 0}
+    RUN_USAGE.set(usage)
+    return usage
+
+
+def _count(field: str, amount: int = 1) -> None:
+    usage = RUN_USAGE.get()
+    if usage is not None:
+        usage[field] += amount
+
+
 # Optional parameters a provider has rejected, remembered per (base_url, model).
 _REJECTED_PARAMS: dict[tuple, set] = {}
 
-OPTIONAL_PARAMS = ["response_format", "temperature", "parallel_tool_calls"]
+# Dropped one by one if a provider rejects them; the first is dropped first when the error is vague.
+OPTIONAL_PARAMS = ["reasoning_effort", "response_format", "temperature", "parallel_tool_calls"]
 RATE_LIMIT_RETRIES = 4
 MAX_RATE_LIMIT_WAIT_S = 65
 
@@ -91,7 +110,12 @@ async def create_completion(cfg: dict, **kwargs):
     for _ in range(len(OPTIONAL_PARAMS) + RATE_LIMIT_RETRIES + 1):
         try:
             async with LLM_CONCURRENCY:
-                return await client.chat.completions.create(model=cfg["model"], **kwargs)
+                _count("llm_calls")
+                response = await client.chat.completions.create(model=cfg["model"], **kwargs)
+            if response.usage:
+                _count("prompt_tokens", response.usage.prompt_tokens or 0)
+                _count("completion_tokens", response.usage.completion_tokens or 0)
+            return response
         except BadRequestError as error:
             param = _param_named_in_error(error, kwargs)
             if not param:
@@ -102,14 +126,18 @@ async def create_completion(cfg: dict, **kwargs):
             # Wait outside the semaphore so other calls aren't blocked by our sleep.
             if rate_limited >= RATE_LIMIT_RETRIES or "per day" in describe_error(error).lower():
                 raise
+            _count("rate_limit_waits")
             await asyncio.sleep(retry_delay(error, rate_limited))
             rate_limited += 1
     raise RuntimeError("model rejected every parameter combination")
 
 
-async def chat(cfg: dict, messages: list, tools: list | None = None, temperature: float = 0.2):
-    """One chat turn; returns the assistant message object."""
+async def chat(cfg: dict, messages: list, tools: list | None = None, temperature: float = 0.2, effort: str | None = None):
+    """One chat turn; returns the assistant message object.
+    effort="low" asks reasoning models to think less: used for copy/write jobs to save time and tokens."""
     kwargs = {"messages": messages, "temperature": temperature}
+    if effort:
+        kwargs["reasoning_effort"] = effort
     if tools:
         kwargs["tools"] = tools
     response = await create_completion(cfg, **kwargs)
@@ -144,15 +172,16 @@ def parse_json(text: str):
     raise ValueError(f"no JSON found in model reply: {text[:200]}")
 
 
-async def chat_json(cfg: dict, system: str, user: str, temperature: float = 0.0) -> dict:
+async def chat_json(cfg: dict, system: str, user: str, temperature: float = 0.0, effort: str | None = None) -> dict:
     """Ask for JSON and always return a dict; one repair retry if the reply doesn't parse."""
     messages = [
         {"role": "system", "content": system + "\nReply with one JSON object only, no prose."},
         {"role": "user", "content": user},
     ]
-    response = await create_completion(
-        cfg, messages=messages, temperature=temperature, response_format={"type": "json_object"}
-    )
+    kwargs = {"messages": messages, "temperature": temperature, "response_format": {"type": "json_object"}}
+    if effort:
+        kwargs["reasoning_effort"] = effort
+    response = await create_completion(cfg, **kwargs)
     reply = response.choices[0].message.content or ""
     try:
         return parse_json(reply)

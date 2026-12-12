@@ -1,0 +1,21 @@
+José Martínez                              CONTACT & PROFILE
+Data Engineer                              Madrid, Spain
+                                           jose.martinez@example.com
+                                           +34 612 345 678
+EXPERIENCE                                 
+Senior Data Engineer                       EDUCATION
+Iberia Retail Analytics (2023 – present)   B.S. in Software Engineering
+- Built Python and Apache Spark ETL        Universidad Politécnica de Madrid
+  pipelines ingesting 40M events/day
+  from Kafka into Snowflake.               CORE TOOLS
+- Authored modular SQL models and          Python, SQL, Apache Spark,
+  automated tests in dbt.                  Airflow, Snowflake, Kafka,
+- Scheduled 80+ DAGs in Airflow with       dbt, Docker
+  SLA alerts and Dockerized workers.
+                                           LANGUAGES
+Data Engineer                              Spanish (Native), English (Fluent)
+Vela Payments (2021 – 2023)
+- Maintained Snowflake schemas and
+  SQL reporting marts for finance.
+- Automated nightly batch jobs using
+  Python, Airflow, and Docker.

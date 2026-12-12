@@ -1,0 +1,219 @@
+{
+  "jd": {
+    "must_have": [
+      "Python",
+      "SQL",
+      "Apache Spark",
+      "Airflow",
+      "Snowflake or BigQuery or Redshift"
+    ],
+    "nice_to_have": [
+      "Kafka",
+      "dbt",
+      "Docker",
+      "AWS"
+    ]
+  },
+  "candidates": {
+    "soren-lindqvist": {
+      "name": "Søren Lindqvist",
+      "email": "soren.lindqvist@example.com",
+      "phone": "+44 20 7946 0182",
+      "location": "London, UK",
+      "total_years_experience": 7,
+      "education": ["M.Sc. in Data Science"],
+      "skills": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake", "Kafka", "dbt", "Docker", "AWS"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "priya-subramanian": {
+      "name": "Priya Subramanian",
+      "email": "priya.subramanian@example.com",
+      "phone": "+91 98401 23456",
+      "location": "Bengaluru, India",
+      "total_years_experience": 6,
+      "education": ["B.Tech. in Computer Science"],
+      "skills": ["Python", "SQL", "Apache Spark", "Airflow", "BigQuery", "Kafka", "dbt", "Docker", "AWS"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "jose-martinez": {
+      "name": "José Martínez",
+      "email": "jose.martinez@example.com",
+      "phone": "+34 612 345 678",
+      "location": "Madrid, Spain",
+      "total_years_experience": 5,
+      "education": ["B.S. in Software Engineering"],
+      "skills": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake", "Kafka", "dbt", "Docker"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "meera-krishnamurthy": {
+      "name": "Meera Krishnamurthy",
+      "email": "meera.krishnamurthy@example.com",
+      "phone": "+91 80 4123 7890",
+      "location": "Hyderabad, India",
+      "total_years_experience": 8,
+      "education": ["M.Tech. in Information Technology"],
+      "skills": ["Python", "SQL", "Apache Spark", "Airflow", "Redshift", "Docker", "AWS"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "zoe-muller": {
+      "name": "Zoë Müller",
+      "email": "zoe.muller@example.com",
+      "phone": "+49 30 901820",
+      "location": "Berlin, Germany",
+      "total_years_experience": 5,
+      "education": ["B.Sc. in Computer Science"],
+      "skills": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake", "dbt", "AWS"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "arjun-deshmukh": {
+      "name": "Arjun Deshmukh",
+      "email": null,
+      "phone": "+91 98201 55432",
+      "location": "Pune, India",
+      "total_years_experience": 5,
+      "education": ["B.E. in Computer Engineering"],
+      "skills": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake", "Docker", "AWS"],
+      "missing_fields": ["email"],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "hannah-gallagher": {
+      "name": "Hannah Gallagher",
+      "email": "hannah.gallagher@example.com",
+      "phone": "+44 131 496 0219",
+      "location": "Edinburgh, UK",
+      "total_years_experience": 2,
+      "education": ["B.A. in Mathematics", "PGCE in Secondary Education"],
+      "skills": ["Python", "SQL", "Apache Spark", "Airflow", "BigQuery", "dbt", "Docker"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "daniel-okafor": {
+      "name": "Daniel Okafor",
+      "email": "daniel.okafor@example.com",
+      "phone": "+44 7700 900412",
+      "location": "Manchester, UK",
+      "total_years_experience": 6,
+      "education": ["B.Sc. in Data Analytics"],
+      "skills": ["Python", "SQL", "Airflow", "Snowflake", "Kafka", "dbt", "Docker", "AWS"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "SQL", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "keiko-takahashi": {
+      "name": "Keiko Takahashi",
+      "email": "keiko.takahashi@example.com",
+      "phone": "+81 90-1234-5678",
+      "location": "Tokyo, Japan",
+      "total_years_experience": 5,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "SQL", "Apache Spark", "Redshift", "Kafka", "Docker", "AWS", "Prefect"],
+      "missing_fields": [],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "claire-beaumont": {
+      "name": "Claire Beaumont",
+      "email": "claire.beaumont@example.com",
+      "phone": "+1 416-555-0194",
+      "location": "Toronto, Canada",
+      "total_years_experience": null,
+      "education": ["B.S. in Computer Science"],
+      "skills": ["Python", "SQL", "Apache Spark", "Airflow", "BigQuery", "dbt", "AWS"],
+      "missing_fields": ["total_years_experience"],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Airflow", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "tomas-novak": {
+      "name": "Tomáš Novák",
+      "email": "tomas.novak@example.com",
+      "phone": "+420 602 123 456",
+      "location": "Prague, Czech Republic",
+      "total_years_experience": 6,
+      "education": [],
+      "skills": ["Python", "SQL", "Apache Spark", "Snowflake", "Kafka", "Docker"],
+      "missing_fields": ["education"],
+      "matched_must_have": ["Python", "SQL", "Apache Spark", "Snowflake or BigQuery or Redshift"],
+      "irrelevant": false
+    },
+    "rachel-henderson": {
+      "name": "Rachel Henderson",
+      "email": "rachel.henderson@example.com",
+      "phone": "+1 615-555-0148",
+      "location": "Nashville, TN",
+      "total_years_experience": 7,
+      "education": ["B.S.N. in Nursing"],
+      "skills": ["Patient care", "Electronic health records", "Triage", "IV therapy", "Clinical documentation"],
+      "missing_fields": [],
+      "matched_must_have": [],
+      "irrelevant": true
+    },
+    "marcus-vance": {
+      "name": "Marcus Vance",
+      "email": "marcus.vance@example.com",
+      "phone": "+1 214-555-0173",
+      "location": "Dallas, TX",
+      "total_years_experience": 8,
+      "education": ["B.B.A. in Marketing"],
+      "skills": ["B2B sales", "Salesforce CRM", "Account management", "Contract negotiation", "Pipeline forecasting"],
+      "missing_fields": [],
+      "matched_must_have": [],
+      "irrelevant": true
+    },
+    "francois-lefevre": {
+      "name": "François Lefèvre",
+      "email": "francois.lefevre@example.com",
+      "phone": "+33 6 12 34 56 78",
+      "location": "Lyon, France",
+      "total_years_experience": 9,
+      "education": ["Diploma in Culinary Arts"],
+      "skills": ["French cuisine", "Menu engineering", "Kitchen operations", "Inventory control", "Food safety"],
+      "missing_fields": [],
+      "matched_must_have": [],
+      "irrelevant": true
+    }
+  },
+  "reference_ranking": [
+    "soren-lindqvist",
+    "priya-subramanian",
+    "jose-martinez",
+    "meera-krishnamurthy",
+    "zoe-muller",
+    "arjun-deshmukh",
+    "hannah-gallagher",
+    "daniel-okafor",
+    "keiko-takahashi",
+    "claire-beaumont",
+    "tomas-novak",
+    "rachel-henderson",
+    "marcus-vance",
+    "francois-lefevre"
+  ],
+  "reference_ranking_changed": [
+    "soren-lindqvist",
+    "jose-martinez",
+    "priya-subramanian",
+    "daniel-okafor",
+    "zoe-muller",
+    "arjun-deshmukh",
+    "tomas-novak",
+    "hannah-gallagher",
+    "keiko-takahashi",
+    "meera-krishnamurthy",
+    "claire-beaumont",
+    "rachel-henderson",
+    "marcus-vance",
+    "francois-lefevre"
+  ]
+}

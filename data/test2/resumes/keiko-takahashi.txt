@@ -1,0 +1,17 @@
+KEIKO TAKAHASHI
+Tokyo, Japan | keiko.takahashi@example.com | +81 90-1234-5678
+
+EXPERIENCE
+
+DATA ENGINEER — SAKURA MOBILITY SYSTEMS (2023 – 2026)
+- Designed Python ingestion jobs and Apache Spark transformations for GPS telemetry streams coming through Kafka.
+- Modeled analytical tables in Redshift and tuned complex SQL queries, cutting dashboard latency by 55%.
+- Packaged batch pipelines in Docker containers and deployed them on AWS ECS, orchestrated via Prefect.
+
+JUNIOR DATA ENGINEER — KOTO COMMERCE (2021 – 2023)
+- Wrote SQL scripts and Python utilities to reconcile daily order feeds into Redshift.
+- Maintained cron-based job schedules and automated failure notifications on AWS Lambda.
+
+EDUCATION
+
+B.S. in Computer Science, Tokyo Institute of Technology

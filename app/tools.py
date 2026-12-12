@@ -11,6 +11,7 @@ alongside the args because tools need the session, the model config and the even
 
 import asyncio
 import base64
+import os
 import re
 from datetime import date
 
@@ -19,6 +20,15 @@ from app import llm
 ITEM_TIMEOUT_S = 240       # per resume; long enough to sit out a rate-limit wait or two
 RESUME_CHARS = 12000       # resume text sent to the model
 TOOL_OUTPUT_CHARS = 4000   # what goes back to the orchestrator
+# Several resumes share one model call: ~6x fewer calls, which matters on free-tier keys (5 requests/min).
+# LLM_BATCH_SIZE=1 gives one call per resume.
+BATCH_SIZE = max(1, int(os.getenv("LLM_BATCH_SIZE", "8")))
+BATCH_CHARS = 24000        # resume text per call
+
+BATCH_RULE = """
+You may receive SEVERAL resumes, each starting with a line "=== RESUME id=<id> ===". Treat each one
+completely separately and never mix facts between resumes.
+Return {"results": {"<id>": <the JSON object described above for that resume>}} with one entry for EVERY id."""
 
 # ---------------------------------------------------------------- agent prompts
 
@@ -51,7 +61,8 @@ Rules:
 - Copy values exactly as written. If a field is absent from the resume, use null (or []). NEVER guess
   or invent an email, phone, date, degree or employer.
 - start/end: dates as written ("Jan 2019", "2021", "Present"); null if the resume gives no dates.
-- skills: every technical skill, tool, language, framework and methodology mentioned anywhere,
+- skills: every skill mentioned anywhere, technical (tools, languages, frameworks, methods) AND
+  professional/domain skills for non-technical careers (e.g. "Menu planning", "Bookkeeping"),
   including inside job descriptions. One item each, common name (e.g. "Kubernetes" for "k8s").
 - stated_total_years: only if the resume states it explicitly ("8 years of experience").
 - headline: one short sentence describing the candidate's profile."""
@@ -75,6 +86,10 @@ fixed, transparent formula. For each candidate, write a one-line rationale (max 
 consistent with the data given: mention the decisive matched or missing requirements.
 Return JSON: {"rationales": {"<candidate_id>": str}, "summary": str}
 summary: 2 sentences on the overall shortlist. Never contradict the given ranks or numbers."""
+
+REPORT_BATCH_RULE = """
+You may receive SEVERAL records, each starting with "=== RECORD id=<id> ===". Write a separate report for each,
+using only that record. Return JSON: {"results": {"<id>": "<the markdown report as one string>"}} with an entry for EVERY id."""
 
 REPORT_PROMPT = """You are the Report Agent. Write the narrative part of a candidate evaluation report.
 Use ONLY the facts in the record you are given: never add skills, employers, numbers or
@@ -379,22 +394,67 @@ def display_name(ctx: dict, cid: str) -> str:
     return profile.get("name") or cid
 
 
-async def run_per_candidate(ctx: dict, agent: str, ids: list[str], work, describe) -> tuple[list, list]:
-    """Run one LLM job per candidate in parallel, emitting a `subtask` event as each finishes."""
-    async def one(cid):
+def make_batches(ids: list[str], size_of) -> list[list[str]]:
+    """Pack candidates into groups of at most BATCH_SIZE and BATCH_CHARS characters."""
+    batches, current, chars = [], [], 0
+    for cid in ids:
+        size = size_of(cid)
+        if current and (len(current) >= BATCH_SIZE or chars + size > BATCH_CHARS):
+            batches.append(current)
+            current, chars = [], 0
+        current.append(cid)
+        chars += size
+    if current:
+        batches.append(current)
+    return batches
+
+
+def pick_results(raw: dict, batch: list[str]) -> dict:
+    """The per-id objects from a batch reply; tolerates a list of objects carrying an "id" field."""
+    results = raw.get("results", raw) if isinstance(raw, dict) else {}
+    if isinstance(results, list):
+        results = {str(item.get("id")): item for item in results if isinstance(item, dict)}
+    if len(batch) == 1 and isinstance(results, dict) and batch[0] not in results and "results" not in raw:
+        return {batch[0]: raw}  # a single resume answered without the wrapper
+    by_norm = {norm(str(key)): value for key, value in (results or {}).items()}
+    return {cid: by_norm[norm(cid)] for cid in batch if norm(cid) in by_norm}
+
+
+def resumes_block(ids: list[str], text_of) -> str:
+    return "\n\n".join(f"=== RESUME id={cid} ===\n{text_of(cid)[:RESUME_CHARS]}" for cid in ids)
+
+
+async def run_batched(ctx: dict, agent: str, ids: list[str], batch_work, describe, size_of) -> tuple[list, list]:
+    """batch_work(ids) -> {id: result}. Batches run in parallel; a candidate missing from a batch
+    reply is retried on its own, so batching never loses a candidate."""
+    async def attempt(batch):
         try:
-            result = await asyncio.wait_for(work(cid), ITEM_TIMEOUT_S)
-            await ctx["emit"]({"type": "subtask", "agent": agent, "candidate_id": cid,
-                               "name": display_name(ctx, cid), "status": "ok", "summary": describe(cid, result)})
-            return cid, result, None
+            return await asyncio.wait_for(batch_work(batch), ITEM_TIMEOUT_S), None
         except Exception as error:
-            message = "timed out" if isinstance(error, asyncio.TimeoutError) else str(error)[:160]
-            await ctx["emit"]({"type": "subtask", "agent": agent, "candidate_id": cid,
-                               "name": display_name(ctx, cid), "status": "failed", "summary": message})
-            return cid, None, message
-    results = await asyncio.gather(*(one(cid) for cid in ids))
-    done = [cid for cid, result, err in results if err is None]
-    failed = [f"{cid}: {err}" for cid, result, err in results if err is not None]
+            return {}, "timed out" if isinstance(error, asyncio.TimeoutError) else llm.describe_error(error)[:160]
+
+    async def one_batch(batch):
+        results, error = await attempt(batch)
+        missing = [cid for cid in batch if cid not in results]
+        errors = {}
+        if missing and len(batch) > 1:
+            retries = await asyncio.gather(*(attempt([cid]) for cid in missing))
+            for cid, (result, err) in zip(missing, retries):
+                results.update(result)
+                if cid not in result:
+                    errors[cid] = err or "no result"
+        else:
+            errors = {cid: error or "no result" for cid in missing}
+        for cid in batch:
+            ok = cid in results
+            await ctx["emit"]({"type": "subtask", "agent": agent, "candidate_id": cid, "name": display_name(ctx, cid),
+                               "status": "ok" if ok else "failed",
+                               "summary": describe(cid, results[cid]) if ok else errors.get(cid, "failed")})
+        return results, errors
+
+    outcomes = await asyncio.gather(*(one_batch(b) for b in make_batches(ids, size_of)))
+    done = [cid for results, _ in outcomes for cid in results]
+    failed = [f"{cid}: {err}" for _, errors in outcomes for cid, err in errors.items()]
     return done, failed
 
 # ---------------------------------------------------------------- tools
@@ -458,23 +518,33 @@ async def extract_profiles(args: dict, ctx: dict) -> dict:
         return {"ok": True, "data": {"extracted": 0},
                 "summary": f"All {len(session['profiles'])} profiles already extracted (cached)."}
 
-    async def work(cid):
+    # Scanned PDFs and photos are transcribed first (one vision call each).
+    for cid in ids:
         resume = session["resumes"][cid]
         if not resume["text"].strip() and resume.get("images"):
-            resume["text"] = await transcribe_images(ctx, resume)  # scanned PDF or photo
-        if not resume["text"].strip():
-            raise ValueError("no readable text in file")
-        raw = await llm.chat_json(ctx["cfg"], EXTRACT_PROMPT, resume["text"][:RESUME_CHARS])
-        profile = clean_profile(raw, resume)
-        session["profiles"][cid] = profile
-        return profile
+            try:
+                resume["text"] = await transcribe_images(ctx, resume)
+            except Exception:
+                pass  # reported below as "no result"
+    readable = [cid for cid in ids if session["resumes"][cid]["text"].strip()]
+
+    async def work(batch):
+        user = resumes_block(batch, lambda cid: session["resumes"][cid]["text"])
+        raw = await llm.chat_json(ctx["cfg"], EXTRACT_PROMPT + BATCH_RULE, user, effort="low")
+        out = {}
+        for cid, item in pick_results(raw, batch).items():
+            if isinstance(item, dict):
+                out[cid] = session["profiles"][cid] = clean_profile(item, session["resumes"][cid])
+        return out
 
     def describe(cid, p):
         years = p["total_years_experience"]
         missing = ", ".join(p["missing_fields"]) or "none"
         return f"{len(p['skills'])} skills, {years if years is not None else '?'} yrs, missing: {missing}"
 
-    done, failed = await run_per_candidate(ctx, "extraction", ids, work, describe)
+    done, failed = await run_batched(ctx, "extraction", readable, work, describe,
+                                     lambda cid: len(session["resumes"][cid]["text"]))
+    failed += [f"{cid}: no readable text in file" for cid in ids if cid not in readable]
     flagged = [cid for cid in done if session["profiles"][cid]["missing_fields"]]
     return {"ok": not failed or bool(done), "data": {"extracted": done, "failed": failed, "with_missing_info": flagged},
             "summary": f"Extracted {len(done)}/{len(ids)} profiles; {len(flagged)} with missing info" + (f"; failed: {failed}" if failed else "")}
@@ -552,22 +622,28 @@ async def match_skills(args: dict, ctx: dict) -> dict:
     await ctx["emit"]({"type": "thought", "agent": "matching",
                        "text": "Blind matching: names, emails, phones, locations and profile links are hidden from me, so only skills and experience count."})
 
-    async def work(cid):
-        text = blind_text(session["resumes"][cid]["text"], session["profiles"][cid])
-        user = f"{req_text}\n\nRESUME:\n{text[:RESUME_CHARS]}"
-        match = verified_match(await llm.chat_json(ctx["cfg"], MATCH_PROMPT, user), requirements, text)
-        total = session["profiles"][cid].get("total_years_experience")
-        if match["relevant_years"] is not None and total is not None:
-            match["relevant_years"] = min(match["relevant_years"], total)  # can't exceed total career
-        session["matches"][cid] = match
-        return match
+    blinded = {cid: blind_text(session["resumes"][cid]["text"], session["profiles"][cid]) for cid in ids}
+
+    async def work(batch):
+        user = f"{req_text}\n\n{resumes_block(batch, blinded.get)}"
+        raw = await llm.chat_json(ctx["cfg"], MATCH_PROMPT + BATCH_RULE, user)
+        out = {}
+        for cid, item in pick_results(raw, batch).items():
+            if not isinstance(item, dict):
+                continue
+            match = verified_match(item, requirements, blinded[cid])
+            total = session["profiles"][cid].get("total_years_experience")
+            if match["relevant_years"] is not None and total is not None:
+                match["relevant_years"] = min(match["relevant_years"], total)  # can't exceed total career
+            out[cid] = session["matches"][cid] = match
+        return out
 
     def describe(cid, m):
         must = [r for r in m["requirements"] if r["kind"] == "must"]
         hit = sum(r["matched"] for r in must)
         return f"must-haves {hit}/{len(must)}, relevance: {m['relevance']}"
 
-    done, failed = await run_per_candidate(ctx, "matching", ids, work, describe)
+    done, failed = await run_batched(ctx, "matching", ids, work, describe, lambda cid: len(blinded[cid]))
     return {"ok": bool(done), "data": {"matched": done, "failed": failed},
             "summary": f"Matched {len(done)}/{len(ids)} candidates against {len(requirements['must_have'])} must-haves" + (f"; failed: {failed}" if failed else "")}
 
@@ -697,10 +773,15 @@ async def write_one_report(ctx: dict, row: dict, notes: str = "") -> str:
     if notes:
         user += f"\n\nA reviewer found problems in your previous draft. Fix them:\n{notes}"
     message = await llm.chat(ctx["cfg"], [{"role": "system", "content": REPORT_PROMPT},
-                                          {"role": "user", "content": user}], temperature=0.2)
-    narrative = (message.content or "").strip()
+                                          {"role": "user", "content": user}], temperature=0.2, effort="low")
+    return await save_report(ctx, row, message.content or "")
+
+
+async def save_report(ctx: dict, row: dict, narrative: str) -> str:
+    """Data-filled header + the model's narrative; stored and streamed to the UI."""
+    session = ctx["session"]
     narrative = re.sub(r"<think>.*?</think>", "", narrative, flags=re.DOTALL).strip()
-    report = report_header(row, profile, total) + "\n" + narrative
+    report = report_header(row, session["profiles"][row["id"]], len(session["rows"])) + "\n" + narrative
     session["reports"][row["id"]] = report
     await ctx["emit"]({"type": "report", "candidate_id": row["id"], "name": row["name"], "markdown": report})
     return report
@@ -713,10 +794,20 @@ async def write_reports(args: dict, ctx: dict) -> dict:
     rows_by_id = {row["id"]: row for row in session["rows"]}
     ids = candidate_ids(args, ctx, rows_by_id)
 
-    async def work(cid):
-        return await write_one_report(ctx, rows_by_id[cid])
+    total = len(session["rows"])
+    records = {cid: report_record(rows_by_id[cid], session["profiles"][cid], total) for cid in ids}
 
-    done, failed = await run_per_candidate(ctx, "report", ids, work, lambda cid, r: f"{len(r)} chars")
+    async def work(batch):
+        user = "\n\n".join(f"=== RECORD id={cid} ===\n{records[cid]}" for cid in batch)
+        raw = await llm.chat_json(ctx["cfg"], REPORT_PROMPT + REPORT_BATCH_RULE, user, temperature=0.2, effort="low")
+        out = {}
+        for cid, narrative in pick_results(raw, batch).items():
+            if isinstance(narrative, str) and narrative.strip():
+                out[cid] = await save_report(ctx, rows_by_id[cid], narrative)
+        return out
+
+    done, failed = await run_batched(ctx, "report", ids, work, lambda cid, r: f"{len(r)} chars",
+                                     lambda cid: len(str(records[cid])))
     return {"ok": bool(done), "data": {"written": done, "failed": failed},
             "summary": f"Wrote {len(done)}/{len(ids)} evaluation reports" + (f"; failed: {failed}" if failed else "")}
 
