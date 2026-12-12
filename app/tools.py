@@ -10,6 +10,7 @@ alongside the args because tools need the session, the model config and the even
 """
 
 import asyncio
+import base64
 import re
 from datetime import date
 
@@ -425,6 +426,8 @@ async def extract_profiles(args: dict, ctx: dict) -> dict:
 
     async def work(cid):
         resume = session["resumes"][cid]
+        if not resume["text"].strip() and resume.get("images"):
+            resume["text"] = await transcribe_images(ctx, resume)  # scanned PDF or photo
         if not resume["text"].strip():
             raise ValueError("no readable text in file")
         raw = await llm.chat_json(ctx["cfg"], EXTRACT_PROMPT, resume["text"][:RESUME_CHARS])
@@ -441,6 +444,18 @@ async def extract_profiles(args: dict, ctx: dict) -> dict:
     flagged = [cid for cid in done if session["profiles"][cid]["missing_fields"]]
     return {"ok": not failed or bool(done), "data": {"extracted": done, "failed": failed, "with_missing_info": flagged},
             "summary": f"Extracted {len(done)}/{len(ids)} profiles; {len(flagged)} with missing info" + (f"; failed: {failed}" if failed else "")}
+
+
+OCR_PROMPT = "Transcribe this resume exactly as written, line by line, as plain text. No commentary."
+
+
+async def transcribe_images(ctx: dict, resume: dict) -> str:
+    """Vision OCR with the run's own model, so it works on any vision-capable provider."""
+    content = [{"type": "text", "text": OCR_PROMPT}]
+    for mime, data in resume["images"]:
+        content.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{base64.b64encode(data).decode()}"}})
+    message = await llm.chat(ctx["cfg"], [{"role": "user", "content": content}], temperature=0)
+    return (message.content or "").strip()
 
 
 def verified_match(raw: dict, requirements: dict, text: str) -> dict:

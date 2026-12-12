@@ -6,19 +6,21 @@ import io
 import json
 import time
 import uuid
+import zipfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
-from app import agent, llm
+from app import agent, llm, parsing
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = ROOT / "app" / "static"
 SAMPLE_DIR = ROOT / "data" / "sample"
 RUNS_DIR = ROOT / "runs"
-RESUME_EXTENSIONS = {".txt", ".md", ".pdf", ".docx"}
+RESUME_EXTENSIONS = {".txt", ".md", ".pdf", ".docx", ".doc", ".rtf", ".odt", ".html", ".htm",
+                     ".png", ".jpg", ".jpeg", ".webp"}
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 app = FastAPI(title="vertechx resume screening agents")
@@ -50,19 +52,35 @@ def session_summary(session: dict) -> dict:
         "jd": session["jd"],
         "jd_changed": session["jd_changed"],
         "resumes": [
-            {"id": r["id"], "filename": r["filename"], "chars": len(r["text"])}
+            {"id": r["id"], "filename": r["filename"], "chars": len(r["text"]), "needs_ocr": bool(r.get("images"))}
             for r in session["resumes"].values()
         ],
     }
 
 
 def file_to_text(filename: str, data: bytes) -> str:
-    """Use the format-aware parser when it exists; plain text otherwise."""
-    try:
-        from app.parsing import extract_text
-    except ImportError:
-        return data.decode("utf-8", errors="replace")
-    return extract_text(filename, data)
+    return parsing.extract_text(filename, data)
+
+
+def make_resume(rid: str, filename: str, data: bytes) -> dict:
+    """Text when the file has a text layer; page images (read later by the model) when it's a scan or photo."""
+    text = parsing.extract_text(filename, data)
+    images = parsing.page_images(filename, data) if parsing.needs_ocr(filename, text) else []
+    return {"id": rid, "filename": filename, "text": text, "images": images}
+
+
+def expand_upload(filename: str, data: bytes) -> list[tuple[str, bytes]]:
+    """A ZIP of resumes becomes its files; anything else stays one file."""
+    if Path(filename).suffix.lower() != ".zip":
+        return [(filename, data)]
+    files = []
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        for info in archive.infolist():
+            name = Path(info.filename).name
+            if info.is_dir() or name.startswith(".") or "__MACOSX" in info.filename:
+                continue
+            files.append((name, archive.read(info)))
+    return files
 
 
 def unique_id(stem: str, taken: set) -> str:
@@ -91,8 +109,7 @@ def load_sample():
     resumes = []
     for path in sorted(resume_dir.iterdir()):
         if path.suffix.lower() in RESUME_EXTENSIONS:
-            resumes.append({"id": path.stem, "filename": path.name,
-                            "text": file_to_text(path.name, path.read_bytes())})
+            resumes.append(make_resume(path.stem, path.name, path.read_bytes()))
     read = lambda name: (SAMPLE_DIR / name).read_text() if (SAMPLE_DIR / name).exists() else ""
     return session_summary(new_session(resumes, read("jd.md"), read("jd_changed.md")))
 
@@ -101,11 +118,11 @@ def load_sample():
 async def upload(files: list[UploadFile] = File(...), jd_file: UploadFile | None = File(None)):
     resumes, taken = [], set()
     for upload_file in files:
-        data = await upload_file.read()
-        name = upload_file.filename or "resume.txt"
-        rid = unique_id(Path(name).stem, taken)
-        taken.add(rid)
-        resumes.append({"id": rid, "filename": name, "text": file_to_text(name, data)})
+        for name, data in expand_upload(upload_file.filename or "resume.txt", await upload_file.read()):
+            rid = unique_id(Path(name).stem, taken)
+            taken.add(rid)
+            # LibreOffice conversions block, so run them off the event loop.
+            resumes.append(await asyncio.to_thread(make_resume, rid, name, data))
     jd = ""
     if jd_file is not None:
         jd = file_to_text(jd_file.filename or "jd.txt", await jd_file.read())
