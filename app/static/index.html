@@ -252,7 +252,7 @@
         <div class="actions source-actions">
           <button type="button" id="load-sample">Load sample set</button>
           <button type="button" id="upload-button">Upload files</button>
-          <input type="file" id="upload-files" accept=".pdf,.docx,.txt,.md" multiple hidden>
+          <input type="file" id="upload-files" accept=".pdf,.doc,.docx,.rtf,.odt,.txt,.md,.html,.htm,.png,.jpg,.jpeg,.webp,.zip" multiple hidden>
         </div>
         <p class="source-state status" id="resume-status" role="status">No resumes loaded</p>
       </section>
@@ -362,7 +362,7 @@
       </div>
       <div class="field"><label for="base-url">Base URL</label><input type="url" id="base-url" placeholder="https://api.example.com/v1"></div>
       <div class="field"><label for="api-key">API key</label><input type="password" id="api-key" autocomplete="off" spellcheck="false"></div>
-      <div class="field"><label for="model-name">Model name</label><input type="text" id="model-name" placeholder="Provider model ID" spellcheck="false"></div>
+      <div class="field"><label for="model-name">Model name</label><input type="text" id="model-name" placeholder="Provider model ID" spellcheck="false" list="model-suggestions"><datalist id="model-suggestions"></datalist></div>
       <p class="status" id="model-test-status" role="status"></p>
       <div class="actions dialog-actions">
         <button type="button" id="test-model">Test</button>
@@ -397,6 +397,22 @@
       openrouter: "https://openrouter.ai/api/v1",
       groq: "https://api.groq.com/openai/v1"
     };
+    // Suggested model IDs per provider (any other ID can be typed).
+    const modelSuggestions = {
+      openai: ["gpt-5", "gpt-5-mini", "gpt-4.1"],
+      anthropic: ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"],
+      gemini: ["gemini-3.5-flash", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite"],
+      grok: ["grok-4", "grok-4-fast", "grok-3-mini"],
+      openrouter: ["anthropic/claude-sonnet-5-5", "google/gemini-3.5-flash", "x-ai/grok-4"],
+      groq: ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
+    };
+    function showModelSuggestions(provider) {
+      byId("model-suggestions").replaceChildren(...(modelSuggestions[provider] || []).map(id => {
+        const option = document.createElement("option");
+        option.value = id;
+        return option;
+      }));
+    }
     const agentNames = {
       orchestrator: "Orchestrator", jd: "Job description", extraction: "Extraction",
       matching: "Matching", ranking: "Ranking", report: "Reports", critic: "Critic"
@@ -523,6 +539,7 @@
     byId("close-model").onclick = () => modelDialog.close();
     byId("provider").onchange = event => {
       if (event.target.value !== "custom") byId("base-url").value = providers[event.target.value] || "";
+      showModelSuggestions(event.target.value);
       if (!event.target.value) {
         byId("api-key").value = "";
         byId("model-name").value = "";
