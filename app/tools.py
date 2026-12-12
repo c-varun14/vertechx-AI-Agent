@@ -269,6 +269,26 @@ def find_missing_fields(profile: dict) -> list[str]:
     return missing
 
 
+# Models name the same field differently (gpt-oss says "role", Gemini says "title"): accept all of them.
+EXPERIENCE_KEYS = {"title": ["title", "role", "position", "job_title"], "company": ["company", "employer", "organization"],
+                   "start": ["start", "start_date", "from"], "end": ["end", "end_date", "to"],
+                   "summary": ["summary", "description", "details"]}
+EDUCATION_KEYS = {"degree": ["degree", "qualification", "program"], "field": ["field", "major", "field_of_study"],
+                  "institution": ["institution", "school", "university", "college"], "year": ["year", "graduation_year", "end"]}
+
+
+def normalise_entry(entry, keys: dict) -> dict:
+    if isinstance(entry, str):
+        return {list(keys)[0]: entry}
+    if not isinstance(entry, dict):
+        return {}
+    out = {}
+    for name, options in keys.items():
+        value = next((entry[o] for o in options if entry.get(o)), None)
+        out[name] = str(value) if value is not None else None
+    return out
+
+
 def clean_profile(raw: dict, resume: dict) -> dict:
     text = resume["text"]
     profile = {
@@ -278,8 +298,8 @@ def clean_profile(raw: dict, resume: dict) -> dict:
         "phone": raw.get("phone") or None,
         "location": raw.get("location") or None,
         "linkedin": raw.get("linkedin") or None,
-        "education": [e for e in raw.get("education") or [] if isinstance(e, dict) and e.get("degree")],
-        "experience": [e for e in raw.get("experience") or [] if isinstance(e, dict) and e.get("title")],
+        "education": [e for e in (normalise_entry(x, EDUCATION_KEYS) for x in raw.get("education") or []) if e.get("degree")],
+        "experience": [e for e in (normalise_entry(x, EXPERIENCE_KEYS) for x in raw.get("experience") or []) if e.get("title") or e.get("company")],
         "skills": sorted({canonical_skill(s) for s in raw.get("skills") or [] if isinstance(s, str) and s.strip()}),
         "certifications": [c for c in raw.get("certifications") or [] if isinstance(c, str)],
         "headline": raw.get("headline") or "",
