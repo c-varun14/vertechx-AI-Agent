@@ -357,6 +357,8 @@
           <option value="grok">xAI Grok</option>
           <option value="openrouter">OpenRouter</option>
           <option value="groq">Groq</option>
+          <option value="cerebras">Cerebras (free tier)</option>
+          <option value="nvidia">NVIDIA NIM</option>
           <option value="custom">Custom</option>
         </select>
       </div>
@@ -395,7 +397,9 @@
       gemini: "https://generativelanguage.googleapis.com/v1beta/openai/",
       grok: "https://api.x.ai/v1",
       openrouter: "https://openrouter.ai/api/v1",
-      groq: "https://api.groq.com/openai/v1"
+      groq: "https://api.groq.com/openai/v1",
+      cerebras: "https://api.cerebras.ai/v1",
+      nvidia: "https://integrate.api.nvidia.com/v1"
     };
     // Suggested model IDs per provider (any other ID can be typed).
     const modelSuggestions = {
@@ -404,7 +408,9 @@
       gemini: ["gemini-3.5-flash", "gemini-3.1-pro-preview", "gemini-3.5-flash-lite"],
       grok: ["grok-4", "grok-4-fast", "grok-3-mini"],
       openrouter: ["anthropic/claude-sonnet-5-5", "google/gemini-3.5-flash", "x-ai/grok-4"],
-      groq: ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
+      groq: ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "moonshotai/kimi-k2-instruct"],
+      cerebras: ["gpt-oss-120b", "llama-3.3-70b", "qwen-3-235b-a22b-instruct-2507"],
+      nvidia: ["meta/llama-3.3-70b-instruct", "openai/gpt-oss-120b"]
     };
     function showModelSuggestions(provider) {
       byId("model-suggestions").replaceChildren(...(modelSuggestions[provider] || []).map(id => {
