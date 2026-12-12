@@ -12,7 +12,7 @@ import os
 import re
 
 from dotenv import load_dotenv
-from openai import AsyncOpenAI, BadRequestError
+from openai import AsyncOpenAI, BadRequestError, RateLimitError
 
 load_dotenv()
 
@@ -23,9 +23,12 @@ LLM_CONCURRENCY = asyncio.Semaphore(int(os.getenv("LLM_CONCURRENCY", "6")))
 _REJECTED_PARAMS: dict[tuple, set] = {}
 
 OPTIONAL_PARAMS = ["response_format", "temperature", "parallel_tool_calls"]
+RATE_LIMIT_RETRIES = 4
+MAX_RATE_LIMIT_WAIT_S = 65
 
 
 def default_config() -> dict:
+    load_dotenv(override=True)  # re-read .env so a changed key works without a restart
     return {
         "base_url": os.getenv("LLM_BASE_URL", "").strip(),
         "api_key": os.getenv("LLM_API_KEY", "").strip(),
@@ -51,6 +54,21 @@ def make_client(cfg: dict) -> AsyncOpenAI:
     )
 
 
+def retry_delay(error: Exception, attempt: int) -> float:
+    """How long the provider asked us to wait ('retry in 40.8s' / Retry-After), else exponential backoff."""
+    text = describe_error(error)
+    match = re.search(r"retry in ([\d.]+)\s*s", text, re.I) or re.search(r'"retryDelay":\s*"([\d.]+)s"', text)
+    response = getattr(error, "response", None)
+    header = response.headers.get("retry-after") if response is not None else None
+    if match:
+        seconds = float(match.group(1))
+    elif header and header.replace(".", "", 1).isdigit():
+        seconds = float(header)
+    else:
+        seconds = 2 ** (attempt + 2)
+    return min(seconds + 1, MAX_RATE_LIMIT_WAIT_S)
+
+
 def _param_named_in_error(error: Exception, kwargs: dict) -> str | None:
     """Pick which optional parameter to drop after a 400 error."""
     message = str(error).lower()
@@ -69,16 +87,23 @@ async def create_completion(cfg: dict, **kwargs):
     rejected = _REJECTED_PARAMS.setdefault(key, set())
     for param in rejected:
         kwargs.pop(param, None)
-    async with LLM_CONCURRENCY:
-        for _ in range(len(OPTIONAL_PARAMS) + 1):
-            try:
+    rate_limited = 0
+    for _ in range(len(OPTIONAL_PARAMS) + RATE_LIMIT_RETRIES + 1):
+        try:
+            async with LLM_CONCURRENCY:
                 return await client.chat.completions.create(model=cfg["model"], **kwargs)
-            except BadRequestError as error:
-                param = _param_named_in_error(error, kwargs)
-                if not param:
-                    raise
-                rejected.add(param)
-                kwargs.pop(param)
+        except BadRequestError as error:
+            param = _param_named_in_error(error, kwargs)
+            if not param:
+                raise
+            rejected.add(param)
+            kwargs.pop(param)
+        except RateLimitError as error:
+            # Wait outside the semaphore so other calls aren't blocked by our sleep.
+            if rate_limited >= RATE_LIMIT_RETRIES or "per day" in describe_error(error).lower():
+                raise
+            await asyncio.sleep(retry_delay(error, rate_limited))
+            rate_limited += 1
     raise RuntimeError("model rejected every parameter combination")
 
 
@@ -89,6 +114,18 @@ async def chat(cfg: dict, messages: list, tools: list | None = None, temperature
         kwargs["tools"] = tools
     response = await create_completion(cfg, **kwargs)
     return response.choices[0].message
+
+
+def describe_error(error: Exception) -> str:
+    """Provider errors often hide the useful message in the response body."""
+    response = getattr(error, "response", None)
+    body = ""
+    if response is not None:
+        try:
+            body = response.text
+        except Exception:
+            body = ""
+    return f"{error} {body}".strip()[:400]
 
 
 def parse_json(text: str):

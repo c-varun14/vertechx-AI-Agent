@@ -714,4 +714,4 @@ async def call(name: str, args: dict, ctx: dict) -> dict:
     try:
         return await tool["run"](args or {}, ctx)
     except Exception as error:
-        return {"ok": False, "data": None, "summary": f"{name} failed: {type(error).__name__}: {str(error)[:300]}"}
+        return {"ok": False, "data": None, "summary": f"{name} failed: {type(error).__name__}: {llm.describe_error(error)[:300]}"}

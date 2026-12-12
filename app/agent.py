@@ -141,9 +141,7 @@ class Run:
                 return text
             if text:
                 await self.emit({"type": "thought", "agent": "orchestrator", "text": text[:400]})
-            messages.append({"role": "assistant", "content": message.content or None, "tool_calls": [
-                {"id": c.id, "type": "function", "function": {"name": c.function.name, "arguments": c.function.arguments or "{}"}}
-                for c in calls]})
+            messages.append(assistant_message(message))
             for call in calls:
                 args = parse_args(call.function.arguments)
                 why = str(args.pop("why", "") or "")
@@ -252,9 +250,9 @@ class Run:
         try:
             summary = await self.execute()
         except Exception as error:
-            await self.emit({"type": "thought", "agent": "orchestrator",
-                             "text": f"Native tool calling failed with this model ({str(error)[:160]})."})
-            await self.finish_pipeline("This model couldn't do native tool calling, so the fixed pipeline order is used.")
+            detail = llm.describe_error(error)[:200]
+            await self.emit({"type": "thought", "agent": "orchestrator", "text": f"Orchestrator model call failed: {detail}"})
+            await self.finish_pipeline("The orchestrator's tool-calling call failed, so the remaining stages run in fixed pipeline order.")
         else:
             await self.finish_pipeline("The orchestrator stopped before every stage was done; finishing the remaining stages in fixed order.")
         await self.critique()
@@ -285,6 +283,16 @@ def tools_with_why() -> list[dict]:
         params["required"] = ["why"] + [r for r in params.get("required", []) if r != "why"]
         spec["function"]["parameters"] = params
     return specs
+
+
+def assistant_message(message) -> dict:
+    """Send the assistant turn back exactly as received, extra fields included: Gemini 3 rejects
+    the next turn unless its tool calls keep their `thought_signature`."""
+    data = message.model_dump(exclude_none=True)
+    data["role"] = "assistant"
+    for call in data.get("tool_calls", []):
+        call["function"]["arguments"] = call["function"].get("arguments") or "{}"
+    return data
 
 
 def parse_args(raw: str | None) -> dict:

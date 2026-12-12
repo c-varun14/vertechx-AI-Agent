@@ -143,7 +143,7 @@ async def test_model(body: ModelCheck):
                 "reply": (reply.content or "")[:50]}
     except Exception as error:
         return {"ok": False, "model": cfg["model"], "ms": int((time.monotonic() - started) * 1000),
-                "error": str(error)[:300]}
+                "error": llm.describe_error(error)}
 
 
 class RunRequest(BaseModel):
@@ -186,16 +186,18 @@ async def run(body: RunRequest):
         RUNS_DIR.mkdir(exist_ok=True)
         started = time.monotonic()
         task = asyncio.create_task(work())
-        with open(RUNS_DIR / f"{run_id}.jsonl", "w") as log:
-            while True:
-                event = await queue.get()
-                # Log with a time offset so a replay can play back at real speed.
-                log.write(json.dumps({"t": round(time.monotonic() - started, 3), "event": event}, default=str) + "\n")
-                log.flush()
-                yield sse(event)
-                if event["type"] == "done":
-                    break
-        await task
+        try:
+            with open(RUNS_DIR / f"{run_id}.jsonl", "w") as log:
+                while True:
+                    event = await queue.get()
+                    # Log with a time offset so a replay can play back at real speed.
+                    log.write(json.dumps({"t": round(time.monotonic() - started, 3), "event": event}, default=str) + "\n")
+                    log.flush()
+                    yield sse(event)
+                    if event["type"] == "done":
+                        break
+        finally:
+            task.cancel()  # the browser pressed Stop or went away: stop spending model calls
 
     return StreamingResponse(stream(), media_type="text/event-stream", headers=SSE_HEADERS)
 
