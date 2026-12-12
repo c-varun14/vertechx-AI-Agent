@@ -1,6 +1,6 @@
 # vertechx-AI-Agent: multi-agent resume screening
 
-**Live demo:** https://apparently-responsibility-championship-suppose.trycloudflare.com
+**Live demo:** https://agent.webbywasp.com
 
 A team of AI agents screens 10–20 resumes against a job description. It extracts structured
 information, matches skills to the requirements with evidence, ranks candidates and writes an
