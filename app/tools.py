@@ -87,7 +87,9 @@ Write markdown with these sections:
 ### Gaps and risks
 (bullets: missing requirements, missing information, irrelevant experience)
 ### Recommendation
-(one sentence that agrees with the given recommendation)"""
+(one sentence that agrees with the given recommendation)
+### Interview questions
+(3 numbered questions: probe the missing requirements, verify the strongest claims, and ask about any missing information)"""
 
 # ---------------------------------------------------------------- skill normalisation
 
@@ -327,7 +329,8 @@ MISSING_PENALTY_PER_FIELD, MISSING_PENALTY_CAP = 2, 5
 IRRELEVANT_CAP = 15
 
 
-def score_candidate(match: dict, profile: dict, requirements: dict) -> float:
+def score_candidate(match: dict, profile: dict, requirements: dict) -> tuple[float, dict]:
+    """Returns the score and its parts, so every report can show exactly where the points came from."""
     must = [r for r in match["requirements"] if r["kind"] == "must"]
     nice = [r for r in match["requirements"] if r["kind"] == "nice"]
     must_part = WEIGHTS["must"] * (sum(r["matched"] for r in must) / len(must) if must else 1)
@@ -346,9 +349,12 @@ def score_candidate(match: dict, profile: dict, requirements: dict) -> float:
     contact_missing = [f for f in profile["missing_fields"] if f in ("email", "phone", "name", "location")]
     penalty = min(len(contact_missing) * MISSING_PENALTY_PER_FIELD, MISSING_PENALTY_CAP)
     score = must_part + nice_part + years_part + edu_part - penalty
-    if match.get("relevance") == "irrelevant":
-        score = min(score, IRRELEVANT_CAP)  # unrelated careers never outrank relevant ones
-    return round(max(score, 0), 1)
+    capped = match.get("relevance") == "irrelevant" and score > IRRELEVANT_CAP
+    if capped:
+        score = IRRELEVANT_CAP  # unrelated careers never outrank relevant ones
+    breakdown = {"must_have": round(must_part, 1), "nice_to_have": round(nice_part, 1), "years": round(years_part, 1),
+                 "education": round(edu_part, 1), "missing_contact_penalty": -penalty, "irrelevant_cap": capped}
+    return round(max(score, 0), 1), breakdown
 
 
 def recommendation(score: float, relevance: str) -> str:
@@ -486,6 +492,21 @@ async def transcribe_images(ctx: dict, resume: dict) -> str:
     return (message.content or "").strip()
 
 
+def blind_text(text: str, profile: dict) -> str:
+    """Hide identity details before matching (bias reduction): name parts, email, phone, location, links."""
+    hidden = {"[EMAIL]": [profile.get("email")], "[PHONE]": [profile.get("phone")],
+              "[LOCATION]": [profile.get("location")], "[LINK]": [profile.get("linkedin")]}
+    name_parts = [part for part in re.split(r"\s+", profile.get("name") or "") if len(part) > 1]
+    hidden["[CANDIDATE]"] = [profile.get("name")] + name_parts
+    for placeholder, values in hidden.items():
+        for value in values:
+            if value and len(value) > 1:
+                # Whole words only, so a surname like "Das" doesn't eat part of another word.
+                text = re.sub(rf"(?<!\w){re.escape(value)}(?!\w)", placeholder, text, flags=re.I)
+    text = re.sub(r"https?://\S+|(?:www\.)?(?:linkedin|github)\.com/\S+", "[LINK]", text, flags=re.I)
+    return EMAIL_RE.sub("[EMAIL]", text)
+
+
 def verified_match(raw: dict, requirements: dict, text: str) -> dict:
     """Keep only matches whose quote is really in the resume; add keyword hits the model missed."""
     by_requirement = {}
@@ -528,8 +549,11 @@ async def match_skills(args: dict, ctx: dict) -> dict:
     req_text += "\nNice-to-have requirements:\n" + "\n".join(f"- {r}" for r in requirements["nice_to_have"])
     req_text += f"\nMinimum years: {requirements['min_years']}\nEducation: {requirements['education']}"
 
+    await ctx["emit"]({"type": "thought", "agent": "matching",
+                       "text": "Blind matching: names, emails, phones, locations and profile links are hidden from me, so only skills and experience count."})
+
     async def work(cid):
-        text = session["resumes"][cid]["text"]
+        text = blind_text(session["resumes"][cid]["text"], session["profiles"][cid])
         user = f"{req_text}\n\nRESUME:\n{text[:RESUME_CHARS]}"
         match = verified_match(await llm.chat_json(ctx["cfg"], MATCH_PROMPT, user), requirements, text)
         total = session["profiles"][cid].get("total_years_experience")
@@ -554,7 +578,7 @@ def build_rows(session: dict) -> list[dict]:
     rows = []
     for cid, match in session["matches"].items():
         profile = session["profiles"][cid]
-        score = score_candidate(match, profile, requirements)
+        score, breakdown = score_candidate(match, profile, requirements)
         flags = []
         if match["relevance"] == "irrelevant":
             flags.append("irrelevant experience")
@@ -564,6 +588,7 @@ def build_rows(session: dict) -> list[dict]:
             "id": cid,
             "name": profile.get("name") or cid,
             "score": score,
+            "score_breakdown": breakdown,
             "must_have_matched": [{"skill": r["requirement"], "evidence": r["evidence"]}
                                   for r in match["requirements"] if r["kind"] == "must" and r["matched"]],
             "must_have_missing": [r["requirement"] for r in match["requirements"] if r["kind"] == "must" and not r["matched"]],
@@ -608,6 +633,16 @@ async def rank_candidates(args: dict, ctx: dict) -> dict:
     return {"ok": True, "data": compact, "summary": f"Ranked {len(rows)} candidates. Top: {top}"}
 
 
+def score_line(row: dict) -> str:
+    b = row.get("score_breakdown") or {}
+    line = (f"*Score breakdown:* must-haves {b.get('must_have')}/{WEIGHTS['must']} + nice-to-haves {b.get('nice_to_have')}/{WEIGHTS['nice']}"
+            f" + experience {b.get('years')}/{WEIGHTS['years']} + education {b.get('education')}/{WEIGHTS['education']}"
+            f" {b.get('missing_contact_penalty')} missing-contact penalty")
+    if b.get("irrelevant_cap"):
+        line += f", capped at {IRRELEVANT_CAP} (irrelevant experience)"
+    return line
+
+
 def report_header(row: dict, profile: dict, total: int) -> str:
     """The factual part of a report is filled from data, so it can't disagree with the ranking."""
     years = lambda v: f"{v:g} yrs" if isinstance(v, (int, float)) else "unknown"
@@ -617,6 +652,7 @@ def report_header(row: dict, profile: dict, total: int) -> str:
     lines = [
         f"## #{row['rank']} of {total}: {row['name']}",
         f"**Score:** {row['score']}/100 · **Recommendation:** {row['recommendation']}",
+        score_line(row),
         "",
         f"**Email:** {profile.get('email') or 'not provided'} · **Phone:** {profile.get('phone') or 'not provided'}"
         f" · **Location:** {profile.get('location') or 'not provided'}",
