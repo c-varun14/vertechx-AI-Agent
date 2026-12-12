@@ -28,6 +28,32 @@ app = FastAPI(title="vertechx resume screening agents")
 # In-memory sessions: one per loaded resume set. Holds the resumes and every later result,
 # so a rerank can reuse the extractions instead of re-reading all resumes.
 SESSIONS: dict[str, dict] = {}
+SESSIONS_DIR = RUNS_DIR / "sessions"
+
+
+def save_session(session: dict) -> None:
+    """Screenings survive a restart, so the sidebar can list and reopen them. Page images are not saved
+    (by the time they matter their text has been transcribed)."""
+    SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
+    session["updated"] = time.time()
+    data = {**session, "resumes": {rid: {k: v for k, v in r.items() if k != "images"} for rid, r in session["resumes"].items()}}
+    (SESSIONS_DIR / f"{session['id']}.json").write_text(json.dumps(data, default=str))
+
+
+def load_sessions() -> None:
+    for path in SESSIONS_DIR.glob("*.json") if SESSIONS_DIR.exists() else []:
+        try:
+            session = json.loads(path.read_text())
+            SESSIONS[session["id"]] = session
+        except (ValueError, KeyError):
+            continue
+
+
+def session_title(session: dict) -> str:
+    if session.get("requirements"):
+        return session["requirements"].get("title") or "Screening"
+    first_line = next((line.strip("# ").strip() for line in session["jd"].splitlines() if line.strip()), "")
+    return first_line[:60] or "New screening"
 
 
 def new_session(resumes: list[dict], jd: str, jd_changed: str = "") -> dict:
@@ -41,8 +67,11 @@ def new_session(resumes: list[dict], jd: str, jd_changed: str = "") -> dict:
         "matches": {},
         "rows": [],
         "reports": {},
+        "history": [],
+        "created": time.time(),
     }
     SESSIONS[session["id"]] = session
+    save_session(session)
     return session
 
 
@@ -169,6 +198,7 @@ async def run(body: RunRequest):
         session["matches"] = {}
     cfg = llm.resolve_config(body.llm)
     run_id = time.strftime("%H%M%S") + "-" + uuid.uuid4().hex[:4]
+    session.setdefault("history", []).append({"run_id": run_id, "task": body.task, "started": time.time()})
     queue: asyncio.Queue = asyncio.Queue()
 
     async def emit(event: dict) -> None:
@@ -181,6 +211,7 @@ async def run(body: RunRequest):
         except Exception as error:
             await emit({"type": "error", "message": f"{type(error).__name__}: {str(error)[:400]}"})
         finally:
+            save_session(session)
             await emit({"type": "done"})
 
     async def stream():
@@ -214,7 +245,8 @@ def list_runs():
 
 
 @app.get("/api/replay/{run_id}")
-async def replay(run_id: str):
+async def replay(run_id: str, speed: float = 1.0):
+    """speed=1 plays back at real speed (demo fallback); speed=0 sends everything at once (reopening a screening)."""
     path = RUNS_DIR / f"{Path(run_id).name}.jsonl"
     if not path.exists():
         raise HTTPException(404, "no such run")
@@ -223,7 +255,8 @@ async def replay(run_id: str):
         previous = 0.0
         for line in path.read_text().splitlines():
             entry = json.loads(line)
-            await asyncio.sleep(min(entry["t"] - previous, 3))  # real speed, long waits capped at 3 s
+            if speed > 0:
+                await asyncio.sleep(min((entry["t"] - previous) / speed, 3))  # long waits capped at 3 s
             previous = entry["t"]
             event = entry["event"]
             if event["type"] == "run_started":
@@ -265,3 +298,25 @@ def export_csv(session_id: str):
                          "; ".join(row["flags"])])
     return Response(out.getvalue(), media_type="text/csv",
                     headers={"Content-Disposition": f"attachment; filename=screening-{session_id}.csv"})
+
+
+@app.get("/api/sessions")
+def list_sessions():
+    """The sidebar: every screening, newest first."""
+    items = [{"session_id": sid, "title": session_title(s), "resumes": len(s["resumes"]),
+              "updated": s.get("updated") or s.get("created") or 0, "runs": len(s.get("history") or [])}
+             for sid, s in SESSIONS.items()]
+    return sorted(items, key=lambda item: item["updated"], reverse=True)
+
+
+@app.get("/api/sessions/{session_id}")
+def get_session(session_id: str):
+    session = SESSIONS.get(session_id)
+    if not session:
+        raise HTTPException(404, "unknown session")
+    return {**session_summary(session), "title": session_title(session), "requirements": session.get("requirements"),
+            "rows": session.get("rows") or [], "reports": session.get("reports") or {},
+            "history": session.get("history") or []}
+
+
+load_sessions()
