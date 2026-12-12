@@ -203,7 +203,7 @@ def parse_month(value: str | None) -> int | None:
     if not value:
         return None
     value = value.lower()
-    if any(word in value for word in ("present", "current", "now", "ongoing", "today")):
+    if re.search(r"\b(present|current|now|ongoing|today)\b", value):  # whole words: "unknown" isn't "now"
         today = date.today()
         return today.year * 12 + today.month
     year = re.search(r"(19|20)\d{2}", value)
